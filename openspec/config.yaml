@@ -1,0 +1,41 @@
+schema: spec-driven
+
+context: |
+  Language: es
+  All artifacts must be written in es.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+
+  Proyecto: FORJA, caja de herramientas común para el desarrollo asistido por Claude Code y
+  Codex (herramientas deterministas, metodología de colaboración y conocimiento transversal).
+  No es un orquestador, ni un gestor de proyectos, ni una nueva IA. Lee AGENTS.md antes de
+  proponer cambios.
+  Fuentes de verdad: OpenSpec (cambios y especificaciones de FORJA), Git en `main`
+  (implementación), docs/ (metodología y conocimiento), handoffs/ (continuidad).
+  Claude Code y Codex tienen la misma responsabilidad; cualquiera puede iniciar una misión.
+  Herramientas: Python y biblioteca estándar; Windows, PowerShell y Git Bash.
+  Un dato desconocido se representa como desconocido, nunca con un valor por defecto que
+  parezca real. No se declara validado nada que no se haya comprobado.
+  Git: docs/GIT-WORKFLOW.md (ramas, merges --no-ff, commits con Context/Changes/Validation/Notes).
+
+rules:
+  proposal:
+    - Citar el origen del cambio (encargo, decisión o problema, con fecha).
+    - Separar lo comprobado de lo propuesto y de lo pendiente de decisión.
+    - Indicar explícitamente qué queda fuera de alcance.
+    - Indicar el agente responsable de cada bloque y los archivos que reserva cuando trabajen dos agentes.
+  design:
+    - Distinguir decisiones técnicas de decisiones que corresponden al responsable.
+    - No introducir dependencias externas sin justificarlas frente a la biblioteca estándar.
+  tasks:
+    - Cada tarea termina con la prueba o la comprobación que la verifica.
+    - Nunca usar datos privados, registros reales de cuentas ni credenciales como fixtures.
+    - Cerrar el cambio con la evidencia en el apartado Validation de los commits y en el handoff.
+
+operations:
+  apply:
+    guidance:
+      - Trabajar en una rama propia (docs/GIT-WORKFLOW.md); dos agentes nunca editan a la vez los mismos archivos.
+      - Si un criterio depende de un dato, una prueba real o una decisión ausente, dejarlo pendiente y nombrarlo.
+  archive:
+    guidance:
+      - Antes de archivar, comprobar que las tareas marcadas tienen evidencia real y que las limitaciones están documentadas.
