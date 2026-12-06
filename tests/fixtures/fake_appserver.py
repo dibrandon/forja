@@ -18,6 +18,12 @@ RESULT_OK = {
     },
 }
 
+if "--version" in sys.argv[1:]:
+    if MODE == "hang":
+        time.sleep(600)
+    print("codex-cli 0.0.0-fake")
+    sys.exit(0)
+
 for line in sys.stdin:
     msg = json.loads(line)
     if LOG:
