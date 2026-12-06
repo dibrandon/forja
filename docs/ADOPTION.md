@@ -49,7 +49,10 @@ global de cada agente), `agents` (AGENTS.md), `claude` (CLAUDE.md), `mision-acti
 
 - `discovery`, `agents` y `claude` son contenido de plantilla: una actualización los sustituye
   completos, conservando los datos del proyecto ya rellenados en ellos.
-- `mision-activa` contiene estado vivo: nunca se sustituye; solo se añaden los campos que falten.
+- `mision-activa` contiene estado vivo: nunca se sustituye por la plantilla; solo se añaden los
+  campos que falten y se corrigen los datos que Git contradiga (COLLABORATION.md §2.1).
+- `docs/FORJA.md` es el registro de FORJA en el proyecto: sus datos se corrigen cuando dejan de
+  ser ciertos (rama, estado, pendientes resueltos), sin borrar filas del historial.
 - Si un archivo tiene marcas duplicadas, sin cierre o con otro identificador, detente y pregunta.
 
 ## Pasos
@@ -171,10 +174,14 @@ particularidades, desviaciones con su motivo, pendientes y una fila de historial
    previo del paso 3. Si no puedes ejecutar algo, dilo.
 2. Preservación: `git status --short` (incluye archivos nuevos y preparados) muestra solo lo que
    añadiste; `git diff --diff-filter=D --name-only HEAD` vacío; en cada archivo previo,
-   `git diff HEAD -- <archivo>` solo contiene líneas añadidas.
+   `git diff HEAD -- <archivo>` solo contiene líneas añadidas, salvo dentro de los bloques
+   delimitados y en `docs/FORJA.md` (modo actualización).
 3. Commit `chore(forja): adopt FORJA <versión> conventions` con Context/Changes/Validation/Notes,
    la identidad del responsable y el trailer o la línea del agente según GIT-WORKFLOW. Si tu
-   sandbox no puede escribir en `.git`, deja los cambios sin commit y dilo.
+   sandbox no puede escribir en `.git`, deja los cambios sin commit y dilo. El agente que después
+   revise y confirme esos cambios (integrador) crea la rama, aplica lo que el sandbox no pudo
+   (por ejemplo, `merge.ff`) y corrige en `docs/FORJA.md` y en «Misión activa» lo que deja de ser
+   cierto (rama, commit pendiente) en el mismo commit.
 4. `git status` limpio tras el commit. Sin push ni integración en `main` salvo autorización.
 5. Informe al responsable: modo, cambios, desviaciones, pendientes, validación real, lo no
    comprobado y siguiente paso.
@@ -186,9 +193,10 @@ reinstalación:
 
 1. Pasos 1 a 3 igual.
 2. Compara la versión registrada con la vigente y lee en `CHANGELOG.md` lo que ha cambiado.
-3. Comprueba las piezas de los pasos 5 a 8. Repara solo lo que falte o esté roto y actualiza los
-   bloques de plantilla según «Bloques delimitados». Nunca vuelvas a copiar una plantilla sobre un
-   archivo existente ni dupliques secciones.
+3. Comprueba las piezas de los pasos 5 a 8. Repara solo lo que falte o esté roto, actualiza los
+   bloques de plantilla y corrige los datos desactualizados de `docs/FORJA.md` y «Misión activa»
+   según «Bloques delimitados». Nunca vuelvas a copiar una plantilla sobre un archivo existente
+   ni dupliques secciones.
 4. **Sin nada que cambiar**: no crees rama, commit ni fila de historial; informa de que está al día
    y de lo que comprobaste.
 5. **Con cambios**: rama `chore/forja-update`, fila de historial (y versión nueva si cambió),

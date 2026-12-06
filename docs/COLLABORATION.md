@@ -46,7 +46,10 @@ agentes: [P]
 
 **Copia canónica del handoff**: la del worktree principal del proyecto (la primera de
 `git worktree list`). Solo la edita el coordinador vigente; los agentes de bloque informan en su
-informe o brief y no tocan el handoff desde su worktree.
+informe o brief y no tocan el handoff desde su worktree. El coordinador confirma el handoff y los
+briefs en la rama de su worktree principal, nunca directamente en `main`, y como muy tarde al
+cerrar cada relevo; si esa rama es `main`, crea antes una rama de misión (`docs/mision-<nombre>`).
+Un agente cuyo sandbox no puede hacer commit lo deja indicado en «Misión activa». [P]
 
 Codex coordina a Claude solo por archivos: brief en la carpeta de coordinación y «Misión activa»
 actualizada; el responsable abre Claude con «Continúa la misión» (D-009). La simetría es de
