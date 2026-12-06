@@ -1,6 +1,6 @@
 # AGENTS.md — {{PROYECTO}}
 
-<!-- Plantilla FORJA v0.1. Sustituir {{…}}, borrar lo que no aplique y mantener el archivo por
+<!-- Plantilla FORJA v0.2. Sustituir {{…}}, borrar lo que no aplique y mantener el archivo por
      debajo de unas 120 líneas: lo normativo aquí, el detalle en documentos enlazados. -->
 
 Referencia común para Claude Code, Codex y las personas que se incorporan. No depende de

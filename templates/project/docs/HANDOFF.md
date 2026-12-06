@@ -1,6 +1,6 @@
 # HANDOFF · {{PROYECTO}} (actualizado {{DD/MM/AAAA}})
 
-<!-- Plantilla FORJA v0.1. Entradas en orden cronológico inverso: la más reciente arriba.
+<!-- Plantilla FORJA v0.2. Entradas en orden cronológico inverso: la más reciente arriba.
      Cada entrada debe permitir continuar sin la conversación original. -->
 
 ## {{DD/MM/AAAA}} · {{título de la sesión o misión}}

@@ -1,4 +1,4 @@
-# Plantilla FORJA v0.1 de openspec/config.yaml.
+# Plantilla FORJA v0.2 de openspec/config.yaml.
 # 1. Ejecutar en el proyecto: openspec init --tools claude,codex --language es --scope project
 # 2. Sustituir el config.yaml generado por este archivo y completar los {{…}}.
 # Las reglas proceden de Reparto Bike 2 (comprobadas); las opciones comentadas son propuestas.
