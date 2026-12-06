@@ -41,7 +41,7 @@ añadir nada. Cada práctica indica su estado:
 | --- | --- | --- |
 | Claude → Codex | Plugin `codex` de Claude Code (`codex:rescue`, tareas de `codex-companion`) | [V] RP2 y CallejeroCAT |
 | Claude → Codex | `codex exec` desde la shell de Claude, que permite fijar `-m` y `-c model_reasoning_effort=…` | [V] CallejeroCAT 06/12 |
-| Codex → Claude | Ningún mecanismo configurado: `claude` no está en PATH ni hay servidor MCP de Claude en `~/.codex/config.toml`. Existe `claude.exe` dentro de la extensión de VS Code (2.1.337), no probado como canal | [P] sin verificar |
+| Codex → Claude | Ningún mecanismo configurado: `claude` no está en PATH ni hay servidor MCP de Claude en `~/.codex/config.toml`. Descartado por el responsable (D-009): no se construye | No aplica |
 | Ambos | Archivos: brief en la carpeta de coordinación, informe del bloque, handoff | [V] |
 
 **Asimetrías y limitaciones verificadas**
@@ -56,8 +56,8 @@ añadir nada. Cada práctica indica su estado:
 - Desde Claude, Codex corre con `approval_policy=never`; desde VS Code, con revisión automática de
   aprobaciones (guardian), que consume cuota adicional. [V auditoría 06/12]
 - Codex no escribía en Jira ni Confluence en RP2 por política del proyecto, no por capacidad. [V]
-- Delegación Codex → Claude: pendiente de diseñar y probar; hasta entonces Codex coordina por
-  archivos y el responsable lanza a Claude. [P]
+- Codex no lanza a Claude (decisión D-009). Codex coordina por archivos y el responsable lanza a
+  Claude. FORJA se trabaja desde FORJA; el resto, desde Claude.
 
 ## 4. Comunicación
 
