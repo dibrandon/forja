@@ -1,14 +1,15 @@
 # Quota Monitor
 
-Consulta local y determinista de la cuota de Claude Code y Codex. No consume inferencia. Cambio
-OpenSpec: `quota-monitor-0612`.
+Consulta local y determinista de la cuota de Claude Code y Codex. No consume inferencia.
+Especificación vigente: `openspec/specs/quota-monitor/spec.md` (cambios archivados
+`quota-monitor-0612` y `claude-usage-quota-0612`).
 
 ## Uso
 
 ```text
 forja quota status            # todos los proveedores, texto
 forja quota status --json     # contrato forja.quota/1
-forja quota status --offline  # sin consultar Codex App Server
+forja quota status --offline  # sin lanzar consultas (App Server, /usage): solo datos guardados
 forja quota check codex       # 0 suficiente · 1 agotada o solo reserva · 2 desconocida o antigua
 forja quota check codex --qa  # permite usar la reserva de QA
 forja quota check claude
@@ -30,10 +31,45 @@ automáticamente). Requiere Python 3.11 o superior; `FORJA_PYTHON` permite elegi
 | Proveedor | Fuente principal | Respaldo |
 | --- | --- | --- |
 | Codex | Codex App Server: `initialize` → `initialized` → `account/rateLimits/read`. El cliente rechaza cualquier otro método | Última consulta guardada y `rate_limits` de `~/.codex/sessions/**/*.jsonl` con su marca temporal original |
-| Claude | Statusline nativa: Claude Code pasa `rate_limits.five_hour` / `seven_day`, modelo, `effort` y `context_window` | Ninguno |
+| Claude | `/usage` bajo demanda: proceso aislado `claude -p /usage --output-format stream-json`, que devuelve el objeto estructurado `usage_report` | Statusline nativa (complementaria) y última observación válida de `/usage` |
+
+Si hay varias observaciones de Claude se usa la más reciente; los errores de actualización se
+informan siempre.
 
 Comprobado el 06/12/2026 con Codex CLI 0.166.0 en Windows: respuesta en 0,8–2 s, ventanas de 5 h
 y 7 días, y ningún archivo de sesión nuevo.
+
+## Claude: `/usage`
+
+`/usage` es un comando local de Claude Code: no pasa por el bucle de consulta del modelo. En modo
+no interactivo, Claude Code lo entrega como mensaje de asistente sintético con un gemelo
+estructurado `usage_report` (Agent SDK, `SDKUsageReport`, experimental). FORJA:
+
+- Lanza `claude -p /usage --output-format stream-json --verbose --safe-mode --strict-mcp-config
+  --no-session-persistence --tools "" --permission-prompts none` **sin shell** (lista de
+  argumentos de `subprocess`), con stdin cerrado y en el directorio vacío
+  `FORJA_HOME/claude-usage-cwd`. Usa la autenticación existente; no lee credenciales.
+- Solo lee `usage_report.rate_limits.limits`; nunca interpreta el texto del terminal.
+- Una ventana por fila del servidor: `session` (5 h), `weekly_all` (7 días) y, si existen, filas
+  con `scope` (límites de un modelo o superficie), con id `weekly_scoped:model=<nombre>`. Las filas
+  originales quedan en `details.usage_limits`. El contexto de una conversación no forma parte de
+  `/usage`: solo lo da la statusline.
+- **Salvaguarda de inferencia:** exige `model: <synthetic>` y `num_turns`, `duration_api_ms` y
+  `total_cost_usd` a 0. Si no se cumple, la fuente se desactiva (`inference_detected_at` en
+  `claude-usage.json`) hasta que una persona lo revise y borre el archivo. La evidencia de la última
+  consulta queda en `details.inference_evidence`.
+- **Caché:** no se relanza antes de `claude_usage_min_interval_seconds` desde el último intento,
+  haya salido bien o mal; entretanto se devuelve la última observación válida
+  (`claude-usage-cache`) con el error del último intento. Tiempo límite:
+  `claude_usage_timeout_seconds`; al vencer se mata el árbol de procesos.
+- Ejecutable: `FORJA_CLAUDE_BIN`, `claude` en PATH, `~/.local/bin/claude`, o el binario de la
+  extensión de VS Code de versión más alta
+  (`~/.vscode/extensions/anthropic.claude-code-*/resources/native-binary/claude.exe`).
+
+Comprobado el 06/12/2026 con Claude Code 2.1.337 (binario de la extensión), plan Pro, Windows 11:
+respuesta en 1,8–3,6 s, `num_turns 0`, `duration_api_ms 0`, `total_cost_usd 0`, `modelUsage {}`,
+sin transcript guardado y sin procesos residuales. Valores coincidentes con el `rate_limit_event`
+del servidor.
 
 ## Contrato `forja.quota/1`
 
@@ -64,13 +100,17 @@ Reglas:
   "stale_after_minutes": 30,
   "reserve_percent": {"codex": 10, "claude": 0},
   "appserver_timeout_seconds": 20,
-  "jsonl_max_files": 30
+  "jsonl_max_files": 30,
+  "claude_usage_timeout_seconds": 30,
+  "claude_usage_min_interval_seconds": 300
 }
 ```
 
-Variables: `FORJA_HOME`, `CODEX_HOME`, `CLAUDE_CONFIG_DIR`, `FORJA_CODEX_BIN`, `FORJA_PYTHON`.
+Variables: `FORJA_HOME`, `CODEX_HOME`, `CLAUDE_CONFIG_DIR`, `FORJA_CODEX_BIN`, `FORJA_CLAUDE_BIN`,
+`FORJA_PYTHON`.
 
-En `FORJA_HOME` solo se guardan `claude-statusline.json` y `codex-appserver.json`, fuera de Git.
+En `FORJA_HOME` solo se guardan `claude-statusline.json`, `claude-usage.json`, `codex-appserver.json`
+y el directorio vacío `claude-usage-cwd/`, fuera de Git.
 
 ## Statusline de Claude
 
@@ -93,9 +133,19 @@ en `settings.json.forja-backup-20261206T165438`. Retirada: `forja statusline uni
 
 ## Limitaciones
 
+- `usage_report` es experimental: si cambia de forma, la consulta falla y se usa el respaldo.
+  Solo existe con autenticación de claude.ai con plan conocido o alcance `user:profile` y sin
+  facturación por uso; un token de `claude setup-token` no basta.
+- `/usage` pide los límites al servidor a través de Claude Code: consultas muy seguidas pueden
+  provocar «rate limited until…» en Claude Code; por eso hay intervalo mínimo. `doctor` lanza
+  siempre una consulta real y no usa la caché.
+- La ausencia de cambio en los porcentajes no demuestra consumo cero; la evidencia de que no hay
+  inferencia son los campos del resultado (modelo sintético, 0 turnos, 0 ms de API, coste 0).
+- Dos ejecuciones simultáneas de FORJA pueden lanzar dos consultas.
+- Con plan Pro el servidor solo informa `session` y `weekly_all`; las filas por modelo
+  (`weekly_scoped`) no se han observado en real.
 - **La extensión de VS Code de Claude Code (2.1.337) no ejecutó la statusline durante la misión
-  del 06/12.** Falta verla en una sesión interactiva de la CLI de Claude Code; hasta entonces
-  Claude aparece como `unknown`. `forja quota doctor` lo indica.
+  del 06/12.** Con `/usage` ya no es necesaria; queda como fuente complementaria.
 - La fecha de observación de Claude es aproximada (debounce de 300 ms y estimación en la primera
   ejecución).
 - Codex App Server está marcado como experimental; su protocolo puede cambiar.

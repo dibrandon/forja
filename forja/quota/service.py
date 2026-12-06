@@ -7,13 +7,16 @@ import tomllib
 from dataclasses import asdict
 from pathlib import Path
 
-from forja.quota import claude_statusline, codex_appserver, codex_jsonl
+from forja.quota import claude_statusline, claude_usage, codex_appserver, codex_jsonl
 from forja.quota.config import codex_home, forja_home, load_config
 from forja.quota.model import SCHEMA, Observation, Window, evaluate, iso
 from forja.quota.store import read_json, write_json_atomic
 
 PROVIDERS = ("claude", "codex")
 APPSERVER_CACHE = "codex-appserver.json"
+USAGE_CACHE = "claude-usage.json"
+USAGE_SCHEMA = "forja.claude-usage/1"
+USAGE_CWD = "claude-usage-cwd"
 
 
 def _codex_config_model(home: Path) -> dict:
@@ -71,17 +74,98 @@ def collect_codex(home: Path, cfg: dict, offline: bool = False, now: int | None 
     return obs
 
 
-def collect_claude(home: Path) -> Observation:
-    obs = claude_statusline.observation(home)
-    last_run = obs.details.get("statusline_last_run_at")
+def _observation_from_dict(data) -> Observation | None:
+    try:
+        data = dict(data)
+        windows = [Window(**w) for w in data.pop("windows", [])]
+        return Observation(**data, windows=windows)
+    except (TypeError, ValueError):
+        return None  # damaged cache: treated as no previous observation
+
+
+def disable_claude_usage(home: Path, now: int, reason: str) -> Path:
+    """Persist an inference detection: /usage will not run again until the file is removed."""
+    path = home / USAGE_CACHE
+    state = read_json(path) or {}
+    if state.get("schema") != USAGE_SCHEMA:
+        state = {"schema": USAGE_SCHEMA}
+    state.update({"inference_detected_at": now, "last_error": reason})
+    write_json_atomic(path, state)
+    return path
+
+
+def _query_claude_usage(home: Path, cfg: dict, now: int, command: list[str] | None,
+                        offline: bool) -> tuple[Observation | None, list[str], list[str]]:
+    """Run or reuse `/usage` according to the cache rules. Returns (observation, notes, errors)."""
+    path = home / USAGE_CACHE
+    state = read_json(path) or {}
+    if state.get("schema") != USAGE_SCHEMA:
+        state = {"schema": USAGE_SCHEMA}
+    notes: list[str] = []
+    errors: list[str] = []
+    cached = _observation_from_dict(state["observation"]) if state.get("observation") else None
+    if cached:
+        cached.source = "claude-usage-cache"
+
+    if state.get("inference_detected_at"):
+        errors.append(f"fuente /usage desactivada: se detectaron indicios de inferencia el "
+                      f"{iso(state['inference_detected_at'])}; revisar y borrar {path} para reactivarla")
+        return cached, notes, errors
+    last_attempt = state.get("last_attempt_at")
+    if offline:
+        notes.append("modo sin conexión: no se lanzó /usage")
+        return cached, notes, errors
+    if last_attempt is not None and now - last_attempt < cfg["claude_usage_min_interval_seconds"]:
+        if state.get("last_error"):
+            errors.append(f"último intento de /usage fallido ({iso(last_attempt)}): {state['last_error']}")
+        notes.append("no se relanzó /usage: intervalo mínimo entre consultas "
+                     f"({cfg['claude_usage_min_interval_seconds']:g} s)")
+        return cached, notes, errors
+
+    state["last_attempt_at"] = now
+    try:
+        report, evidence = claude_usage.read_usage(home / USAGE_CWD, cfg["claude_usage_timeout_seconds"],
+                                                   command)
+        obs = claude_usage.observation_from_report(report, int(time.time()))
+        obs.details["inference_evidence"] = evidence
+        state["observation"] = asdict(obs)
+        state["last_error"] = None
+        write_json_atomic(path, state)
+        return obs, notes, errors
+    except claude_usage.InferenceDetected as exc:
+        state["inference_detected_at"] = now
+        state["last_error"] = str(exc)
+        errors.append(f"{exc}; fuente /usage desactivada (borrar {path} para reactivarla)")
+    except claude_usage.UsageError as exc:
+        state["last_error"] = str(exc)
+        errors.append(f"/usage: {exc}")
+    write_json_atomic(path, state)
+    return cached, notes, errors
+
+
+def collect_claude(home: Path, cfg: dict | None = None, offline: bool = False, now: int | None = None,
+                   command: list[str] | None = None) -> Observation:
+    """/usage on demand, statusline as a complement, last valid observation as fallback."""
+    cfg = cfg or load_config(home)
+    now = int(now if now is not None else time.time())
+    statusline = claude_statusline.observation(home)
+    last_run = statusline.details.get("statusline_last_run_at")
     if last_run:
-        obs.details["statusline_last_run_at"] = iso(last_run)
+        statusline.details["statusline_last_run_at"] = iso(last_run)
+    usage, notes, errors = _query_claude_usage(home, cfg, now, command, offline)
+    candidates = [c for c in (usage, statusline) if c is not None and c.observed_at is not None]
+    obs = max(candidates, key=lambda c: c.observed_at) if candidates else statusline
+    if obs is usage and obs.source == "claude-usage-cache":
+        obs.notes.append("última observación válida de /usage")
+    obs.notes.extend(notes)
+    obs.errors.extend(errors)
     return obs
 
 
 def build_report(providers: tuple[str, ...] = PROVIDERS, offline: bool = False,
                  home: Path | None = None, now: int | None = None,
-                 codex_command: list[str] | None = None) -> dict:
+                 codex_command: list[str] | None = None,
+                 claude_command: list[str] | None = None) -> dict:
     home = home or forja_home()
     cfg = load_config(home)
     now = int(now if now is not None else time.time())
@@ -90,7 +174,7 @@ def build_report(providers: tuple[str, ...] = PROVIDERS, offline: bool = False,
         if provider == "codex":
             obs = collect_codex(home, cfg, offline=offline, now=now, command=codex_command)
         else:
-            obs = collect_claude(home)
+            obs = collect_claude(home, cfg, offline=offline, now=now, command=claude_command)
         reserve = float(cfg["reserve_percent"].get(provider, 0))
         entries.append(evaluate(obs, now, cfg["stale_after_minutes"], reserve))
     return {"schema": SCHEMA, "generated_at": iso(now),
