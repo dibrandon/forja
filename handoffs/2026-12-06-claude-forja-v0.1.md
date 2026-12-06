@@ -73,7 +73,6 @@ Recomendación de cuota (auditoría del 06/12): lanzar este encargo con `gpt-6.2
 | Pendiente | Motivo | Siguiente paso |
 | --- | --- | --- |
 | Tarea 3.3: statusline ejecutada por Claude Code | La extensión de VS Code (2.1.337) no la ejecutó en toda la misión (K-008) | El responsable abre la CLI interactiva de Claude Code, envía un mensaje y ejecuta `forja quota doctor`. Si funciona, marcar 3.3 y archivar el cambio con `openspec archive quota-monitor-0612` |
-| Delegación Codex → Claude | Sin canal configurado ni probado | Diseñar y probar; no construir mensajería |
 | Adopción en un proyecto real | No autorizada todavía | Elegir piloto cuando el responsable lo autorice |
 | Trazabilidad de agentes y modelos por commit | Investigación (K-009) | Evaluar trailers, coautoría y metadatos; sin hooks |
 | Identidad `user.name` | Se usa `dibrandon`, la identidad existente; el correo es el real del perfil GitHub | Si el responsable prefiere su nombre completo, cambiarlo para commits futuros (D-007) |

@@ -22,7 +22,7 @@ Limitaciones abiertas:
 
 - La extensión de VS Code de Claude Code no ejecutó la statusline durante la misión; falta
   comprobarla en la CLI interactiva. Hasta entonces la cuota de Claude es `unknown`.
-- Delegación Codex → Claude sin mecanismo ni prueba.
+- Codex no lanza a Claude: descartado por el responsable (D-009).
 - Ningún proyecto ha adoptado aún FORJA; la guía de adopción solo se probó en un proyecto
   desechable.
 - Trazabilidad de agentes y modelos por commit: pendiente de investigación (K-009).
