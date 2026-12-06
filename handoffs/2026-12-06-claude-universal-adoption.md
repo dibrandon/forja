@@ -1,20 +1,23 @@
 # Handoff · Protocolo universal de adopción · Claude Code · 06/12/2026
 
+Publicado como **FORJA v0.3.0** (etiqueta `v0.3.0`, CHANGELOG.md).
+
 Para: el responsable y cualquier agente que continúe FORJA. Complementa los handoffs de v0.1 y
 v0.2, que siguen vigentes en lo demás.
 
 ## Estado
 
-- Rama `feat/universal-adoption` (desde `main` `231ca99`), **sin integrar y sin push**: falta la
-  autorización del responsable (tarea 4.3 de `adopcion-universal-0612`).
+- Rama `feat/universal-adoption`, integrada en `main` con `--no-ff` y publicada como v0.3.0 por
+  autorización del responsable (06/12/2026). Cambio `adopcion-universal-0612` archivado;
+  especificación vigente `openspec/specs/forja-adoption/spec.md`.
 - Resultado: **GO CON LIMITACIONES**. «Implementa FORJA en este proyecto» funcionó en sesiones
   nuevas de Claude Code (`claude -p`) y de Codex (`codex exec`) sin ningún otro prompt, en
   proyectos con y sin OpenSpec, con instrucciones propias, en segunda ejecución, en adopción
   interrumpida y en un proyecto en espera. «Inicia la misión» (Codex) y «Continúa la misión»
-  (Claude) también. Detalle: `openspec/changes/adopcion-universal-0612/validation.md`.
-- Mientras la rama no esté en `main`, el bloque global apunta a `D:\dev\forja`, que debe seguir
-  con esta rama extraída para que los agentes lean el protocolo nuevo; las adopciones avisan de
-  que FORJA no está en `main`.
+  (Claude) también. Detalle:
+  `openspec/changes/archive/2026-12-06-adopcion-universal-0612/validation.md`.
+- El bloque global apunta a `D:\dev\forja`: mantener ese checkout en `main` para que las
+  adopciones registren una versión publicada.
 
 ## Verificación
 
@@ -31,9 +34,6 @@ Get-Content $HOME\.claude\CLAUDE.md, $HOME\.codex\AGENTS.md   # bloque forja:sta
 
 ## Pendiente
 
-- Autorizar la integración en `main` (`--no-ff`) y, si se quiere, publicar como v0.3.0
-  (`forja/__init__.py` sigue en 0.2.0; CHANGELOG con sección «Sin publicar»). Al integrar, archivar
-  `adopcion-universal-0612`.
 - Primera adopción real: retirar el proyecto de «Proyectos en espera» en `docs/ADOPTION.md`.
 - Sin probar: sesiones interactivas (VS Code, TUI), misión Claude → Codex por archivos, relevo por
   agotamiento de cuota, OpenSpec con skills de un solo agente.

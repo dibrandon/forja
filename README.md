@@ -7,7 +7,7 @@ trasladan a cualquier proyecto.
 FORJA no es un orquestador, ni un gestor de proyectos, ni una nueva inteligencia artificial.
 Dos agentes, herramientas comunes y proyectos independientes.
 
-## Contenido (v0.2)
+## Contenido (v0.3)
 
 | Pieza | Dónde |
 | --- | --- |
@@ -15,7 +15,7 @@ Dos agentes, herramientas comunes y proyectos independientes.
 | Flujo Git canónico | [docs/GIT-WORKFLOW.md](docs/GIT-WORKFLOW.md) |
 | Metodología Claude–Codex | [docs/COLLABORATION.md](docs/COLLABORATION.md) |
 | Prácticas OpenSpec recuperadas | [docs/OPENSPEC-PRACTICES.md](docs/OPENSPEC-PRACTICES.md) |
-| Plantillas para proyectos y guía de adopción | [templates/](templates/), [docs/ADOPTION.md](docs/ADOPTION.md) |
+| Protocolo universal de adopción («Implementa FORJA en este proyecto») y plantillas | [docs/ADOPTION.md](docs/ADOPTION.md), [templates/](templates/) |
 | Conocimiento transversal y decisiones | [docs/knowledge/](docs/knowledge/README.md), [docs/DECISIONS.md](docs/DECISIONS.md) |
 | Especificaciones de FORJA | [openspec/](openspec/) |
 | Continuidad entre agentes | [handoffs/](handoffs/) |
@@ -40,5 +40,5 @@ Pruebas: `python -X utf8 -m unittest discover -s tests -t .`
 
 ## Estado
 
-v0.2 del 06/12/2026. Limitaciones abiertas y siguientes pasos: [CHANGELOG.md](CHANGELOG.md) y el
+v0.3 del 06/12/2026. Limitaciones abiertas y siguientes pasos: [CHANGELOG.md](CHANGELOG.md) y el
 handoff más reciente en [handoffs/](handoffs/).
