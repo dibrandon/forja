@@ -64,8 +64,9 @@ Objetivo: confirmar que Codex puede usar y continuar FORJA solo con el repositor
 7. No integres en `main`, no hagas push y no modifiques otros proyectos.
 
 Recomendación de cuota (auditoría del 06/12): lanzar este encargo con `gpt-6.2-sol` y esfuerzo
-`medium` o `high`, nunca `ultra`. El valor global de `~/.codex/config.toml` sigue siendo
-`gpt-6.2-astra` + `ultra`; cambiarlo es decisión del responsable.
+`medium` o `high`, nunca `ultra`. El valor global de `~/.codex/config.toml` es `gpt-6.2-sol` +
+`high` desde el 06/12 a las 16:58 (antes, `gpt-6.2-astra` + `ultra`); compruébalo en la línea
+`config.toml:` de `forja quota status`, porque las delegaciones desde Claude lo heredan.
 
 ## 5. Pendientes (con motivo)
 

@@ -26,5 +26,6 @@ Limitaciones abiertas:
 - Ningún proyecto ha adoptado aún FORJA; la guía de adopción solo se probó en un proyecto
   desechable.
 - Trazabilidad de agentes y modelos por commit: pendiente de investigación (K-009).
-- Codex global sigue en `gpt-6.2-astra` + `ultra` (causa de consumo según la auditoría del
-  06/12); FORJA no lo cambia: decisión del responsable.
+- Modelo global de Codex: era `gpt-6.2-astra` + `ultra` (causa de consumo según la auditoría del
+  06/12) y pasó a `gpt-6.2-sol` + `high` el 06/12 a las 16:58, fuera de FORJA. Las delegaciones
+  desde Claude heredan el valor vigente; `forja quota status` lo muestra.
