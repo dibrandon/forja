@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# FORJA launcher for Git Bash, Linux and macOS.
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PY="${FORJA_PYTHON:-}"
+if [ -z "$PY" ]; then
+  for c in python3 python py; do
+    if command -v "$c" >/dev/null 2>&1 && "$c" -c "import sys; sys.exit(sys.version_info < (3, 11))" 2>/dev/null; then PY="$c"; break; fi
+  done
+fi
+[ -z "$PY" ] && { echo "forja: se necesita Python 3.11 o superior" >&2; exit 2; }
+exec "$PY" -X utf8 "$DIR/forja.py" "$@"
