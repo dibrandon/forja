@@ -1,9 +1,10 @@
 # Changelog
 
-## Sin publicar · rama `feat/universal-adoption`
+## v0.3.0 · 06/12/2026
 
 Protocolo universal de adopción: «Implementa FORJA en este proyecto» funciona igual en Claude Code y
-en Codex. Pendiente de autorización para integrar y publicar (previsto v0.3.0).
+en Codex. Misión coordinada por Claude Code (Opus 5.5), con revisión y pruebas de Codex
+(`gpt-6.2-sol`); integración y publicación autorizadas por el responsable.
 
 - `docs/ADOPTION.md` reescrito como protocolo canónico: diez pasos, modos inicial, interrumpido y
   actualización, bloques delimitados `forja:start <id>`/`forja:end <id>`, precedencia de las reglas
@@ -13,7 +14,18 @@ en Codex. Pendiente de autorización para integrar y publicar (previsto v0.3.0).
 - Plantillas: registro `docs/FORJA.md`, «Misión activa» en el handoff, bloques `agents` y `claude`
   (D-012). COLLABORATION.md: continuidad y transferencia de la coordinación. D-013 aclara D-009.
 - Validado en proyectos desechables con sesiones nuevas de ambos agentes
-  (`openspec/changes/adopcion-universal-0612/validation.md`). Conocimiento K-014 a K-016.
+  (`openspec/changes/archive/2026-12-06-adopcion-universal-0612/validation.md`). Especificación
+  vigente `openspec/specs/forja-adoption/spec.md`. Conocimiento K-014 a K-016.
+
+Limitaciones abiertas:
+
+- Sin probar en sesiones interactivas (VS Code, TUI): las pruebas usaron `claude -p` y `codex exec`.
+- Sin probar: misión iniciada por Claude y continuada por Codex por archivos, relevo por
+  agotamiento de cuota y OpenSpec con skills de un solo agente.
+- En el sandbox de Codex no hay commit, ni cuota de Claude, ni App Server (K-014): el integrador
+  confirma sus cambios.
+- Ningún proyecto real ha adoptado FORJA todavía; RP2, NensGo, BrunoMath y CallejeroCAT siguen en
+  espera.
 
 ## v0.2.0 · 06/12/2026
 
