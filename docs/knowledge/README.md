@@ -1,0 +1,33 @@
+# Conocimiento transversal
+
+Lo que no pertenece a un producto sino a nuestra forma de desarrollar: problemas de colaboración,
+soluciones, configuraciones, experiencias con herramientas, contexto, cuotas, experimentos.
+
+## Cómo proponer una entrada
+
+Cualquier agente que descubra una mejora reutilizable trabajando en otro proyecto la propone aquí,
+en una rama `docs/knowledge-<tema>` de FORJA, sin tocar ese otro proyecto. Cada entrada lleva:
+
+- **Estado**: `PROPUESTA` (sin comprobar), `EN PRUEBA`, `VALIDADA` (con evidencia) o
+  `DESCARTADA` (se conserva con el motivo).
+- **Fuente y fecha**: dónde y cuándo se observó.
+- **Evidencia**: commit, informe, prueba o salida real. Sin evidencia no pasa de `PROPUESTA`.
+
+Nada se incorpora a la metodología, a AGENTS.md ni a las plantillas mientras esté en `PROPUESTA`
+o `EN PRUEBA`. Una entrada que cambia el comportamiento de una herramienta de FORJA pasa además
+por OpenSpec. Decisiones transversales: [../DECISIONS.md](../DECISIONS.md).
+
+## Entradas
+
+| Id | Tema | Estado | Fuente | Resumen |
+| --- | --- | --- | --- | --- |
+| K-001 | Git en worktrees | VALIDADA | RP2, 05/12/2026 | El sandbox de Codex lanzado desde Claude no puede escribir el índice Git compartido de un worktree: deja los cambios sin commit y el integrador hace el commit indicando `Implemented by Codex, reviewed and committed by Claude.` |
+| K-002 | Cuota Codex | VALIDADA | Auditoría de cuota 06/12/2026 (`nuevo-reparto-v2/auditoria-cuota-codex-2026-12-06`) | La delegación desde Claude hereda modelo y esfuerzo de `~/.codex/config.toml`. `gpt-6.2-astra` gastó unas 4,6 veces más ventana de 5 h por llamada que `gpt-6.2-sol` con el mismo esfuerzo; `ultra` añade subagentes. Fijar modelo y esfuerzo por encargo |
+| K-003 | Cuota Codex | VALIDADA | FORJA, 06/12/2026 | `account/rateLimits/read` de Codex App Server devuelve la cuota actual sin crear sesiones; es mejor fuente que el último `rate_limits` de los JSONL, que puede tener horas |
+| K-004 | Windows | VALIDADA | FORJA, 06/12/2026 | La consola de Windows usa cp1252: los scripts Python que imprimen texto no ASCII fallan con `UnicodeEncodeError`. Ejecutar con `python -X utf8` (con `-I` se ignora `PYTHONIOENCODING`) |
+| K-005 | Windows | VALIDADA | RP2 | Vitest carga dos instancias si la ruta empieza por `d:\` en minúscula; usar `Set-Location 'D:\...'` |
+| K-006 | OpenSpec | VALIDADA | FORJA y RP2, 06/12/2026 | Las skills de OpenSpec son estándar; la curación de cada proyecto está en `openspec/config.yaml` y AGENTS.md. Regenerar skills con `openspec update`, no editarlas |
+| K-007 | Plugin Codex | PROPUESTA | Documento OpenSpec de NensGo, 22/11/2026 | No activar el *review gate* del plugin de Codex: puede encadenar revisiones y agotar límites |
+| K-008 | Statusline | EN PRUEBA | FORJA, 06/12/2026 | La extensión de VS Code de Claude Code (2.1.337) no ejecutó `statusLine` tras instalarla; pendiente de comprobar en la CLI interactiva |
+| K-009 | Trazabilidad | PROPUESTA (investigación) | Enmienda Git, 06/12/2026 | Estándar para registrar agente autor, ejecutor y revisor, modelo y razonamiento por commit. No implementar hasta evaluar trailers, coautoría y metadatos (docs/GIT-WORKFLOW.md §7) |
+| K-010 | Codex config | VALIDADA | FORJA, 06/12/2026 | `codex app-server` avisa de que `computer_use.windows.always_allowed_app_ids` en `config.toml` es una clave no reconocida en 0.166.0 (no afecta a la consulta) |
