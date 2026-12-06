@@ -38,12 +38,15 @@ def _print_provider(entry: dict) -> None:
     print(f"{entry['provider']:<7} {AVAILABILITY_ES[entry['availability']]} · dato "
           f"{FRESHNESS_ES[entry['freshness']]} ({_age(entry['age_seconds'])}) · fuente {entry['source']}")
     for w in entry["windows"]:
+        label = w["label"]
+        if entry["provider"] == "claude" and ":" in w["id"]:
+            label = f"{label} {w['id'].split(':', 1)[1]}"  # model- or surface-specific limit
         if w["remaining_percent"] is None:
             why = "reinicio vencido sin observación posterior" if w["reset_passed"] else "sin dato"
-            print(f"  {w['label']:<5} restante DESCONOCIDO ({why}; último uso {w['used_percent']} %)")
+            print(f"  {label:<5} restante DESCONOCIDO ({why}; último uso {w['used_percent']} %)")
         else:
             est = " (fecha estimada)" if w["observed_at_estimated"] else ""
-            print(f"  {w['label']:<5} {w['used_percent']:g} % usado · {w['remaining_percent']:g} % restante"
+            print(f"  {label:<5} {w['used_percent']:g} % usado · {w['remaining_percent']:g} % restante"
                   f" · reinicio {_local(w['resets_at'])}{est}")
     d = entry["details"]
     if entry["provider"] == "claude" and (d.get("model_id") or d.get("model_name")):
@@ -125,7 +128,8 @@ def build_parser() -> argparse.ArgumentParser:
     qsub = quota.add_subparsers(dest="quota_command", required=True)
     status = qsub.add_parser("status", help="estado de todos los proveedores")
     status.add_argument("--json", action="store_true")
-    status.add_argument("--offline", action="store_true", help="no consultar Codex App Server")
+    status.add_argument("--offline", action="store_true",
+                        help="no lanzar consultas (Codex App Server, /usage de Claude Code)")
     status.set_defaults(func=cmd_status)
     chk = qsub.add_parser("check", help="¿puede aceptar trabajo? código 0 sí, 1 insuficiente, 2 desconocido")
     chk.add_argument("provider", choices=service.PROVIDERS)

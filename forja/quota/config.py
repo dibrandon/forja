@@ -11,6 +11,8 @@ DEFAULTS: dict = {
     "reserve_percent": {"codex": 10, "claude": 0},
     "appserver_timeout_seconds": 20,
     "jsonl_max_files": 30,
+    "claude_usage_timeout_seconds": 30,
+    "claude_usage_min_interval_seconds": 300,
 }
 
 
@@ -64,4 +66,9 @@ def load_config(home: Path | None = None) -> dict:
             raise ConfigError(f"{path}: reserve_percent.{provider} debe estar entre 0 y 99")
     if not isinstance(cfg["stale_after_minutes"], (int, float)) or cfg["stale_after_minutes"] <= 0:
         raise ConfigError(f"{path}: stale_after_minutes debe ser positivo")
+    for key in ("claude_usage_timeout_seconds", "claude_usage_min_interval_seconds"):
+        if not isinstance(cfg[key], (int, float)) or cfg[key] < 0 or isinstance(cfg[key], bool):
+            raise ConfigError(f"{path}: {key} debe ser un número no negativo")
+    if cfg["claude_usage_timeout_seconds"] <= 0:
+        raise ConfigError(f"{path}: claude_usage_timeout_seconds debe ser positivo")
     return cfg

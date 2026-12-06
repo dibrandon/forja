@@ -12,6 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 LAUNCHER = ROOT / "bin" / "forja.py"
 FAKE = ROOT / "tests" / "fixtures" / "fake_appserver.py"
+FAKE_CLAUDE = ROOT / "tests" / "fixtures" / "fake_claude.py"
 
 
 class CliTest(unittest.TestCase):
@@ -22,23 +23,32 @@ class CliTest(unittest.TestCase):
         self.codex_home = base / "codex"
         self.claude_dir = base / "claude"
         self.claude_dir.mkdir()
-        wrapper = base / ("fake_codex.cmd" if os.name == "nt" else "fake_codex")
-        if os.name == "nt":
-            wrapper.write_text(f'@echo off\r\n"{sys.executable}" "{FAKE}" %*\r\n', encoding="utf-8")
-        else:
-            wrapper.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{FAKE}" "$@"\n', encoding="utf-8")
-            wrapper.chmod(0o755)
+        wrapper = self._wrapper(base / "fake_codex", FAKE)
+        claude = self._wrapper(base / "fake_claude", FAKE_CLAUDE)
+        # never the real Claude Code: FORJA_CLAUDE_BIN always points to the simulated one
         self.env = {**os.environ, "FORJA_HOME": str(self.forja_home), "CODEX_HOME": str(self.codex_home),
                     "CLAUDE_CONFIG_DIR": str(self.claude_dir), "FORJA_CODEX_BIN": str(wrapper),
-                    "FAKE_MODE": "ok"}
+                    "FORJA_CLAUDE_BIN": str(claude), "FAKE_MODE": "ok", "FAKE_CLAUDE_MODE": "ok"}
+
+    @staticmethod
+    def _wrapper(stem: Path, script: Path) -> Path:
+        wrapper = stem.with_suffix(".cmd") if os.name == "nt" else stem
+        if os.name == "nt":
+            wrapper.write_text(f'@echo off\r\n"{sys.executable}" "{script}" %*\r\n', encoding="utf-8")
+        else:
+            wrapper.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{script}" "$@"\n', encoding="utf-8")
+            wrapper.chmod(0o755)
+        return wrapper
 
     def tearDown(self):
         self.tmp.cleanup()
 
-    def run_cli(self, *args, stdin=None, mode=None):
+    def run_cli(self, *args, stdin=None, mode=None, claude_mode=None):
         env = dict(self.env)
         if mode:
             env["FAKE_MODE"] = mode
+        if claude_mode:
+            env["FAKE_CLAUDE_MODE"] = claude_mode
         # cwd outside the repository: commands must work from any directory
         # stdin is never inherited: a child waiting on an open stdin could outlive its parent
         kwargs = {"input": stdin} if stdin is not None else {"stdin": subprocess.DEVNULL}
@@ -57,12 +67,33 @@ class CliTest(unittest.TestCase):
         self.assertEqual(len(by["codex"]["windows"]), 2)
         for key in ("provider", "source", "observed_at", "age_seconds", "freshness", "availability", "windows"):
             self.assertIn(key, by["claude"])
-        self.assertEqual(by["claude"]["availability"], "unknown")
-        self.assertEqual(by["claude"]["freshness"], "unknown")
+        self.assertEqual(by["claude"]["source"], "claude-usage")
+        self.assertEqual(by["claude"]["freshness"], "fresh")
+        self.assertEqual([w["id"] for w in by["claude"]["windows"]],
+                         ["session", "weekly_all", "weekly_scoped:model=Opus"])
+
+    def test_claude_without_any_source_is_unknown(self):
+        out = self.run_cli("quota", "status", "--json", claude_mode="no_report")
+        claude = {p["provider"]: p for p in json.loads(out.stdout)["providers"]}["claude"]
+        self.assertEqual(claude["availability"], "unknown")
+        self.assertEqual(claude["freshness"], "unknown")
+        self.assertTrue(claude["errors"])
+
+    def test_status_text_marks_model_specific_limits(self):
+        out = self.run_cli("quota", "status")
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertIn("fuente claude-usage", out.stdout)
+        self.assertIn("7d model=Opus 61 % usado", out.stdout)
+
+    def test_offline_does_not_start_claude(self):
+        out = self.run_cli("quota", "check", "claude", "--offline", "--json")
+        self.assertEqual(out.returncode, 2)
+        self.assertFalse((self.forja_home / "claude-usage.json").exists())
 
     def test_check_exit_codes(self):
         self.assertEqual(self.run_cli("quota", "check", "codex").returncode, 0)
-        self.assertEqual(self.run_cli("quota", "check", "claude").returncode, 2)
+        self.assertEqual(self.run_cli("quota", "check", "claude").returncode, 0)
+        self.assertEqual(self.run_cli("quota", "check", "claude", "--offline").returncode, 0)  # cache
 
     def test_appserver_failure_falls_back_to_jsonl_with_error(self):
         day = self.codex_home / "sessions" / "2026" / "12" / "06"
@@ -87,7 +118,7 @@ class CliTest(unittest.TestCase):
         out = self.run_cli("statusline", stdin=json.dumps(p))
         self.assertEqual(out.returncode, 0)
         self.assertIn("5h 30%", out.stdout)
-        check = self.run_cli("quota", "check", "claude", "--json")
+        check = self.run_cli("quota", "check", "claude", "--json", "--offline")
         self.assertEqual(check.returncode, 0, check.stdout)
         self.assertEqual(json.loads(check.stdout)["report"]["windows"][0]["remaining_percent"], 70.0)
 
@@ -111,7 +142,10 @@ class CliTest(unittest.TestCase):
         checks = {c["check"]: c for c in json.loads(out.stdout)}
         self.assertEqual(checks["codex_app_server"]["status"], "ok")
         self.assertEqual(checks["codex_cli"]["detail"], "codex-cli 0.0.0-fake")
-        self.assertEqual(checks["claude_statusline_config"]["status"], "fail")
+        self.assertEqual(checks["claude_cli"]["status"], "ok")
+        self.assertIn("9.9.9", checks["claude_cli"]["detail"])
+        self.assertEqual(checks["claude_usage"]["status"], "ok")
+        self.assertEqual(checks["claude_statusline_config"]["status"], "warn")
         self.assertIn("forja statusline install", checks["claude_statusline_config"]["action"])
 
     def test_statusline_install_cycle(self):

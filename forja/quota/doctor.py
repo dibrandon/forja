@@ -6,8 +6,9 @@ import sys
 import time
 from pathlib import Path
 
-from forja.quota import claude_statusline, codex_appserver, codex_jsonl
+from forja.quota import claude_statusline, claude_usage, codex_appserver, codex_jsonl
 from forja.quota.config import ConfigError, claude_settings_path, codex_home, forja_home, load_config
+from forja.quota.service import USAGE_CACHE, USAGE_CWD, disable_claude_usage
 from forja.quota.store import read_json
 
 OK, WARN, FAIL = "ok", "warn", "fail"
@@ -77,16 +78,45 @@ def run_checks(offline: bool = False, home: Path | None = None) -> list[dict]:
         add("codex_jsonl", WARN, f"sin rate_limits en {codex_home() / 'sessions'}",
             "normal si Codex no se ha usado en este equipo")
 
+    claude_ok = False
+    try:
+        exe = claude_usage.command()[0]
+        add("claude_cli", OK, f"{claude_usage.claude_version(exe)} ({exe})")
+        claude_ok = True
+    except (claude_usage.UsageError, OSError) as exc:
+        add("claude_cli", FAIL, str(exc), "instalar Claude Code o definir FORJA_CLAUDE_BIN")
+
+    usage_state = read_json(home / USAGE_CACHE) or {}
+    if usage_state.get("inference_detected_at"):
+        add("claude_usage", FAIL, "fuente /usage desactivada tras detectar indicios de inferencia",
+            f"revisar {home / USAGE_CACHE} y borrarlo para reactivarla")
+    elif offline or not claude_ok:
+        add("claude_usage", WARN, "no comprobado" + (" (--offline)" if offline else ""))
+    else:
+        started = time.monotonic()
+        try:
+            timeout = cfg["claude_usage_timeout_seconds"] if cfg else 30
+            report, _ = claude_usage.read_usage(home / USAGE_CWD, timeout)
+            n = len(claude_usage.observation_from_report(report, int(time.time())).windows)
+            add("claude_usage", OK if n else WARN,
+                f"/usage respondió sin inferencia en {time.monotonic() - started:.1f} s con {n} límites")
+        except claude_usage.InferenceDetected as exc:
+            path = disable_claude_usage(home, int(time.time()), str(exc))
+            add("claude_usage", FAIL, f"{exc}; fuente /usage desactivada",
+                f"revisar la versión de Claude Code y borrar {path} para reactivarla")
+        except claude_usage.UsageError as exc:
+            add("claude_usage", FAIL, str(exc), "se usará la statusline o la última observación guardada")
+
     settings = claude_settings_path()
     state = claude_statusline.installed_state(settings)
     if state == "forja":
         add("claude_statusline_config", OK, f"statusLine de FORJA en {settings}")
     elif state == "foreign":
-        add("claude_statusline_config", FAIL, "hay otra statusLine configurada",
+        add("claude_statusline_config", WARN, "hay otra statusLine configurada (complementaria)",
             "integrarla a mano: ver docs/QUOTA-MONITOR.md")
     else:
-        add("claude_statusline_config", FAIL, f"statusLine {state} en {settings}",
-            "ejecutar: forja statusline install")
+        add("claude_statusline_config", WARN, f"statusLine {state} en {settings} (complementaria)",
+            "opcional: forja statusline install")
 
     snap = read_json(home / claude_statusline.STATE_FILE)
     if snap and snap.get("last_run_at"):
@@ -96,6 +126,6 @@ def run_checks(offline: bool = False, home: Path | None = None) -> list[dict]:
         add("claude_statusline_data", OK if server else WARN, detail,
             "" if server else "enviar un mensaje en Claude Code con un plan de suscripción")
     else:
-        add("claude_statusline_data", FAIL, "Claude Code no ha ejecutado la statusline de FORJA",
+        add("claude_statusline_data", WARN, "Claude Code no ha ejecutado la statusline de FORJA (complementaria)",
             "instalarla y abrir una sesión de Claude Code (CLI); ver limitaciones en docs/QUOTA-MONITOR.md")
     return checks
