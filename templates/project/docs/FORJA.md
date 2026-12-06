@@ -1,0 +1,40 @@
+# FORJA en {{PROYECTO}}
+
+<!-- Registro de adopción de FORJA. Lo crea y lo actualiza el protocolo
+     D:\dev\forja\docs\ADOPTION.md. Su presencia indica que FORJA ya está adoptada: una nueva
+     petición de adopción es una comprobación y actualización, no una reinstalación.
+     No copia la metodología: solo lo propio de este proyecto. -->
+
+| Campo | Valor |
+| --- | --- |
+| Versión de FORJA | {{git describe de FORJA, p. ej. v0.3.0}} · rama {{main}} |
+| Adoptada | {{DD/MM/AAAA}} por {{Claude Code / Codex}} |
+| Ruta de FORJA | `D:\dev\forja` (Git Bash: `/d/dev/forja`) |
+| Responsable | {{nombre}} · identidad Git `{{user.name <user.email>}}` |
+| OpenSpec | {{versión}} · {{inicializado en la adopción / ya existía}} |
+| Handoff y misión activa | {{docs/HANDOFF.md}} |
+| Coordinación (briefs, revisiones) | {{docs/coordination/}} |
+| Verificación del proyecto | {{comando}} |
+
+## Particularidades del proyecto
+
+<!-- Reglas propias que prevalecen sobre FORJA o la complementan: dominio, publicación, cuota,
+     quién integra, datos prohibidos. -->
+
+- {{…}}
+
+## Desviaciones respecto a FORJA
+
+| Aspecto | FORJA | Proyecto | Resolución |
+| --- | --- | --- | --- |
+| {{…}} | {{…}} | {{…}} | {{se conserva lo del proyecto / pendiente del responsable}} |
+
+## Pendiente
+
+- {{dato, decisión o comprobación que falta, con su motivo}}
+
+## Historial
+
+| Fecha | Versión de FORJA | Agente | Acción | Rama |
+| --- | --- | --- | --- | --- |
+| {{DD/MM/AAAA}} | {{v…}} | {{agente}} | {{Adopción inicial / Comprobación sin cambios / Actualización desde v…}} | {{chore/forja-adoption}} |

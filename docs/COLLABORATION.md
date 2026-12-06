@@ -23,6 +23,34 @@ añadir nada. Cada práctica indica su estado:
 4. Dividir en bloques con archivos reservados (sección 3) y decidir quién hace cada uno según
    dependencias y cuota. [V]
 5. Rama propia por bloque; worktree propio si trabajan los dos a la vez (sección 5). [V]
+6. Rellenar «Misión activa» en el handoff del proyecto como coordinador vigente (plantilla
+   [templates/project/docs/HANDOFF.md](../templates/project/docs/HANDOFF.md)). [P]
+
+### 2.1 Continuar una misión y transferir la coordinación
+
+La misión vive en el repositorio, no en la conversación: «Misión activa» del handoff, los cambios
+OpenSpec, los briefs e informes y las ramas. Con «Continúa la misión», cualquiera de los dos
+agentes: [P]
+
+1. Lee AGENTS.md y «Misión activa»; consulta su cuota (`forja quota check <agente>`).
+2. Contrasta el estado declarado con Git: `git worktree list`, `git branch`, `git log` de las
+   ramas de bloque y cambios sin confirmar. Si no coinciden, prevalece Git y corrige el handoff.
+3. Toma los bloques asignados a él o los desbloqueados sin responsable.
+4. Reservas: un bloque en curso del otro agente solo se toma si el handoff lo marca liberado, o si
+   ese agente no tiene cuota (`forja quota check` con código 1) y por tanto no hay trabajo
+   concurrente. Antes de tomarlo, anota en «Misión activa» su worktree, el SHA de su rama y los
+   cambios sin confirmar; sigue en esa rama o en una nueva desde ese SHA, sin descartar nada.
+5. Si asume la coordinación, cambia «Coordinador vigente» y lo anota en el historial.
+6. Al parar, reescribe «Misión activa» (hecho, pendiente, evidencias, bloqueos y punto exacto de
+   continuación) y añade una entrada al historial.
+
+**Copia canónica del handoff**: la del worktree principal del proyecto (la primera de
+`git worktree list`). Solo la edita el coordinador vigente; los agentes de bloque informan en su
+informe o brief y no tocan el handoff desde su worktree.
+
+Codex coordina a Claude solo por archivos: brief en la carpeta de coordinación y «Misión activa»
+actualizada; el responsable abre Claude con «Continúa la misión» (D-009). La simetría es de
+método, no de capacidades de ejecución.
 
 ## 3. División del trabajo y delegación
 

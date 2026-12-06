@@ -1,4 +1,4 @@
-# Plantilla FORJA v0.2 de openspec/config.yaml.
+# Plantilla FORJA de openspec/config.yaml.
 # 1. Ejecutar en el proyecto: openspec init --tools claude,codex --language es --scope project
 # 2. Sustituir el config.yaml generado por este archivo y completar los {{…}}.
 # Las reglas proceden de Reparto Bike 2 (comprobadas); las opciones comentadas son propuestas.
@@ -16,7 +16,7 @@ context: |
   Lo desconocido es dato ausente, nunca un valor por defecto. No inventar reglas ni datos que
   {{Producto}} no haya aprobado.
   Colaboración: Claude Code y Codex tienen la misma responsabilidad; quien inicia la misión
-  coordina e integra en main con --no-ff (FORJA docs/COLLABORATION.md y docs/GIT-WORKFLOW.md).
+  coordina e integra en main con --no-ff, solo con autorización (FORJA docs/COLLABORATION.md y docs/GIT-WORKFLOW.md).
 
 rules:
   proposal:
