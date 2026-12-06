@@ -1,0 +1,45 @@
+# Plantilla FORJA v0.1 de openspec/config.yaml.
+# 1. Ejecutar en el proyecto: openspec init --tools claude,codex --language es --scope project
+# 2. Sustituir el config.yaml generado por este archivo y completar los {{…}}.
+# Las reglas proceden de Reparto Bike 2 (comprobadas); las opciones comentadas son propuestas.
+schema: spec-driven
+
+context: |
+  Language: es
+  All artifacts must be written in es.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+
+  Proyecto: {{nombre}}, {{qué hace en una frase}}.
+  Lee AGENTS.md antes de proponer cambios. Fuentes de verdad: {{alcance}} (qué y por qué),
+  OpenSpec (cambios), Git (implementación), {{QA}} (aceptación).
+  {{Glosario o reglas de dominio imprescindibles.}}
+  Lo desconocido es dato ausente, nunca un valor por defecto. No inventar reglas ni datos que
+  {{Producto}} no haya aprobado.
+  Colaboración: Claude Code y Codex tienen la misma responsabilidad; quien inicia la misión
+  coordina e integra en main con --no-ff (FORJA docs/COLLABORATION.md y docs/GIT-WORKFLOW.md).
+
+rules:
+  proposal:
+    - Citar el origen del cambio ({{historia, incidencia o decisión}}, con fecha).
+    - Separar decisiones confirmadas de propuestas pendientes de revisión.
+    - Indicar explícitamente qué queda fuera de alcance.
+    - Indicar el agente responsable de cada bloque y los archivos que reserva.
+  design:
+    - Distinguir las decisiones técnicas de Desarrollo de las decisiones funcionales de Producto.
+  tasks:
+    - Cada tarea termina con pruebas que la verifican.
+    - Nunca usar datos personales ni registros reales como fixtures.
+    - "Cerrar el cambio con evidencias en {{dónde}}, sin marcarlo aceptado: eso corresponde a {{QA}}."
+
+operations:
+  apply:
+    guidance:
+      - Trabajar en una rama de bloque propia; dos agentes nunca editan a la vez los mismos archivos.
+      - Si un criterio depende de un dato real, una prueba o una decisión ausente, dejarlo pendiente y nombrarlo.
+  archive:
+    guidance:
+      - Antes de archivar, comprobar que las evidencias reflejan el resultado real.
+
+# Propuestas sin comprobar (NensGo, 22/11/2026). Activar solo tras probarlas:
+#   - Tamaños S/M/L por riesgo; design.md solo en M y L.
+#   - review.md en la carpeta del cambio con hallazgos por gravedad.
