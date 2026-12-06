@@ -1,7 +1,8 @@
 # Quota Monitor
 
-Consulta local y determinista de la cuota de Claude Code y Codex. No consume inferencia. Cambios
-OpenSpec: `quota-monitor-0612` y `claude-usage-quota-0612` (lectura de Claude con `/usage`).
+Consulta local y determinista de la cuota de Claude Code y Codex. No consume inferencia.
+Especificación vigente: `openspec/specs/quota-monitor/spec.md` (cambios archivados
+`quota-monitor-0612` y `claude-usage-quota-0612`).
 
 ## Uso
 

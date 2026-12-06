@@ -15,7 +15,7 @@
 
 - [x] 3.1 `forja statusline`: ingesta, persistencia mínima y línea de estado; verificado por pruebas de ejecución repetida sin cambio de contadores y ventana desaparecida.
 - [x] 3.2 `forja statusline install` y `uninstall` reversibles con copia; verificado con un `settings.json` temporal.
-- [ ] 3.3 Instalación real en `~/.claude/settings.json` y comprobación de ejecución por Claude Code. Instalada el 06/12/2026 con copia; pendiente: la extensión de VS Code no la ejecutó durante la misión, falta verla en la CLI de Claude Code.
+- [ ] 3.3 Instalación real en `~/.claude/settings.json` y comprobación de ejecución por Claude Code. Instalada el 06/12/2026 con copia; pendiente: la extensión de VS Code no la ejecutó durante la misión, falta verla en la CLI de Claude Code. Se archiva sin cerrar por decisión del responsable (06/12/2026, D-010): la statusline pasa a ser complementaria porque `claude-usage-quota-0612` lee la cuota con `/usage`.
 
 ## 4. Interfaz
 
