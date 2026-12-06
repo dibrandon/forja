@@ -36,4 +36,4 @@ archivos de FORJA.
 
 - [x] 4.1 Decisiones D-011 y D-012, conocimiento nuevo, CHANGELOG sin publicar y handoff
 - [x] 4.2 `openspec validate --all --strict` y pruebas unitarias en verde
-- [ ] 4.3 Integración en `main` solo con autorización del responsable
+- [x] 4.3 Integración en `main` solo con autorización del responsable (autorizada el 06/12/2026)
