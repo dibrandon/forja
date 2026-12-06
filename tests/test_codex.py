@@ -60,6 +60,22 @@ class AppServerClientTest(unittest.TestCase):
         finally:
             session.close()
 
+    def test_version_timeout_kills_grandchild_through_shim(self):
+        # npm installs codex as a .CMD shim: the real process is a grandchild that must not survive
+        shim = Path(self.tmp.name) / ("codex_shim.cmd" if os.name == "nt" else "codex_shim")
+        if os.name == "nt":
+            shim.write_text(f'@echo off\r\n"{sys.executable}" "{FAKE}" %*\r\n', encoding="utf-8")
+        else:
+            shim.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{FAKE}" "$@"\n', encoding="utf-8")
+            shim.chmod(0o755)
+        with mock.patch.dict(os.environ, {"FORJA_CODEX_BIN": str(shim), "FAKE_MODE": "hang"}):
+            started = time.monotonic()
+            with self.assertRaisesRegex(codex_appserver.AppServerError, "no respondió"):
+                codex_appserver.codex_version(timeout=2)
+            self.assertLess(time.monotonic() - started, 15)
+        with mock.patch.dict(os.environ, {"FORJA_CODEX_BIN": str(shim), "FAKE_MODE": "ok"}):
+            self.assertEqual(codex_appserver.codex_version(timeout=15), "codex-cli 0.0.0-fake")
+
     def test_missing_binary(self):
         with mock.patch.dict(os.environ, {"FORJA_CODEX_BIN": ""}), \
                 mock.patch("shutil.which", return_value=None):

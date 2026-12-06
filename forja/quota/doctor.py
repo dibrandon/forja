@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import subprocess
 import sys
 import time
 from pathlib import Path
@@ -52,10 +51,8 @@ def run_checks(offline: bool = False, home: Path | None = None) -> list[dict]:
         add("config", FAIL, str(exc), "corregir o eliminar config.json")
 
     try:
-        cmd = codex_appserver.default_command()
-        out = subprocess.run([cmd[0], "--version"], capture_output=True, text=True, timeout=20)
-        add("codex_cli", OK if out.returncode == 0 else FAIL, (out.stdout or out.stderr).strip())
-    except (codex_appserver.AppServerError, OSError, subprocess.TimeoutExpired) as exc:
+        add("codex_cli", OK, codex_appserver.codex_version())
+    except (codex_appserver.AppServerError, OSError) as exc:
         add("codex_cli", FAIL, str(exc), "instalar Codex CLI o definir FORJA_CODEX_BIN")
 
     if offline:

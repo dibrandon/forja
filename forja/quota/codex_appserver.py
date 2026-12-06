@@ -45,6 +45,26 @@ def _kill_tree(proc: subprocess.Popen) -> None:
         pass
 
 
+def codex_version(timeout: float = 20) -> str:
+    """`codex --version` with stdin closed; on timeout the whole process tree is killed.
+
+    subprocess.run(timeout=...) only kills the direct child: with the npm .CMD shim a surviving
+    grandchild keeps the pipes open and the call never returns on Windows.
+    """
+    exe = default_command()[0]
+    proc = subprocess.Popen([exe, "--version"], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                            stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace")
+    try:
+        out, err = proc.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired as exc:
+        _kill_tree(proc)
+        proc.communicate(timeout=5)
+        raise AppServerError("`codex --version` no respondió a tiempo") from exc
+    if proc.returncode != 0:
+        raise AppServerError((err or out).strip() or f"codex --version terminó con {proc.returncode}")
+    return out.strip()
+
+
 class _Session:
     def __init__(self, command: list[str]):
         self.proc = subprocess.Popen(

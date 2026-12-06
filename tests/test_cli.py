@@ -24,9 +24,9 @@ class CliTest(unittest.TestCase):
         self.claude_dir.mkdir()
         wrapper = base / ("fake_codex.cmd" if os.name == "nt" else "fake_codex")
         if os.name == "nt":
-            wrapper.write_text(f'@echo off\r\n"{sys.executable}" "{FAKE}"\r\n', encoding="utf-8")
+            wrapper.write_text(f'@echo off\r\n"{sys.executable}" "{FAKE}" %*\r\n', encoding="utf-8")
         else:
-            wrapper.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{FAKE}"\n', encoding="utf-8")
+            wrapper.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{FAKE}" "$@"\n', encoding="utf-8")
             wrapper.chmod(0o755)
         self.env = {**os.environ, "FORJA_HOME": str(self.forja_home), "CODEX_HOME": str(self.codex_home),
                     "CLAUDE_CONFIG_DIR": str(self.claude_dir), "FORJA_CODEX_BIN": str(wrapper),
@@ -40,7 +40,9 @@ class CliTest(unittest.TestCase):
         if mode:
             env["FAKE_MODE"] = mode
         # cwd outside the repository: commands must work from any directory
-        return subprocess.run([sys.executable, "-X", "utf8", str(LAUNCHER), *args], input=stdin,
+        # stdin is never inherited: a child waiting on an open stdin could outlive its parent
+        kwargs = {"input": stdin} if stdin is not None else {"stdin": subprocess.DEVNULL}
+        return subprocess.run([sys.executable, "-X", "utf8", str(LAUNCHER), *args], **kwargs,
                               capture_output=True, text=True, encoding="utf-8", env=env,
                               cwd=self.tmp.name, timeout=60)
 
@@ -108,6 +110,7 @@ class CliTest(unittest.TestCase):
         self.assertEqual(out.returncode, 1)
         checks = {c["check"]: c for c in json.loads(out.stdout)}
         self.assertEqual(checks["codex_app_server"]["status"], "ok")
+        self.assertEqual(checks["codex_cli"]["detail"], "codex-cli 0.0.0-fake")
         self.assertEqual(checks["claude_statusline_config"]["status"], "fail")
         self.assertIn("forja statusline install", checks["claude_statusline_config"]["action"])
 
