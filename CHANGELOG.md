@@ -1,5 +1,20 @@
 # Changelog
 
+## Sin publicar · rama `feat/universal-adoption`
+
+Protocolo universal de adopción: «Implementa FORJA en este proyecto» funciona igual en Claude Code y
+en Codex. Pendiente de autorización para integrar y publicar (previsto v0.3.0).
+
+- `docs/ADOPTION.md` reescrito como protocolo canónico: diez pasos, modos inicial, interrumpido y
+  actualización, bloques delimitados `forja:start <id>`/`forja:end <id>`, precedencia de las reglas
+  del proyecto, OpenSpec sin reinicializar proyectos existentes y lista de proyectos en espera.
+- Descubrimiento: bloque `templates/global/forja-discovery.md` instalado en `~/.claude/CLAUDE.md` y
+  `~/.codex/AGENTS.md` con copia previa (D-011).
+- Plantillas: registro `docs/FORJA.md`, «Misión activa» en el handoff, bloques `agents` y `claude`
+  (D-012). COLLABORATION.md: continuidad y transferencia de la coordinación. D-013 aclara D-009.
+- Validado en proyectos desechables con sesiones nuevas de ambos agentes
+  (`openspec/changes/adopcion-universal-0612/validation.md`). Conocimiento K-014 a K-016.
+
 ## v0.2.0 · 06/12/2026
 
 Lectura automática de la cuota de Claude. Misión ejecutada por Claude Code (Opus 5.5); decisión

@@ -1,4 +1,4 @@
-<!-- Plantilla FORJA v0.2 de revisión cruzada. Una sola ronda acotada; sin bucles. -->
+<!-- Plantilla FORJA de revisión cruzada. Una sola ronda acotada; sin bucles. -->
 
 # Revisión {{bloque o cambio}} · {{fecha}}
 
