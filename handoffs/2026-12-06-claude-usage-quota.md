@@ -1,5 +1,7 @@
 # Handoff · Lectura automática de la cuota de Claude · Claude Code · 06/12/2026
 
+Publicado como **FORJA v0.2.0** (etiqueta `v0.2.0`, CHANGELOG.md).
+
 Para: el responsable y cualquier agente que continúe Quota Monitor. Sustituye al handoff de v0.1
 solo en lo relativo a la cuota de Claude; el resto de ese handoff sigue vigente.
 
@@ -36,7 +38,6 @@ bin\forja.cmd quota doctor                          # solo avisa de la statuslin
 
 ## Pendiente
 
-- Publicar `main` en el remoto (push), si el responsable lo autoriza.
 - Si `usage_report` cambia de forma en una versión futura de Claude Code, adaptar
   `forja/quota/claude_usage.py` y sus pruebas.
 

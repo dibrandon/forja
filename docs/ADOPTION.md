@@ -31,10 +31,10 @@ en un proyecto real; el primer uso debe registrar qué sobra y qué falta.
 5. **Handoff**: crear `docs/HANDOFF.md` desde la plantilla o adaptar el existente.
 6. **Coordinación**: decidir dónde viven los briefs e informes (dentro de Git o en una carpeta de
    coordinación fuera de Git, sin datos personales) y copiar `BRIEF.md` y `REVIEW.md`.
-7. **Cuota**: `forja quota doctor` en el equipo; la statusline se instala una sola vez por equipo,
-   no por proyecto.
+7. **Cuota**: `forja quota doctor` en el equipo. La cuota de Claude se lee con `/usage` sin
+   instalar nada; la statusline es opcional y se instala una sola vez por equipo, no por proyecto.
 8. **Validar**: `openspec validate --all --strict`, la verificación propia del proyecto y un commit
-   `chore(forja): adopt FORJA v0.1 conventions` con Validation real. Integrar con `--no-ff` solo
+   `chore(forja): adopt FORJA v0.2 conventions` con Validation real. Integrar con `--no-ff` solo
    con autorización.
 
 ## Qué se queda en cada proyecto

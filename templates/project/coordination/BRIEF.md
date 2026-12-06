@@ -1,4 +1,4 @@
-<!-- Plantilla FORJA v0.1 de encargo (brief) para el otro agente. Formato comprobado en los
+<!-- Plantilla FORJA v0.2 de encargo (brief) para el otro agente. Formato comprobado en los
      bloques A–BE de Reparto Bike 2. Escribir como diferencia respecto al handoff: no repetir
      contexto que ya está en AGENTS.md o docs/HANDOFF.md. -->
 

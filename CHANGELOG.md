@@ -1,5 +1,40 @@
 # Changelog
 
+## v0.2.0 · 06/12/2026
+
+Lectura automática de la cuota de Claude. Misión ejecutada por Claude Code (Opus 5.5); decisión
+del responsable D-010.
+
+Incluye:
+
+- Quota Monitor lee la cuota de Claude con el comando local `/usage` de Claude Code
+  (`claude -p /usage --output-format stream-json`, objeto estructurado `usage_report`), sin
+  inferencia, sin shell y en un proceso aislado: sin herramientas, plugins, MCP ni sesión guardada.
+  Ventanas de 5 h y semanal, y límites específicos de modelo cuando el servidor los informa.
+- Fuentes de Claude: `/usage` bajo demanda, statusline complementaria y última observación válida
+  como respaldo, con su antigüedad y el error de actualización. Caché con intervalo mínimo
+  (300 s) y tiempo límite (30 s); `--offline` no lanza ningún proceso.
+- Salvaguarda: cualquier indicio de inferencia en la respuesta desactiva la fuente hasta revisarla.
+- `forja quota doctor` comprueba Claude Code y `/usage`; la statusline pasa a aviso.
+- Localización del binario de Claude Code aunque no esté en PATH (`FORJA_CLAUDE_BIN`,
+  `~/.local/bin`, extensión de VS Code).
+- OpenSpec: cambios `quota-monitor-0612` y `claude-usage-quota-0612` archivados; especificación
+  vigente en `openspec/specs/quota-monitor/spec.md`.
+- Conocimiento K-012 y K-013; decisión D-010.
+- 63 pruebas automatizadas (unittest).
+
+Limitaciones abiertas:
+
+- `usage_report` es experimental: si cambia de forma, la consulta falla de forma visible y se usa
+  el respaldo.
+- Requiere autenticación de claude.ai con plan y sin facturación por uso.
+- Los límites específicos de modelo no se han observado en real (el plan Pro no los informa).
+- `doctor` lanza siempre una consulta real; dos ejecuciones simultáneas pueden lanzar dos.
+- La ejecución de la statusline por Claude Code sigue sin comprobarse (tarea 3.3, archivada sin
+  cerrar).
+- Siguen abiertas de v0.1: adopción en un proyecto real, trazabilidad de agentes por commit
+  (K-009) y la rama vacía `docs/release-v0.1`.
+
 ## v0.1.0 · 06/12/2026
 
 Primera versión. Misión inicial ejecutada por Claude Code (Opus 5.5).

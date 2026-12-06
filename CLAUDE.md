@@ -13,6 +13,7 @@ Particularidades de Claude Code:
   `bin/forja quota check codex`. Lánzalo en su propio worktree y rama, con archivos reservados; su
   sandbox no puede hacer commit en un worktree, así que revisa y haz tú el commit con
   `Implemented by Codex, reviewed and committed by Claude.`
-- Tu cuota llega por la statusline (`forja statusline`); si `forja quota check claude` devuelve 2,
-  el dato es desconocido o antiguo, no disponible.
+- Tu cuota se lee sin inferencia con `/usage` (`forja quota status`, `forja quota check claude`);
+  la statusline es complementaria. Si `check` devuelve 2, el dato es desconocido o antiguo, no
+  disponible.
 - En Windows, ejecuta Python con `-X utf8`.
