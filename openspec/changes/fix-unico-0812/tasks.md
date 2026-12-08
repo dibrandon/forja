@@ -34,7 +34,7 @@ activa» de `handoffs/2026-12-08-fix-unico-v0.3.1.md`.
 ## 5. D · Piloto Git y permisos (Codex ejecuta casos; Claude prepara el entorno y revisa)
 
 - [ ] 5.0 Antes de ejecutar nada, fijar el plan de pruebas del piloto en `docs/`: una tabla T01–T14 con pasos, superficie (Codex VS Code, plugin, `codex exec` y Claude Code), política efectiva, resultado esperado, evidencia exigida y si el caso **bloquea** la instalación en RP2. Debe incluir T03. Un caso NO EJECUTADA deja esa capacidad sin certificar. Verificación: Codex revisa la tabla antes del piloto.
-- [ ] 5.1 Preparar `D:\dev\forja-pilotos\git-a`: checkout principal, dos worktrees hermanos, remoto bare local con protecciones D5 y datos ficticios. Verificación: `git worktree list` y la configuración del remoto registradas.
+- [x] 5.1 Preparar `D:\dev\forja-pilotos\git-a`: checkout principal, dos worktrees hermanos, remoto bare local con protecciones D5 y datos ficticios. Verificación: `git worktree list` y la configuración del remoto registradas.
 - [ ] 5.2 Línea base: el flujo actual desde el plugin y desde `codex exec` (T01, T02, T04 con las reglas globales ya saneadas). Verificación: matriz con PASS, FAIL, NO EJECUTADA y su evidencia.
 - [ ] 5.3 Alternativas 2 (reglas de proyecto) y 3 (perfil de permisos), con los mismos casos: T01, T03, T05, T06, T07, T08, T09, T12 y T13. Resultado del debate O05: si las dos cumplen, se prefiere la que funcione dentro del sandbox (design D4). Verificación: matriz completa por superficie y riesgos residuales documentados.
 - [ ] 5.4 Alternativa 4 (clon independiente, T14) solo si las alternativas 2 y 3 no cumplen. Si no aplican, se registra NO APLICA con su motivo.

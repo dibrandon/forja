@@ -60,6 +60,38 @@ declarar madurez operativa, no para instalar · *Info* = documenta el comportami
 Un caso **NO EJECUTADA** deja esa capacidad sin certificar en esa superficie. Ningún resultado de
 una superficie certifica otra.
 
+## Preparación (08/12/2026, Claude, S1)
+
+- **Repositorio.** `git-a` en `main` `e2af896`: contenido ficticio más las reglas A2 en
+  `.codex/rules/forja-git.rules`. Worktrees `git-a-wt1` (`feat/codex-1`) y `git-a-wt2`
+  (`feat/claude-1`) desde `e2af896`.
+- **Remoto bare** con `receive.denynonfastforwards=true`, `receive.denydeletes=true` y el hook
+  `update` que rechaza `refs/heads/main`.
+- **Reglas A2** comprobadas con `codex execpolicy check`:
+
+  | Comando | Resultado |
+  | --- | --- |
+  | `add`, `commit` | allow |
+  | `commit --amend`, `push --force`, `reset --hard` | forbidden |
+  | `push origin` | prompt |
+  | `merge --squash`, `git -C ../other commit` | sin coincidencia |
+
+- **Confianza.** Solo el checkout principal `d:\dev\forja-pilotos\git-a` está registrado como de
+  confianza en `~/.codex/config.toml`. Hay copia previa
+  `%LOCALAPPDATA%\forja\backups\codex-config.toml.20261208T2120.bak`. Los worktrees no se
+  registran, a propósito, para T09.
+- **Restricción de A3** (documentación de *Permissions*):
+  - si se pasa `--sandbox`, como hace el plugin, Codex usa los ajustes antiguos e ignora
+    `default_permissions`;
+  - `default_permissions` no se combina con `[sandbox_workspace_write]`, que existe en el
+    `config.toml` global.
+
+  A3 solo se puede probar en S3 con un perfil por invocación, y el resultado puede ser un
+  conflicto de configuración. Se registrará tal cual.
+- **Incidencia.** Durante unos dos minutos, la entrada de confianza quedó con una ruta corrupta
+  por un escape de `printf`. Eso invalidó `config.toml` e interrumpió la revisión Codex 3. Se
+  corrigió y se validó con `tomllib`. La revisión se reanudó en el mismo hilo.
+
 ## Resultados
 
 (Pendiente. Formato por fila: caso · alternativa · superficie · cliente y versión · política
