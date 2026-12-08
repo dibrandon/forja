@@ -15,7 +15,7 @@ activa» de `handoffs/2026-12-08-fix-unico-v0.3.1.md`.
 - [x] 2.1 Copia de `~/.codex/rules/default.rules` en `%LOCALAPPDATA%\forja\backups\`, con SHA-256 y manifiesto que clasifique todas las reglas según D3. Verificación: el hash de la copia coincide con el del original antes de modificarlo.
 - [x] 2.2 Retirar las reglas de escritura, sincronización y publicación Git y los scripts de un solo uso que escriben en Git o tocan credenciales. Ampliado tras las revisiones Codex 1–3 (v1 → v3 → v4 → v5): también el código variable y cualquier argumento que escriba o ejecute. Quedan 31 de 104: solo `Get-Content`, `Test-Path` y `Write-Output` con argumentos fijos (design D3). Verificación: `codex execpolicy check` da `matchedRules: []` para `git push origin x`, `git commit -m x`, `git add .` y `git fetch`, y sigue dando coincidencia para las reglas de lectura conservadas.
 - [x] 2.3 Probar la restauración sobre una copia temporal: restaurar, comprobar que el hash coincide con el original y que `execpolicy check` vuelve a dar `allow`. Verificación: salida registrada en el manifiesto, sin tocar el archivo vivo.
-- [x] 2.4 Revisión independiente de Codex: alcance, ausencia de permisos nuevos y restauración. La revisión 1 rechazó la v1 (`coordination/REVIEW-CODEX-1.md`); las revisiones 2 y 3 rechazaron la v3 y la v4 (`coordination/REVIEW-CODEX-2.md` y `REVIEW-CODEX-3.md`); hace falta una revisión 4 de la v5. Verificación: veredicto aprobado, o aprobado con cambios ya aplicados. La revisión confirma que no quedan permisos globales **residuales** de escritura o de ejecución indirecta, no solo que no hay permisos nuevos.
+- [x] 2.4 Revisión independiente de Codex: alcance, ausencia de permisos nuevos y restauración. La revisión 1 rechazó la v1 (`coordination/REVIEW-CODEX-1.md`); las revisiones 2 y 3 rechazaron la v3 y la v4; **la revisión 4 aprobó la v5** (`coordination/RESULT-CODEX-4.md`, sección B). Verificación: veredicto aprobado, o aprobado con cambios ya aplicados. La revisión confirma que no quedan permisos globales **residuales** de escritura o de ejecución indirecta, no solo que no hay permisos nuevos.
 
 ## 3. B · Normativa común: autoridad, coordinación, Git y diagnósticos (Claude)
 
@@ -56,12 +56,12 @@ activa» de `handoffs/2026-12-08-fix-unico-v0.3.1.md`.
 ## 8. I · Implantación local en RP2 (Claude, coordinador de RP2)
 
 - [x] 8.1 Preflight de RP2 (worktrees, reservas, Sprint 3) y rama `chore/forja-v0.3.1`. Verificación: árbol limpio antes y después.
-- [x] 8.2 Corregir C1–C3 y la tabla de roles; separar el histórico del HANDOFF; actualizar `docs/FORJA.md` a v0.3.1 como candidato; revisar y documentar DECISIONES.md, `importar-pdf-nacex` y `sprint1-coord/` sin cerrar ni mover nada. Verificación: pruebas existentes de RP2 en verde (`npm run verify` o equivalente) y diff limitado a documentación e instrucciones.
+- [x] 8.2 Corregir C1–C3 y la tabla de roles; separar el histórico del HANDOFF; actualizar `docs/FORJA.md` a v0.3.1 como candidato; revisar y documentar DECISIONES.md, `importar-pdf-nacex` y `sprint1-coord/` sin cerrar ni mover nada. Verificación: pruebas existentes de RP2 en verde (`npm run verify` o equivalente) y diff limitado a documentación e instrucciones. Equivalencia justificada: el diff es solo de documentación (sin código, configuración ni pruebas), así que la verificación pertinente es `npm run format:check` (todo el repositorio) y `openspec validate --all --strict`, ambas en verde; `npm run verify` completo no se ejecutó.
 - [x] 8.3 Aplicar en RP2 el mecanismo Git elegido en 5.6 (reglas, perfil o contingencia) solo si superó los casos y superficies que el plan 5.0 marca como bloqueantes. Si no, se queda la contingencia y se registra la limitación. Integración local con `--no-ff`. Verificación: `git log --graph` muestra el merge; sin push.
 
 ## 9. J · Cierre técnico (coordinador)
 
-- [ ] 9.1 Revisión cruzada final de todo el cambio (lista del §4 de la orden). Verificación: hallazgos corregidos, justificados o elevados.
+- [x] 9.1 Revisión cruzada final de todo el cambio (lista del §4 de la orden). Verificación: hallazgos corregidos, justificados o elevados.
 - [ ] 9.2 Integrar en `main` local de FORJA con `--no-ff`; actualizar el handoff con el estado y el plan de observación del Sprint 3. El plan dice quién registra cada observación (el coordinador vigente de RP2), dónde (handoff de RP2) y qué evidencia permite pasar RP2 de «candidato v0.3.1» a «adoptado v0.3.1»: relevo real en ambos sentidos, sin conflictos de reservas, y E02/E07 superados. Verificación: pruebas y `openspec validate --all --strict` en verde.
 - [ ] 9.3 Informe breve para Dirección según el §8.3 de la orden. Verificación: cada criterio del §8.1 marcado PASS, FAIL, PENDIENTE o NO APLICA, con su referencia.
 

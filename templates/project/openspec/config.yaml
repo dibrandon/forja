@@ -1,6 +1,8 @@
 # Plantilla FORJA de openspec/config.yaml.
+# Solo para una INSTALACIÓN INICIAL (proyecto sin openspec/):
 # 1. Ejecutar en el proyecto: openspec init --tools claude,codex --language es --scope project
 # 2. Sustituir el config.yaml generado por este archivo y completar los {{…}}.
+# Si el proyecto ya tiene openspec/, NO se ejecuta init ni se sustituye nada: FORJA docs/ADOPTION.md §6.
 # Las reglas proceden de Reparto Bike 2 (comprobadas); las opciones comentadas son propuestas.
 schema: spec-driven
 

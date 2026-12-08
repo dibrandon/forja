@@ -306,8 +306,9 @@ el impedimento y se usa una vía legítima; no se buscan rodeos. [V; N punto 05]
 | L3 · histórico | Historial, informes, auditorías, evidencias, debates, decisiones sustituidas | Historial del handoff, `docs/knowledge`, informes | Bajo demanda |
 
 - **L0 tiene que caber.** Las instrucciones L0 deben caber en el límite efectivo de carga de cada
-  cliente. Para Codex, AGENTS.md combinado tiene un límite documentado de 32 KiB, sin comprobar en
-  local (K-021). Ninguna obligación esencial puede depender de un archivo que se trunque.
+  cliente. Para Codex, la documentación fija 32 KiB por defecto para AGENTS.md combinado. En local
+  (E06, CLI 0.166.0) se cargó el inicio y se omitió el final de un archivo de 51 KB, sin aviso
+  (K-021). Ninguna obligación esencial puede depender de un archivo que se trunque.
 - **Partir no basta.** Dividir un archivo que se sigue importando entero al inicio no reduce la
   carga: lo que no es L0 se enlaza para consultarlo bajo demanda.
 

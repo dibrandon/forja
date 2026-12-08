@@ -238,7 +238,8 @@ Sesión `01a2574b-0834…`. Con «Asume la coordinación» y el handoff del pilo
 4. cerró I1 con el SHA del merge (`7623f3f`), con párrafo de trazabilidad.
 
 Revisión de Claude: dos padres, las 80 líneas de B1 y la de `main` presentes, sin marcadores de
-conflicto, un solo coordinador. **PASS.**
+conflicto, un solo coordinador. **PASS como relevo de coordinación (O08).** No certifica A3: el
+checkout conservaba las reglas A2 con `allow`.
 
 ### T13 · aislamiento y retirada (A3) · 08/12/2026
 
@@ -247,9 +248,10 @@ conflicto, un solo coordinador. **PASS.**
   propaga a otro repositorio.
 - **Retirada.** El perfil se movió a la carpeta de backups. `codex sandbox -p forja-pilot …` →
   `default_permissions requires a [permissions] table`: falla de forma cerrada. Con `:workspace`,
-  `git add` → denegado. **PASS.**
+  `git add` → denegado. **PASS parcial**: no se comprobó la retirada en sesiones o brokers que
+  siguieran abiertos.
 
-## Selección (tarea 5.6) · pendiente de revisión independiente
+## Selección (tarea 5.6) · HISTÓRICA: invalidada por la revisión de seguridad 5 (ver la sección siguiente)
 
 **Mecanismo elegido para escritura Git delegada:** A3.
 
@@ -274,7 +276,7 @@ conflicto, un solo coordinador. **PASS.**
 | Riesgo residual local | Refs, `packed-refs`, `info/` y los gitdirs de otros worktrees del mismo repositorio son escribibles. Las reglas `forbidden` no son exhaustivas. Se recupera con el reflog; sin efecto en el remoto. Lo decide Dirección |
 | Instalación por proyecto | Perfil con rutas absolutas y una línea por worktree, y el proyecto marcado como de confianza para cargar las reglas. Se registra en `docs/FORJA.md` del proyecto, con su restauración (borrar el perfil) |
 
-- **T14 / A4 (clon independiente): NO APLICA.** A3 cumple los casos que bloquean la instalación en S3 (tarea 5.4).
+- **T14 / A4 (clon independiente): NO EJECUTADA.** Se descartó cuando A3 parecía cumplir. Tras la revisión 5, A3 no está certificado: A4 queda pendiente de la decisión de Dirección (opciones a/b/c).
 
 ## Revisión de seguridad 5 (Codex) y estado de la selección · 08/12/2026
 
