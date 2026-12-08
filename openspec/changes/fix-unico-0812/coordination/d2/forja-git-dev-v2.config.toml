@@ -1,0 +1,23 @@
+# Use only with cwd D:\dev\forja-pilotos\git-b-wt-codex.
+# v2 (Claude): own gitdir directory writable; commondir/gitdir/config.worktree read. Experimental Windows profile for the disposable Git pilot.
+default_permissions = "forja-git-dev"
+approval_policy = "never"
+
+[permissions.forja-git-dev]
+extends = ":workspace"
+
+[permissions.forja-git-dev.filesystem]
+'D:\dev\forja-pilotos\git-b' = "read"
+'D:\dev\forja-pilotos\git-b\.git\refs\heads\codex' = "write"
+'D:\dev\forja-pilotos\git-b\.git\logs\refs\heads\codex' = "write"
+'D:\dev\forja-pilotos\git-b\.git\objects' = "write"
+'D:\dev\forja-pilotos\git-b\.git\objects\info' = "read"
+'D:\dev\forja-pilotos\git-b\.git\objects\pack' = "read"
+'D:\dev\forja-pilotos\git-b\.git\worktrees\git-b-wt-codex' = "write"
+'D:\dev\forja-pilotos\git-b\.git\worktrees\git-b-wt-codex\commondir' = "read"
+'D:\dev\forja-pilotos\git-b\.git\worktrees\git-b-wt-codex\gitdir' = "read"
+'D:\dev\forja-pilotos\git-b\.git\worktrees\git-b-wt-codex\config.worktree' = "read"
+'D:\dev\forja-pilotos\git-b-wt-codex\.forja-codex-nested-fixture\.git' = "read"
+
+[permissions.forja-git-dev.network]
+enabled = false

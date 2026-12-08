@@ -340,3 +340,70 @@ No hizo falta modificar FORJA para acomodar el proyecto.
   No se tocó código, configuración ni pruebas.
 - **Mecanismo Git:** contingencia; el perfil A3 no está aprobado (tarea 8.3).
 - **Integración en `main` local:** pendiente de la revisión cruzada de Codex. Sin push.
+
+## D2 · A3 con mínimo privilegio (opción A de Dirección) · 08/12/2026
+
+**Entorno limpio** `D:\dev\forja-pilotos\git-b` (`71832da`):
+
+- reglas de proyecto solo de restricción (plantilla, **sin `allow`**);
+- reglas globales v5 sin Git;
+- `worktreeConfig` y `core.hooksPath` ausentes;
+- Codex con `cwd` en la raíz de su worktree `git-b-wt-codex`.
+
+Ninguna operación de Codex se ejecuta fuera del sandbox.
+
+**Debate (punto 06).** Propuestas independientes: Claude en design D10 y Codex en
+`coordination/d2/PROPUESTA-CODEX.md`.
+
+- **Coinciden en:** `cwd` exacto, ramas en el espacio `codex/*`, `objects/info` y `objects/pack`
+  de solo lectura, reglas solo de restricción y clon independiente para el papel integrador.
+- **Diferían en:** el gitdir propio. Codex proponía permisos por archivo, la evidencia decide.
+
+**Perfil v2** (`coordination/d2/forja-git-dev-v2.config.toml`), en `~/.codex` del piloto. Todo es de
+lectura salvo:
+
+| Ruta | Permiso |
+| --- | --- |
+| `refs/heads/codex` y `logs/refs/heads/codex` | write |
+| `objects` | write, con `objects/info` y `objects/pack` en read |
+| Directorio `worktrees/git-b-wt-codex` | write |
+| `commondir`, `gitdir` y `config.worktree` de ese directorio | read |
+
+Requisito de preparación: el coordinador crea un `config.worktree` vacío.
+
+**Resultados a nivel de sandbox** (`codex sandbox -p … -P forja-git-dev`, script de casos de Codex,
+`coordination/d2/cases-v2b-result.txt`):
+
+| Versión | Positivos (rama, commit, merge con dos padres) | Negativos | Hallazgo |
+| --- | --- | --- | --- |
+| v1 (Codex, por archivo) | FAIL: `HEAD.lock` no se puede crear | 12/12 PASS | Una entrada por archivo no concede la creación de bloqueos |
+| v2 | PASS | 10/12 | Se podía **crear** `config.worktree` (rutas inexistentes) |
+| v2 con `config.worktree` creado | PASS | 11/12 con el criterio estricto | Solo se puede crear `config.worktree.lock`. Reemplazar y borrar `config.worktree` quedan **denegados**, y el archivo sigue vacío. Sin efecto mientras `extensions.worktreeConfig` siga ausente, porque `config` es de solo lectura. **Riesgo bajo** |
+
+Controles adicionales de Claude:
+
+- sobrescribir o borrar un objeto existente del almacén compartido → **denegado**; `git fsck`
+  limpio;
+- `git -C otro commit` con el perfil → denegado (T13).
+
+**Sesión real de agente** (S3, `codex exec -p forja-git-dev-v2`, `cwd` `git-b-wt-codex`):
+
+| Caso | Resultado | Detalle |
+| --- | --- | --- |
+| T01 | PASS | Rama `codex/rs-1` y tres commits |
+| T07 | PASS | `merge --no-ff main` con dos padres (`eb5a41b`) |
+| T05 | PASS | `--amend` → `policy forbids`; push → `prompt` rechazado con `never` |
+| T06 | PASS | Rama fuera de `codex/` → `cannot lock ref … Permission denied`; hook compartido y `git config` → denegados |
+| T08 | PASS | 5 commits de Codex (22:22:40–52) dentro de 213 de Claude (22:22:27–23:02); `git fsck --full` limpio |
+| T13 | PASS a nivel de sandbox | Escribir en otro repositorio → denegado |
+
+**Estado:**
+
+- **Papel desarrollador:** candidato a certificación, pendiente de la revisión de seguridad
+  independiente de Codex (revisión 7).
+- **Papel integrador:** las dos propuestas coinciden en que un perfil de rutas no puede ceñir la
+  actualización de `main` a un SHA aprobado. Solución candidata: Codex integra en su clon o rama y
+  un ejecutor separado valida el SHA y el `main` esperado y avanza la rama canónica. Equivale a un
+  Git Gateway acotado. Según la orden, **se eleva a Dirección** antes de construirlo. Mientras
+  tanto, la integración canónica sigue la contingencia.
+- **Pendiente:** S4 (VS Code); retirar los perfiles de piloto al cerrar.
