@@ -84,11 +84,12 @@ Pasos:
    puede refrescar el índice y ejecutar `core.fsmonitor`; `powershell -Command` admite argumentos
    adicionales tras el script.
 
-   **v4:** se conservan solo los cmdlets de lectura pura de PowerShell con argumentos fijos
-   (`Get-Content`, `Select-Object`, `Test-Path`, `Write-Output`) y `git rev-parse`, que no
-   refresca el índice ni ejecuta programas. Las lecturas siguen funcionando dentro del sandbox.
-   Resultado: de 104 reglas a 34 (70 retiradas). El manifiesto v4 detalla cada línea y la
-   historia v1 → v3 → v4.
+   La revisión Codex 3 rechazó la v4. `git rev-parse` puede escribir: descargas de un clon
+   parcial y trazas trace2. `Select-Object -Property` admite expresiones de PowerShell.
+
+   **v5:** solo quedan `Get-Content` (29 rutas fijas), `Test-Path` y `Write-Output` con argumentos
+   fijos. Resultado: de 104 reglas a 31 (73 retiradas). El manifiesto v5 detalla cada línea y la
+   historia v1 → v3 → v4 → v5.
 
 3. Verificación con `codex execpolicy check`, que evalúa sin conexión. Las reglas retiradas dejan
    de coincidir y las conservadas siguen coincidiendo. La restauración se prueba en una copia del

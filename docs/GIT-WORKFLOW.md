@@ -137,7 +137,7 @@ hooks, recolectores ni bases estadísticas.
   principal.
 - Dentro del sandbox no hay stage, commit, rama ni merge. Fuera del sandbox solo se escribe con
   una escalada aprobada (`on-request`) o con una regla de ejecución `allow`.
-- Las reglas `allow` globales se sanearon el 08/12/2026: 70 de 104 retiradas; quedan 34 de lectura pura sin opciones de escritura o ejecución (D-016).
+- Las reglas `allow` globales se sanearon el 08/12/2026: 73 de 104 retiradas; quedan 31 cmdlets de lectura con argumentos fijos (D-016, pendiente de la revisión independiente final).
 
 **Capacidad por superficie.** Se registra la prueba de cada superficie: cliente, versión y
 política efectiva. No se certifica una superficie por el resultado de otra.
