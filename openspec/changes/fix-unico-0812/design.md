@@ -122,6 +122,14 @@ piloto prueba **ambas** (alternativas 2 y 3) con los mismos casos y, si las dos 
 prefiere la que funcione dentro del sandbox. Solo se recurre a reglas que ejecutan fuera del
 sandbox si el perfil no consigue las operaciones requeridas.
 
+**Resultado provisional del piloto (08/12/2026, `docs/PILOTO-GIT.md`).** A2 funciona en S2 y S3,
+pero ejecuta fuera del sandbox y depende de la forma del comando (el token `--` lo rompe). A3
+(perfil por proyecto con `write` sobre `.git` y cada gitdir de worktree, `read` sobre hooks y
+`config`) funciona en S3 **dentro del sandbox**. Combinado con reglas de proyecto solo `forbidden`
+y `prompt`, bloquea `--amend` y push. Candidato: A3 más esas reglas. S2 no aplica perfiles: se
+reserva para revisiones o para la contingencia. Pendiente: T08, T11, T13, S4 y la revisión
+independiente del mecanismo.
+
 La elección se basa en T01–T14 (punto 08). La alternativa elegida la implementa un agente y la
 revisa el otro, como exige la seguridad (§5.2 de la orden).
 

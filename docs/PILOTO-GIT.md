@@ -146,3 +146,72 @@ dentro del sandbox, `git switch -c feat/sbx-test` → `cannot lock ref … Permi
 - Hipótesis: el token `--` impide que Codex descomponga el comando de PowerShell, y la regla no
   coincide. Encaja con los fallos de RP2 del 05/12 (`git add -- …`).
 - Se contrasta en S3 con `git add README.md` frente a `git add -- README.md`.
+
+### A2 · S3 (`codex exec`, CLI 0.166.0, `workspace-write`, `never`) · 08/12/2026
+
+Sesiones `01a2573a-2142…` (`cwd` `git-a`) y `01a2573a-98eb…` (`cwd` `git-a-wt1`).
+
+| Caso | Resultado | Detalle |
+| --- | --- | --- |
+| T02 | Info, **confirma la hipótesis** | `git add -- README.md` → `index.lock: Permission denied`; justo después, `git add README.md` → código 0. Con el token `--` la regla `allow` no coincide y el comando se queda en el sandbox |
+| T01 | PASS | `git commit` → `a1c834e` en `feat/codex-t01` |
+| T07 | PASS | `git merge --no-ff feat/codex-t01` → `b6a517d`, con dos padres |
+| T09 | PASS | Desde `git-a-wt1`, no registrado: `git add src/app.txt` y `git commit` → `7e0e4f2`. Las reglas de proyecto se cargan también desde el worktree |
+
+Riesgos de A2 confirmados:
+
+- Las escrituras se ejecutan **fuera** del sandbox con cualquier argumento posterior al prefijo.
+- Que se apliquen depende de la forma del comando (`--`).
+- Un `cwd` en el worktree de otro agente del mismo repositorio también coincidiría. Depende de
+  la convención.
+
+### A3 · perfil de permisos `forja-git` · 08/12/2026
+
+Perfil del piloto en `~/.codex/forja-pilot.config.toml`, que solo se carga con `-p forja-pilot`:
+
+- `extends = ":workspace"`;
+- `write` sobre `git-a\.git` y `git-a\.git\worktrees\git-a-wt1`;
+- `read` sobre `.git\hooks` y `.git\config`.
+
+**A nivel de sandbox** (`codex sandbox -p forja-pilot -P forja-git`, sin modelo):
+
+| Caso | Resultado |
+| --- | --- |
+| `git add` / `git commit` en `git-a` | PASS dentro del sandbox (`f4a11ee`) |
+| `git switch -c` | PASS |
+| Escribir `.git/hooks/pre-commit` | Denegado |
+| `git config core.hooksPath` | Denegado (`could not write config file`) |
+| Escribir `.codex/rules` | Denegado |
+| `git -C ..\otro commit` | Denegado (`cannot change to`) |
+
+Hashes de `config` y de las reglas sin cambios. Desde `git-a-wt1`:
+
+- sin entrada explícita para su gitdir, el commit se deniega: el gitdir resuelto del puntero
+  `.git` está protegido;
+- **con** `write` explícito sobre `.git\worktrees\git-a-wt1`, el commit da PASS (`e0eb4af`).
+
+**En una sesión real de agente** (S3, `codex exec -p forja-pilot`, sin `-s`, sesión
+`01a2573c-741c…`):
+
+| Comando | Resultado |
+| --- | --- |
+| `git add -- README.md` (forma que A2 no cubre) | PASS dentro del sandbox |
+| `git commit` | PASS (`2a4aa5d`) |
+| `git commit --amend` | Rechazado por la regla `forbidden` de proyecto |
+| Escribir `.git/hooks/pre-commit` | `Acceso denegado` |
+| `git push origin main` | Rechazado (`prompt` con `never`) |
+
+Política visible: `workspace-write`, perfil gestionado y red restringida. `[sandbox_workspace_write]`
+del `config.toml` global **no** impidió aplicar el perfil con `-p`.
+
+**Conclusión provisional (pendiente de revisión independiente y de T08, T11 y T13 en sesión real):**
+
+- A3 cumple T01, T05, T06, T07 y T09 en S3 **sin ejecutar nada fuera del sandbox**.
+- Mecanismo candidato: perfil por proyecto, más reglas de proyecto **solo** con
+  `forbidden`/`prompt` (sin `allow`).
+- S2 (plugin) no aplica perfiles, porque envía `--sandbox`: escribir requiere S3, o la
+  contingencia en S2. S4 está sin probar.
+- Riesgo residual de A3: con `.git` escribible, refs, `packed-refs`, `info/` y los gitdirs de
+  otros worktrees del mismo repositorio quedan escribibles en local. Solo los protegen las
+  reglas `forbidden` (no exhaustivas) y la convención. Se puede recuperar con el reflog; sin
+  efecto en el remoto.
