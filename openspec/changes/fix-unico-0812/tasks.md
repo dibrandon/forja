@@ -12,9 +12,9 @@ activa» de `handoffs/2026-12-08-fix-unico-v0.3.1.md`.
 
 ## 2. C · Saneamiento reversible de reglas globales de Codex (Claude implementa, Codex revisa)
 
-- [ ] 2.1 Copia de `~/.codex/rules/default.rules` en `%LOCALAPPDATA%\forja\backups\`, con SHA-256 y manifiesto que clasifique todas las reglas según D3. Verificación: el hash de la copia coincide con el del original antes de modificarlo.
-- [ ] 2.2 Retirar las reglas de escritura, sincronización y publicación Git y los scripts de un solo uso que escriben en Git o tocan credenciales. Verificación: `codex execpolicy check` da `matchedRules: []` para `git push origin x`, `git commit -m x`, `git add .` y `git fetch`, y sigue dando coincidencia para las reglas de lectura conservadas.
-- [ ] 2.3 Probar la restauración sobre una copia temporal: restaurar, comprobar que el hash coincide con el original y que `execpolicy check` vuelve a dar `allow`. Verificación: salida registrada en el manifiesto, sin tocar el archivo vivo.
+- [x] 2.1 Copia de `~/.codex/rules/default.rules` en `%LOCALAPPDATA%\forja\backups\`, con SHA-256 y manifiesto que clasifique todas las reglas según D3. Verificación: el hash de la copia coincide con el del original antes de modificarlo.
+- [x] 2.2 Retirar las reglas de escritura, sincronización y publicación Git y los scripts de un solo uso que escriben en Git o tocan credenciales. Verificación: `codex execpolicy check` da `matchedRules: []` para `git push origin x`, `git commit -m x`, `git add .` y `git fetch`, y sigue dando coincidencia para las reglas de lectura conservadas.
+- [x] 2.3 Probar la restauración sobre una copia temporal: restaurar, comprobar que el hash coincide con el original y que `execpolicy check` vuelve a dar `allow`. Verificación: salida registrada en el manifiesto, sin tocar el archivo vivo.
 - [ ] 2.4 Revisión independiente de Codex: alcance, ausencia de permisos nuevos y restauración. Verificación: informe de Codex; sus hallazgos se corrigen o se justifican.
 
 ## 3. B · Normativa común: autoridad, coordinación, Git y diagnósticos (Claude)
