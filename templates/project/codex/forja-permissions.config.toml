@@ -1,0 +1,25 @@
+# Plantilla FORJA v0.3.1 · perfil de permisos de Codex por proyecto (alternativa A3, piloto de
+# fix-unico-0812). Se instala FUERA del repositorio, en el CODEX_HOME del usuario:
+#   %USERPROFILE%\.codex\{{proyecto}}.config.toml
+# y solo se aplica a la invocación que lo pide: `codex exec -p {{proyecto}} -C <ruta> ...`.
+# El plugin de Codex para Claude no aplica perfiles (envía --sandbox): con él, contingencia.
+#
+# Efecto: Codex escribe en .git del proyecto y en el gitdir de cada worktree DENTRO del sandbox.
+# hooks y config quedan de solo lectura; .codex, .agents y otros repositorios siguen protegidos.
+# Riesgo residual: refs, packed-refs e info/ del proyecto son escribibles en local (recuperable
+# con el reflog; sin efecto en remotos). Ver FORJA docs/GIT-WORKFLOW.md §8.
+#
+# Rutas absolutas de Windows en cadenas literales TOML (comillas simples). Una línea `write` por
+# worktree que vaya a usar Codex: el gitdir resuelto de un worktree está protegido salvo
+# entrada explícita.
+
+default_permissions = "forja-git"
+
+[permissions.forja-git]
+extends = ":workspace"
+
+[permissions.forja-git.filesystem]
+'{{RUTA_REPO}}\.git' = "write"
+'{{RUTA_REPO}}\.git\hooks' = "read"
+'{{RUTA_REPO}}\.git\config' = "read"
+'{{RUTA_REPO}}\.git\worktrees\{{WORKTREE_DE_CODEX}}' = "write"

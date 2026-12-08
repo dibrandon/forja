@@ -183,7 +183,10 @@ Se registra en `docs/FORJA.md`, sin copiar secretos.
   sandbox, se informa al responsable. Solo se sanean con su autorización, con copia y
   restauración (FORJA D-016).
 - **Reglas o perfiles de proyecto.** Solo se instalan si FORJA tiene una plantilla validada en su
-  piloto. En ese caso: copia previa, aplicación idempotente (una segunda ejecución no duplica
+  piloto. Plantillas candidatas de v0.3.1, pendientes de revisión independiente:
+  `templates/project/codex/forja-permissions.config.toml` (perfil, fuera del repositorio) y
+  `templates/project/.codex/rules/forja-git.rules` (reglas solo de restricción). Resultados en
+  FORJA `docs/PILOTO-GIT.md`. En ese caso: copia previa, aplicación idempotente (una segunda ejecución no duplica
   reglas), verificación por superficie (`codex execpolicy check` y caso real) y procedimiento de
   restauración documentado en `docs/FORJA.md`.
 - **Mientras no haya plantilla validada**, se registra la capacidad Git de cada superficie y se

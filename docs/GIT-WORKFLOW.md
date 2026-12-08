@@ -146,8 +146,8 @@ política efectiva. No se certifica una superficie por el resultado de otra.
 | --- | --- |
 | Claude Code (shell nativa) | Git con los permisos de la cuenta, según su modo de permisos [V] |
 | Codex · VS Code (`on-request`) | Commits y push con escalada aprobada por una persona [V RP2 03/12]; sin certificar en el piloto |
-| Codex · plugin de Claude (`never`) | Sin escritura Git tras el saneamiento; alternativa en piloto (bloque D de `fix-unico-0812`) |
-| Codex · `codex exec` (`never`) | Igual que el plugin; en piloto |
+| Codex · plugin de Claude (`never`) | Sin escritura Git: el plugin envía `--sandbox` y no aplica perfiles. Se usa para revisiones; para escribir, contingencia [V piloto 08/12] |
+| Codex · `codex exec -p <proyecto>` (`never`) | Ramas, commits, merge `--no-ff` y relevo **dentro del sandbox** con el perfil por proyecto de `templates/project/codex/`, más reglas solo de restricción [V piloto 08/12: T01, T05–T09, T11, T13; pendiente de revisión independiente] |
 
 **Contingencia** hasta que una superficie quede validada:
 

@@ -1,0 +1,17 @@
+# Plantilla FORJA v0.3.1 · reglas de ejecución de Codex por proyecto. Solo restringen: NO contienen
+# `allow` (una regla allow ejecuta fuera del sandbox con cualquier argumento posterior).
+# Se cargan cuando el proyecto es de confianza. Codex no puede editarlas (.codex está protegido).
+# Los prefijos solo detectan la opción justo detrás del prefijo: son preventivos, no exhaustivos.
+
+# Publicación: siempre con aprobación (con approval_policy = never, se rechaza).
+prefix_rule(pattern=["git", "push"], decision="prompt", match=[["git", "push", "origin", "feat/x"]])
+
+# Operaciones prohibidas por el flujo Git de FORJA.
+prefix_rule(pattern=["git", "commit", ["--amend", "--no-verify"]], decision="forbidden", match=[["git", "commit", "--amend"]])
+prefix_rule(pattern=["git", "push", ["--force", "-f", "--force-with-lease", "--delete", "--mirror"]], decision="forbidden")
+prefix_rule(pattern=["git", "switch", ["-C", "-f", "--force", "--discard-changes"]], decision="forbidden")
+prefix_rule(pattern=["git", ["rebase", "filter-branch", "filter-repo", "update-ref", "replace"]], decision="forbidden")
+prefix_rule(pattern=["git", "reset", "--hard"], decision="forbidden")
+prefix_rule(pattern=["git", "branch", ["-D", "-d", "--delete", "-f", "--force", "-M", "-m"]], decision="forbidden")
+prefix_rule(pattern=["git", "reflog", ["expire", "delete"]], decision="forbidden")
+prefix_rule(pattern=["git", "worktree", ["remove", "prune"]], decision="forbidden")

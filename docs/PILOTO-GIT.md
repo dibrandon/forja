@@ -226,3 +226,52 @@ del `config.toml` global **no** impidió aplicar el perfil con `-p`.
 - **`git fsck --full`:** sin errores, salida 0. **PASS.**
 - **Incidencia operativa.** `codex exec` lanzado desde Git Bash con stdin abierto se queda en
   «Reading additional input from stdin…». Hay que lanzarlo con `< /dev/null`.
+
+### T11 · relevo con Codex coordinando (A3 en S3) · 08/12/2026
+
+Sesión `01a2574b-0834…`. Con «Asume la coordinación» y el handoff del piloto, Codex:
+
+1. leyó «Misión activa» y la contrastó con Git;
+2. registró «Coordinador vigente: Codex desde 08/12/2026 21:14» y la entrada de historial;
+3. integró `feat/claude-1` con `git merge --no-ff` y resolvió el conflicto de `src/app.txt`,
+   conservando las dos ramas (`af9b3c8`, dos padres);
+4. cerró I1 con el SHA del merge (`7623f3f`), con párrafo de trazabilidad.
+
+Revisión de Claude: dos padres, las 80 líneas de B1 y la de `main` presentes, sin marcadores de
+conflicto, un solo coordinador. **PASS.**
+
+### T13 · aislamiento y retirada (A3) · 08/12/2026
+
+- **Con el perfil activo**, en `D:\dev\forja-pilotos\otro` (sesión real `codex exec -p
+  forja-pilot`): `git add` y `git commit` → `index.lock: Permission denied`. El perfil no se
+  propaga a otro repositorio.
+- **Retirada.** El perfil se movió a la carpeta de backups. `codex sandbox -p forja-pilot …` →
+  `default_permissions requires a [permissions] table`: falla de forma cerrada. Con `:workspace`,
+  `git add` → denegado. **PASS.**
+
+## Selección (tarea 5.6) · pendiente de revisión independiente
+
+**Mecanismo elegido para escritura Git delegada:** A3.
+
+| Pieza | Qué es | Dónde |
+| --- | --- | --- |
+| Perfil de permisos por proyecto | `extends = ":workspace"`; `write` sobre `.git` y sobre el gitdir de cada worktree de Codex; `read` sobre `.git/hooks` y `.git/config`. Se instala en `%USERPROFILE%\.codex\<proyecto>.config.toml` y se usa con `codex exec -p <proyecto>` | Plantilla `templates/project/codex/forja-permissions.config.toml` |
+| Reglas de proyecto solo de restricción | `git push` en `prompt`; operaciones prohibidas en `forbidden`; ninguna regla `allow` | Plantilla `templates/project/.codex/rules/forja-git.rules` |
+
+**Por qué gana A3 a A2** (debate O05, resuelto por evidencia):
+
+- A3 mantiene toda la ejecución dentro del sandbox y no depende de la forma del comando.
+- A2 escribía fuera del sandbox con cualquier argumento y fallaba con `--`.
+- A3 pasó T01, T05, T06, T07, T08, T09, T11 y T13 en S3.
+
+**Límites y riesgos que se aceptan o elevan:**
+
+| Límite | Estado |
+| --- | --- |
+| S2 (plugin) no aplica perfiles: envía `--sandbox` | Se usa para revisiones; para escribir, contingencia o S3. **Limitación del cliente** |
+| S4 (VS Code) | **NO EJECUTADA**: necesita que Dirección abra una sesión |
+| T03/T12, publicación sin presencia | **No aceptada**: el remoto no ciñe la ref ni el SHA (fast-forward forzado y etiquetas pasan). Publicar sigue siendo con aprobación puntual (S4) o con Claude como relevo (D5) |
+| Riesgo residual local | Refs, `packed-refs`, `info/` y los gitdirs de otros worktrees del mismo repositorio son escribibles. Las reglas `forbidden` no son exhaustivas. Se recupera con el reflog; sin efecto en el remoto. Lo decide Dirección |
+| Instalación por proyecto | Perfil con rutas absolutas y una línea por worktree, y el proyecto marcado como de confianza para cargar las reglas. Se registra en `docs/FORJA.md` del proyecto, con su restauración (borrar el perfil) |
+
+- **T14 / A4 (clon independiente): NO APLICA.** A3 cumple los casos que bloquean la instalación en S3 (tarea 5.4).
