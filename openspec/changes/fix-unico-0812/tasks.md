@@ -62,7 +62,7 @@ activa» de `handoffs/2026-12-08-fix-unico-v0.3.1.md`.
 ## 9. J · Cierre técnico (coordinador)
 
 - [x] 9.1 Revisión cruzada final de todo el cambio (lista del §4 de la orden). Verificación: hallazgos corregidos, justificados o elevados.
-- [ ] 9.2 Integrar en `main` local de FORJA con `--no-ff`; actualizar el handoff con el estado y el plan de observación del Sprint 3. El plan dice quién registra cada observación (el coordinador vigente de RP2), dónde (handoff de RP2) y qué evidencia permite pasar RP2 de «candidato v0.3.1» a «adoptado v0.3.1»: relevo real en ambos sentidos, sin conflictos de reservas, y E02/E07 superados. Verificación: pruebas y `openspec validate --all --strict` en verde.
+- [x] 9.2 Integrar en `main` local de FORJA con `--no-ff`; actualizar el handoff con el estado y el plan de observación del Sprint 3. El plan dice quién registra cada observación (el coordinador vigente de RP2), dónde (handoff de RP2) y qué evidencia permite pasar RP2 de «candidato v0.3.1» a «adoptado v0.3.1»: relevo real en ambos sentidos, sin conflictos de reservas, y E02/E07 superados. Verificación: pruebas y `openspec validate --all --strict` en verde.
 - [ ] 9.3 Informe breve para Dirección según el §8.3 de la orden. Verificación: cada criterio del §8.1 marcado PASS, FAIL, PENDIENTE o NO APLICA, con su referencia.
 
 ## Workflow follow-up
