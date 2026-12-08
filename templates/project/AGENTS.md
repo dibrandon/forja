@@ -84,13 +84,13 @@ Git: FORJA `docs/GIT-WORKFLOW.md`.
     4. seguir desde el punto de continuación.
 - **Cuota:** antes de empezar o delegar un bloque, ejecutar
   `D:\dev\forja\bin\forja.cmd quota check <claude|codex>` (Git Bash: `/d/dev/forja/bin/forja`).
-  Código 0 para lanzar; el código 2 significa dato desconocido o antiguo. Reserva de QA de Codex:
+  Código 0 para lanzar; un dato desconocido o antiguo (código 2) no autoriza a lanzar. Reserva de QA de Codex:
   {{10}} %. {{Política de cuota propia del proyecto, si existe.}}
-- **Reservas:** la tabla de «Misión activa» es el registro único. Una reserva solo se libera de
-  forma explícita, con entrega, SHA y trabajo restante. La falta de cuota del otro agente no la
+- **Reservas:** la tabla de «Misión activa» es el registro único. La reserva se registra antes de
+  escribir. Solo se libera de forma explícita, con entrega, SHA y trabajo restante. La falta de cuota del otro agente no la
   libera. Cualquiera de los dos puede tomar un bloque elegible: desbloqueado y sin responsable.
-- **Git:** cada agente trabaja en su worktree y rama de bloque desde `main`. El coordinador
-  integra con `--no-ff`. Si el sandbox de Codex deniega una operación Git, Codex deja los cambios
+- **Git:** cada agente trabaja en su worktree y rama de bloque desde `main`. El coordinador (o el
+  integrador designado en «Misión activa») integra con `--no-ff`. Si el sandbox de Codex deniega una operación Git, Codex deja los cambios
   sin commit y el integrador los materializa con el párrafo de trazabilidad (FORJA GIT-WORKFLOW
   §1 y §8).
 - **Conocimiento:** lo necesario para continuar se guarda cuando se adquiere (decisiones y sus

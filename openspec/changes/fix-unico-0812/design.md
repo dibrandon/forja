@@ -127,8 +127,10 @@ pero ejecuta fuera del sandbox y depende de la forma del comando (el token `--` 
 (perfil por proyecto con `write` sobre `.git` y cada gitdir de worktree, `read` sobre hooks y
 `config`) funciona en S3 **dentro del sandbox**. Combinado con reglas de proyecto solo `forbidden`
 y `prompt`, bloquea `--amend` y push. Candidato: A3 más esas reglas. S2 no aplica perfiles: se
-reserva para revisiones o para la contingencia. Pendiente: T08, T11, T13, S4 y la revisión
-independiente del mecanismo.
+reserva para revisiones o para la contingencia. **La revisión de seguridad 5 rechazó implantar A3**:
+escritura demasiado amplia sobre `.git`, `core.hooksPath`, y evidencia mezclada con las reglas A2.
+Se mantiene la contingencia y la decisión se eleva a Dirección (opciones a/b/c en
+`docs/PILOTO-GIT.md`).
 
 La elección se basa en T01–T14 (punto 08). La alternativa elegida la implementa un agente y la
 revisa el otro, como exige la seguridad (§5.2 de la orden).

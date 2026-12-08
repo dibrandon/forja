@@ -275,3 +275,38 @@ conflicto, un solo coordinador. **PASS.**
 | Instalación por proyecto | Perfil con rutas absolutas y una línea por worktree, y el proyecto marcado como de confianza para cargar las reglas. Se registra en `docs/FORJA.md` del proyecto, con su restauración (borrar el perfil) |
 
 - **T14 / A4 (clon independiente): NO APLICA.** A3 cumple los casos que bloquean la instalación en S3 (tarea 5.4).
+
+## Revisión de seguridad 5 (Codex) y estado de la selección · 08/12/2026
+
+Veredicto: **A3 rechazado para implantar en RP2** (`openspec/changes/fix-unico-0812/coordination/REVIEW-CODEX-5.md`).
+
+**Corrección de la atribución de la evidencia (Claude).** En las sesiones S3 «A3», el checkout
+del piloto conservaba las reglas A2 con `allow`.
+
+- `git commit` y `git merge --no-ff` pudieron ejecutarse **fuera** del sandbox por A2, no por el
+  perfil.
+- Solo `git add -- README.md` (que A2 no cubre) y las ejecuciones con `codex sandbox -P forja-git`
+  (sin reglas y sin modelo) prueban la escritura **dentro** del sandbox con el perfil.
+- T05 y T06 con la combinación final (perfil más reglas solo de restricción) **no** se han
+  repetido. Las conclusiones de A3 sobre commit, merge, T08 y T11 quedan **sin certificar** hasta
+  repetirlas sin A2.
+
+**Hallazgos altos abiertos:**
+
+1. El perfil da escritura sobre todo `.git`: refs ajenas, reflogs, `info/attributes`,
+   `objects/info/alternates`, y `HEAD`, índice y `config.worktree` de los worktrees hermanos.
+2. Proteger `hooks` y `config` no basta si `core.hooksPath` apunta a una ruta escribible del
+   árbol, o si `config.worktree` está habilitado.
+
+Riesgo general, también sin A3: si un proyecto usa `core.hooksPath` hacia el árbol (por ejemplo,
+`.githooks`), cualquier agente que escriba en el árbol puede plantar un hook que otro ejecutará
+fuera del sandbox. El preflight de adopción debe comprobarlo.
+
+**Estado:** A3 queda como **candidato no aprobado**. En RP2 rige la contingencia (GIT-WORKFLOW
+§8). Opciones para Dirección:
+
+| Opción | Qué supone |
+| --- | --- |
+| (a) Seguir con A3 | Perfil más estrecho, con `read` sobre `info`, `objects/info`, los gitdirs hermanos y los reflogs si Git lo tolera; repetir los casos bloqueantes sin A2 y con evidencia de la capa que decide |
+| (b) Aceptar el riesgo residual | Documentado, local y recuperable |
+| (c) Mantener la contingencia | Como solución estable de esta versión |

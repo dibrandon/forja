@@ -13,8 +13,8 @@
 
 - Misión: {{nombre}} · origen: {{encargo, historia o decisión, con fecha}}
 - Objetivo y alcance: {{…}} · fuera de alcance: {{…}}
-- Autorización de publicación: {{NO}} o {{SÍ: repositorio y URL, rama o referencia de destino,
-  entorno, condiciones; quién la dio y cuándo}}
+- Autorización de publicación: {{NO}} o {{SÍ: repositorio, URL efectiva, referencia de destino,
+  SHA revisado, operación, entorno y condiciones verificables; quién la dio y cuándo}}
 - OpenSpec: {{cambios activos}}
 - Coordinador vigente: {{Claude Code / Codex}} desde {{DD/MM/AAAA HH:MM}}
 - Base: {{rama base}} en {{SHA}}

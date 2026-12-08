@@ -170,7 +170,7 @@ ejemplo, «no lanzar bloques si Codex supera el 80 %»), se conserva y se cita e
 
 ### 7b. Permisos de los agentes
 
-Preflight de la política efectiva de cada superficie:
+Preflight de la política efectiva de cada superficie, registrado por superficie:
 
 - reglas de ejecución de Codex cargadas (archivo global y de proyecto);
 - política de aprobación (plugin y `codex exec`: `never`; VS Code: `on-request`);
@@ -178,12 +178,16 @@ Preflight de la política efectiva de cada superficie:
 
 Se registra en `docs/FORJA.md`, sin copiar secretos.
 
+- **Hooks.** Comprueba `git config --show-origin --get core.hooksPath` (y `config.worktree` si
+  `extensions.worktreeConfig` está activo). Si los hooks apuntan a una ruta del árbol de trabajo,
+  cualquier agente que escriba en el árbol podría plantar un hook que otro ejecutará fuera del
+  sandbox. Regístralo como riesgo y consulta al responsable.
 - **No se conceden permisos globales nuevos.** Si el preflight encuentra reglas globales que
   escriben, publican, despliegan, tocan credenciales o ejecutan código variable fuera del
   sandbox, se informa al responsable. Solo se sanean con su autorización, con copia y
   restauración (FORJA D-016).
 - **Reglas o perfiles de proyecto.** Solo se instalan si FORJA tiene una plantilla validada en su
-  piloto. Plantillas candidatas de v0.3.1, pendientes de revisión independiente:
+  piloto. Plantillas candidatas de v0.3.1, **rechazadas por la revisión de seguridad 5 y pendientes de decisión de Dirección: no se instalan**:
   `templates/project/codex/forja-permissions.config.toml` (perfil, fuera del repositorio) y
   `templates/project/.codex/rules/forja-git.rules` (reglas solo de restricción). Resultados en
   FORJA `docs/PILOTO-GIT.md`. En ese caso: copia previa, aplicación idempotente (una segunda ejecución no duplica
@@ -203,10 +207,13 @@ Comprueba que, entre AGENTS.md y su bloque `agents`, quedan descritos:
 - las órdenes cortas;
 - la contingencia Git con el párrafo de trazabilidad (FORJA GIT-WORKFLOW §1 y §8).
 
-Las instrucciones antiguas del proyecto que contradigan estas reglas comunes se reconcilian. Por
+Las instrucciones antiguas del proyecto que contradigan estas reglas comunes se reconcilian **dentro de los bloques
+delimitados**. Por
 ejemplo, «Claude integra siempre» frente a coordinador vigente, o el estado en un archivo distinto
 de «Misión activa». Las responsabilidades particulares legítimas se conservan y se registran como
-particularidad (p. ej., quién escribe en Jira).
+particularidad (p. ej., quién escribe en Jira). Si la reconciliación exige tocar texto del proyecto
+fuera de los bloques, se registra como desviación y se pide decisión al responsable, salvo que una
+orden expresa lo autorice.
 
 ### 9. Registrar
 
@@ -237,7 +244,8 @@ particularidades, desviaciones con su motivo, pendientes y una fila de historial
 Con `docs/FORJA.md` presente, «Implementa FORJA en este proyecto» es una **comprobación**, no una
 reinstalación:
 
-1. Pasos 1 a 3 igual.
+1. Pasos 1 a 3 igual, **sin escrituras**: el paso 4 (rama, `merge.ff`) solo se ejecuta si el
+   diagnóstico encuentra algo que cambiar.
 2. Compara la versión registrada con la vigente y lee en `CHANGELOG.md` lo que ha cambiado.
 3. Comprueba las piezas de los pasos 5 a 8. Repara solo lo que falte o esté roto, actualiza los
    bloques de plantilla y corrige los datos desactualizados de `docs/FORJA.md` y «Misión activa»

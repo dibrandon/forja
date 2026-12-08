@@ -22,8 +22,8 @@ NO toques: {{rutas}}. Si necesitas cambiarlas o añadir una dependencia, pídelo
 
 Verificación: {{comandos exactos, con la ruta de trabajo}}.
 
-Restricciones: {{publicación: no autorizada / autorizada con destino y condiciones}}; sin datos
-personales. Git según la capacidad de tu superficie (FORJA GIT-WORKFLOW §8). Si el sandbox deniega
+Restricciones: {{publicación: no autorizada / autorizada según «Misión activa» (URL efectiva,
+referencia, SHA revisado, operación, entorno y condiciones)}}; sin datos personales. Git según la capacidad de tu superficie (FORJA GIT-WORKFLOW §8). Si el sandbox deniega
 una operación Git, deja los cambios sin commit, informa del fallo y no busques rodeos: el
 integrador materializa el commit con el párrafo de trazabilidad.
 Modelo y esfuerzo: {{fijados en el lanzamiento si el mecanismo lo permite; si no, «heredados»}}.

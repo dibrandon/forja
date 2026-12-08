@@ -9,9 +9,13 @@ modo: solo lectura · ¿independiente del autor?: {{sí / no, motivo}}
 
 Veredicto: {{aprobado / aprobado con cambios / rechazado}}
 
-| # | Gravedad | Hallazgo | Evidencia o prueba que lo reproduce | Archivo:línea | Propuesta |
-| --- | --- | --- | --- | --- | --- |
-| 1 | {{crítica / alta / media / baja}} | {{qué falla y en qué condiciones}} | {{prueba, comando o contraejemplo}} | {{…}} | {{…}} |
+| # | Gravedad | Hallazgo | Evidencia o prueba que lo reproduce | Archivo:línea | Propuesta | Estado |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | {{crítica / alta / media / baja}} | {{qué falla y en qué condiciones}} | {{prueba, comando o contraejemplo}} | {{…}} | {{…}} | {{abierto / corregido en SHA / justificado / elevado}} |
+
+<!-- Nivel de intercambio: rutinario → conclusión y referencia; reversible → más motivo y
+     condición de revisión; discrepancia importante → contraejemplo, prueba reproducible,
+     alternativas, SHA y quién decide. -->
 
 Comprobaciones ejecutadas y resultado real: {{…}}
 

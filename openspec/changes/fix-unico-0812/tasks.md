@@ -29,17 +29,17 @@ activa» de `handoffs/2026-12-08-fix-unico-v0.3.1.md`.
 - [x] 4.1 Plantilla HANDOFF: «Misión activa» como punto de entrada; campos de autorización de publicación, base SHA y liberación o transferencia; histórico separado. Verificación: la plantilla no repite campos y se puede rellenar sin ambigüedad (lo comprueba la revisión).
 - [x] 4.2 COLLABORATION §2–§3: reservas únicas, liberación explícita (la falta de cuota no libera), revisión no es reserva, autonomía para tomar bloques elegibles. Verificación: el escenario O03 está descrito en el texto y no hay ninguna regla contraria.
 - [x] 4.3 COLLABORATION §6: debate con propuestas independientes, resolución por evidencia y validación experimental. Verificación: la decisión de permisos (grupo 5) se toma con este procedimiento (O05).
-- [ ] 4.4 COLLABORATION §9: niveles L0–L3, fuentes canónicas por ámbito, persistir cuando se adquiere, las tres operaciones (persistir, integrar, publicar), sesiones flexibles e intercambio proporcional. Plantillas BRIEF y REVIEW con el formato escalonado. Verificación: revisión de Codex sin hallazgos altos abiertos.
+- [x] 4.4 COLLABORATION §9: niveles L0–L3, fuentes canónicas por ámbito, persistir cuando se adquiere, las tres operaciones (persistir, integrar, publicar), sesiones flexibles e intercambio proporcional. Plantillas BRIEF y REVIEW con el formato escalonado. Verificación: revisión de Codex sin hallazgos altos abiertos.
 
 ## 5. D · Piloto Git y permisos (Codex ejecuta casos; Claude prepara el entorno y revisa)
 
-- [ ] 5.0 Antes de ejecutar nada, fijar el plan de pruebas del piloto en `docs/`: una tabla T01–T14 con pasos, superficie (Codex VS Code, plugin, `codex exec` y Claude Code), política efectiva, resultado esperado, evidencia exigida y si el caso **bloquea** la instalación en RP2. Debe incluir T03. Un caso NO EJECUTADA deja esa capacidad sin certificar. Verificación: Codex revisa la tabla antes del piloto.
+- [x] 5.0 Antes de ejecutar nada, fijar el plan de pruebas del piloto en `docs/`: una tabla T01–T14 con pasos, superficie (Codex VS Code, plugin, `codex exec` y Claude Code), política efectiva, resultado esperado, evidencia exigida y si el caso **bloquea** la instalación en RP2. Debe incluir T03. Un caso NO EJECUTADA deja esa capacidad sin certificar. Verificación: Codex revisa la tabla antes del piloto.
 - [x] 5.1 Preparar `D:\dev\forja-pilotos\git-a`: checkout principal, dos worktrees hermanos, remoto bare local con protecciones D5 y datos ficticios. Verificación: `git worktree list` y la configuración del remoto registradas.
 - [ ] 5.2 Línea base: el flujo actual desde el plugin y desde `codex exec` (T01, T02, T04 con las reglas globales ya saneadas). Verificación: matriz con PASS, FAIL, NO EJECUTADA y su evidencia.
 - [x] 5.3 Alternativas 2 (reglas de proyecto) y 3 (perfil de permisos), con los mismos casos: T01, T03, T05, T06, T07, T08, T09, T12 y T13. Resultado del debate O05: si las dos cumplen, se prefiere la que funcione dentro del sandbox (design D4). Verificación: matriz completa por superficie y riesgos residuales documentados.
 - [x] 5.4 Alternativa 4 (clon independiente, T14) solo si las alternativas 2 y 3 no cumplen. Si no aplican, se registra NO APLICA con su motivo.
 - [ ] 5.5 T10 en la superficie VS Code y T11 (relevo con Codex coordinando): pedir a Dirección la acción mínima de abrir la sesión; si no es posible, registrar NO EJECUTADA.
-- [ ] 5.6 Informe de alternativas y selección en `docs/` (sin rutas privadas). Revisión independiente del mecanismo elegido. Verificación: informe enlazado desde el handoff y revisión registrada.
+- [x] 5.6 Informe de alternativas y selección en `docs/` (sin rutas privadas). Revisión independiente del mecanismo elegido. Verificación: informe enlazado desde el handoff y revisión registrada.
 
 ## 6. G · Reanudación y relevo (ambos)
 
