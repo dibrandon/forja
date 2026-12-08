@@ -50,7 +50,7 @@ activa» de `handoffs/2026-12-08-fix-unico-v0.3.1.md`.
 ## 7. H · Adopción, plantillas y prueba limpia (Claude; Codex revisa)
 
 - [ ] 7.1 ADOPTION.md: registro central (RP2 adoptado en v0.3.0; NensGo, BrunoMath y CallejeroCAT pendientes), procedimiento de actualización idempotente, paso de permisos con copia y restauración. Verificación: O14 en un proyecto desechable ya adoptado (segunda ejecución sin duplicados).
-- [ ] 7.2 Plantillas AGENTS y CLAUDE: L0 esencial, aviso del límite de carga, memorias sin autoridad, órdenes cortas. Verificación: E06 (límite efectivo de carga en un proyecto sintético) o NO EJECUTADA con su motivo.
+- [x] 7.2 Plantillas AGENTS y CLAUDE: L0 esencial, aviso del límite de carga, memorias sin autoridad, órdenes cortas. Verificación: E06 (límite efectivo de carga en un proyecto sintético) o NO EJECUTADA con su motivo.
 - [ ] 7.3 O15: adopción limpia en `D:\dev\forja-pilotos\adopcion-limpia` sin editar FORJA. Verificación: `docs/FORJA.md` del proyecto sintético y la misión pequeña iniciada.
 
 ## 8. I · Implantación local en RP2 (Claude, coordinador de RP2)
