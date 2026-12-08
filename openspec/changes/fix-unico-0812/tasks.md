@@ -26,9 +26,9 @@ activa» de `handoffs/2026-12-08-fix-unico-v0.3.1.md`.
 
 ## 4. E/F · Estado, reservas, conocimiento y colaboración (Claude; revisión de Codex)
 
-- [ ] 4.1 Plantilla HANDOFF: «Misión activa» como punto de entrada; campos de autorización de publicación, base SHA y liberación o transferencia; histórico separado. Verificación: la plantilla no repite campos y se puede rellenar sin ambigüedad (lo comprueba la revisión).
-- [ ] 4.2 COLLABORATION §2–§3: reservas únicas, liberación explícita (la falta de cuota no libera), revisión no es reserva, autonomía para tomar bloques elegibles. Verificación: el escenario O03 está descrito en el texto y no hay ninguna regla contraria.
-- [ ] 4.3 COLLABORATION §6: debate con propuestas independientes, resolución por evidencia y validación experimental. Verificación: la decisión de permisos (grupo 5) se toma con este procedimiento (O05).
+- [x] 4.1 Plantilla HANDOFF: «Misión activa» como punto de entrada; campos de autorización de publicación, base SHA y liberación o transferencia; histórico separado. Verificación: la plantilla no repite campos y se puede rellenar sin ambigüedad (lo comprueba la revisión).
+- [x] 4.2 COLLABORATION §2–§3: reservas únicas, liberación explícita (la falta de cuota no libera), revisión no es reserva, autonomía para tomar bloques elegibles. Verificación: el escenario O03 está descrito en el texto y no hay ninguna regla contraria.
+- [x] 4.3 COLLABORATION §6: debate con propuestas independientes, resolución por evidencia y validación experimental. Verificación: la decisión de permisos (grupo 5) se toma con este procedimiento (O05).
 - [ ] 4.4 COLLABORATION §9: niveles L0–L3, fuentes canónicas por ámbito, persistir cuando se adquiere, las tres operaciones (persistir, integrar, publicar), sesiones flexibles e intercambio proporcional. Plantillas BRIEF y REVIEW con el formato escalonado. Verificación: revisión de Codex sin hallazgos altos abiertos.
 
 ## 5. D · Piloto Git y permisos (Codex ejecuta casos; Claude prepara el entorno y revisa)

@@ -57,32 +57,51 @@ Si dos fuentes se contradicen, prevalece la indicada para ese ámbito y se corri
 <!-- forja:start agents · bloque de FORJA: una nueva adopción solo actualiza lo que hay entre estas marcas -->
 ## FORJA y modelo de colaboración
 
-Proyecto adoptado según FORJA (`D:\dev\forja`, Git Bash `/d/dev/forja`); versión, particularidades
-y desviaciones en [docs/FORJA.md](docs/FORJA.md). Metodología: FORJA `docs/COLLABORATION.md`;
-flujo Git: FORJA `docs/GIT-WORKFLOW.md`. Claude Code y Codex tienen la misma responsabilidad;
-quien inicia una misión la coordina y la coordinación es transferible.
+<!-- Normativa esencial (L0) que ambos agentes cargan al arrancar. Codex deja de leer AGENTS.md
+     cuando la cadena combinada supera su límite efectivo (32 KiB por defecto en la
+     documentación). Mantener aquí solo lo esencial y enlazar el detalle. -->
 
-- «Implementa FORJA en este proyecto»: comprobación y actualización según FORJA `docs/ADOPTION.md`.
-- «Inicia <misión>»: leer este archivo y el handoff, consultar cuotas, proponer en OpenSpec si
-  cambia el comportamiento, dividir en bloques con archivos reservados y rellenar «Misión activa»
-  en [{{docs/HANDOFF.md}}]({{docs/HANDOFF.md}}).
-- «Continúa la misión»: leer «Misión activa», comprobar cuota y estado Git (`git worktree list`,
-  ramas, cambios sin confirmar) y seguir desde el punto de continuación.
-- Cuota antes de empezar o delegar un bloque y periódicamente en misiones largas:
+Proyecto adoptado según FORJA (`D:\dev\forja`, Git Bash `/d/dev/forja`). Versión, particularidades
+y desviaciones: [docs/FORJA.md](docs/FORJA.md). Metodología: FORJA `docs/COLLABORATION.md`. Flujo
+Git: FORJA `docs/GIT-WORKFLOW.md`.
+
+- **Pares y coordinación:** Claude Code y Codex son pares. Cada misión tiene un único
+  coordinador vigente, registrado en «Misión activa», que planifica, revisa e integra en `main`
+  local dentro del alcance autorizado. {{Responsabilidades particulares del proyecto, por ejemplo
+  quién documenta en Jira.}}
+- **Autoridad:** una credencial, una regla persistente o una aprobación de interfaz no autorizan
+  nada. Solo se publica (push, release o despliegue) con autorización de {{responsable}},
+  registrada en «Misión activa». Codex tiene preferencia para ejecutarla y Claude la ejecuta si
+  Codex no puede. Quien publica verifica el remoto.
+- **Órdenes cortas:**
+  - «Implementa FORJA en este proyecto»: comprobación y actualización según FORJA
+    `docs/ADOPTION.md`.
+  - «Inicia la misión», «Continúa la misión» y «Asume la coordinación» se ejecutan con
+    [{{docs/HANDOFF.md}}]({{docs/HANDOFF.md}}):
+    1. leer «Misión activa»;
+    2. contrastarla con Git (`git worktree list`, ramas, cambios sin confirmar);
+    3. comprobar cuota, autorización, reservas y permisos;
+    4. seguir desde el punto de continuación.
+- **Cuota:** antes de empezar o delegar un bloque, ejecutar
   `D:\dev\forja\bin\forja.cmd quota check <claude|codex>` (Git Bash: `/d/dev/forja/bin/forja`).
-  Código 0 para lanzar; 2 significa dato desconocido o antiguo, no disponible. Reserva de QA de
-  Codex: {{10}} %. {{Política de cuota propia del proyecto, si existe.}}
-- Si un agente se queda sin cuota, el otro asume los bloques desbloqueados sin trabajo concurrente
-  sobre los mismos archivos y actualiza «Misión activa».
-- Trabajo en paralelo: cada agente en su worktree y rama de bloque desde `main`; archivos
-  reservados por bloque; el integrador revisa e integra con `--no-ff` solo con autorización de
-  {{responsable}}.
-- Claude delega en Codex (plugin `codex` o `codex exec` fijando modelo y esfuerzo). Codex no lanza
-  a Claude: deja el brief en la carpeta de coordinación y la misión activa actualizada, y el
-  responsable abre Claude con «Continúa la misión».
-- Si el sandbox de Codex no puede hacer commit, deja los cambios y el integrador hace el commit con
-  `Implemented by Codex, reviewed and committed by Claude.`
-- Encargos con la plantilla de brief ({{docs/coordination/}}); revisiones cruzadas en una ronda
-  acotada, con gravedad y prueba que reproduce cada hallazgo. Evidencias: {{dónde}}.
-- Mejoras reutilizables para otros proyectos: proponerlas en FORJA `docs/knowledge/`.
+  Código 0 para lanzar; el código 2 significa dato desconocido o antiguo. Reserva de QA de Codex:
+  {{10}} %. {{Política de cuota propia del proyecto, si existe.}}
+- **Reservas:** la tabla de «Misión activa» es el registro único. Una reserva solo se libera de
+  forma explícita, con entrega, SHA y trabajo restante. La falta de cuota del otro agente no la
+  libera. Cualquiera de los dos puede tomar un bloque elegible: desbloqueado y sin responsable.
+- **Git:** cada agente trabaja en su worktree y rama de bloque desde `main`. El coordinador
+  integra con `--no-ff`. Si el sandbox de Codex deniega una operación Git, Codex deja los cambios
+  sin commit y el integrador los materializa con el párrafo de trazabilidad (FORJA GIT-WORKFLOW
+  §1 y §8).
+- **Conocimiento:** lo necesario para continuar se guarda cuando se adquiere (decisiones y sus
+  razones en OpenSpec o en el commit; criterios externos literales en la carpeta de coordinación,
+  si las reglas de acceso lo permiten). Las memorias de los agentes y el chat no son fuente de
+  verdad.
+- **Delegación:** Claude delega en Codex (plugin `codex` o `codex exec`, con modelo y esfuerzo
+  explícitos). Codex no lanza a Claude: deja el brief y «Misión activa» al día, y el responsable
+  abre la sesión del otro agente.
+- **Coordinación y evidencias:** encargos con la plantilla de brief ({{docs/coordination/}}).
+  Revisiones cruzadas en una ronda acotada, con gravedad y prueba de cada hallazgo. Evidencias:
+  {{dónde}}.
+- **Mejoras:** las reutilizables para otros proyectos se proponen en FORJA `docs/knowledge/`.
 <!-- forja:end agents -->

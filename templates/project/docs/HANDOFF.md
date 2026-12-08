@@ -1,39 +1,60 @@
 # HANDOFF · {{PROYECTO}} (actualizado {{DD/MM/AAAA}})
 
-<!-- Plantilla FORJA. Dos partes: «Misión activa» (estado vivo, se reescribe en cada relevo) e
-     «Historial» (entradas en orden cronológico inverso). Cada relevo debe permitir continuar sin
-     la conversación original. -->
+<!-- Plantilla FORJA v0.3.1. «Misión activa» es la única fuente de estado vigente y de reservas, y
+     el punto de entrada de «Inicia la misión», «Continúa la misión» y «Asume la coordinación». Se
+     actualiza en su sitio, de forma incremental. El histórico va aparte, en «Historial» o en un
+     archivo enlazado, y se consulta bajo demanda: no se lee entero en cada relevo. -->
 
 <!-- forja:start mision-activa -->
 ## Misión activa
 
-<!-- Punto de entrada de «Continúa la misión». Si no hay misión: «Ninguna». Quien asume la
-     coordinación cambia «Coordinador vigente» y lo anota en el historial. -->
+<!-- Si no hay misión: «Ninguna». Quien asume la coordinación cambia «Coordinador vigente» y lo
+     anota en el historial. Nunca hay dos coordinadores a la vez. -->
 
 - Misión: {{nombre}} · origen: {{encargo, historia o decisión, con fecha}}
 - Objetivo y alcance: {{…}} · fuera de alcance: {{…}}
+- Autorización de publicación: {{NO}} o {{SÍ: repositorio y URL, rama o referencia de destino,
+  entorno, condiciones; quién la dio y cuándo}}
 - OpenSpec: {{cambios activos}}
 - Coordinador vigente: {{Claude Code / Codex}} desde {{DD/MM/AAAA HH:MM}}
+- Base: {{rama base}} en {{SHA}}
 
-| Bloque | Responsable | Estado | Depende de | Rama · worktree | Archivos reservados |
-| --- | --- | --- | --- | --- | --- |
-| {{A}} | {{agente}} | {{pendiente / en curso / hecho / bloqueado}} | {{—}} | {{rama · ruta}} | {{rutas}} |
+### Bloques y reservas
+
+<!-- Registro único de reservas. Antes de escribir fuera de lo reservado, se amplía la reserva.
+     Una reserva solo se libera con una anotación en «Liberación»: entrega, SHA y trabajo
+     restante. La pausa o la falta de cuota del responsable no la liberan. Si el responsable no
+     está disponible, el coordinador registra la transferencia tras verificar que no hay trabajo
+     concurrente. Una revisión de solo lectura no es una reserva. -->
+
+| Bloque | Responsable | Estado | Depende de | Rama · worktree | Archivos reservados | Base SHA | Liberación |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| {{A}} | {{agente}} | {{pendiente / en curso / hecho / bloqueado}} | {{—}} | {{rama · ruta}} | {{rutas reales}} | {{SHA}} | {{—}} |
+
+### Estado
 
 - Hecho: {{commits y resultados}}
 - Pendiente: {{…}}
-- Evidencias: {{pruebas y salidas reales, o dónde están}}
-- Decisiones: {{decisión, quién, fecha}}
+- Evidencias: {{prueba, resultado, SHA, fecha}}. Distinguir integrado en local, publicado,
+  desplegado y aceptado por QA.
+- Decisiones: {{decisión, quién, fecha, dónde se justifica}}
+- Pendiente de decisión: {{qué, quién decide}}
 - Bloqueos: {{qué falta y a quién corresponde}}
 - Punto exacto de continuación: {{siguiente acción concreta: archivo, tarea OpenSpec o comando}}
-- Cuota en el último relevo: {{resumen de forja quota status}}
+- Cuota observada: {{resumen fechado de forja quota status}}. Es solo una observación: antes de
+  lanzar trabajo, se vuelve a consultar.
 <!-- forja:end mision-activa -->
 
 ## Historial
 
+<!-- Entradas en orden cronológico inverso. Son afirmaciones históricas fechadas, no estado
+     vigente. Cuando crezca, el historial antiguo puede pasar a un archivo fechado y enlazado,
+     sin borrarlo. -->
+
 ### {{DD/MM/AAAA}} · {{agente}} · {{título de la sesión o misión}}
 
 - Hecho: {{qué se implementó, con commits y cambios OpenSpec}}.
-- Verificado: {{pruebas y comprobaciones reales, con resultados}}.
+- Verificado: {{pruebas y comprobaciones reales, con resultados y SHA}}.
 - Integrado / publicado: {{main local, remoto, despliegue; quién lo autorizó}}.
 - Pendiente: {{criterios abiertos, con su motivo: dato, prueba real o decisión}}.
 - Decisiones: {{decisión, quién, fecha}}.
