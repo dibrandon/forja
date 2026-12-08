@@ -21,14 +21,36 @@ documentación técnica y se trata con el mismo rigor que el código.
 Identidad vigente en FORJA: `dibrandon <diazbrandonalejandro@gmail.com>` (correo público del
 perfil GitHub `dibrandon`, comprobado el 06/12/2026; es también la identidad de RP2 y DW Forge).
 
-### Participación de los agentes
+### Participación de los agentes (trazabilidad, desde v0.3.1)
 
-- Claude Code añade su trailer de coautoría (`Co-Authored-By: Claude …`) cuando su participación
-  es real.
-- Codex no tiene todavía una identidad de coautoría verificada. Mientras tanto se usa la
-  convención comprobada en RP2, en el cuerpo del mensaje: `Implemented by Codex, reviewed and
-  committed by Claude.` (o la variante que corresponda).
-- La identificación de un agente nunca sustituye la identidad principal.
+Tras Context/Changes/Validation/Notes, el cuerpo del commit termina con un párrafo de líneas
+`Clave: valor`, compatible con los trailers de Git. Se incluyen las líneas que procedan:
+
+```text
+Implementation: <agente real>
+Implementation model: <modelo verificado | unknown>
+Reasoning effort: <nivel verificado | unknown>
+Review: <agente revisor | pending | not performed>
+Review model: <modelo verificado | unknown>          (si hubo revisión)
+Review effort: <nivel verificado | unknown>          (si hubo revisión)
+Commit materialized by: <agente que ejecutó el commit>
+Integration: <agente>                                (solo en commits de integración)
+Authorization / scope: <referencia de misión>        (cuando sea pertinente)
+```
+
+- Solo se registra lo que se puede verificar. El modelo no se deduce de la configuración por
+  defecto si la ejecución efectiva pudo ser otra, y el trabajo de subagentes no se atribuye a un
+  modelo concreto. Lo demás se marca `unknown` o `pending`.
+- Si la revisión llega después, se registra en el commit de integración o en su evidencia. El
+  commit anterior no se reescribe.
+- Si Codex implementa y Claude materializa el commit (contingencia de §8), se dice así:
+  `Implementation: Codex` y `Commit materialized by: Claude Code`. Esto sustituye a la línea
+  antigua `Implemented by Codex, reviewed and committed by Claude.`, que se conserva en los
+  commits anteriores.
+- Claude Code mantiene su trailer `Co-Authored-By: Claude …` cuando su participación es real. A
+  Codex no se le inventa una identidad de coautoría.
+- No se guardan razonamientos, transcripciones ni estadísticas. La identificación de un agente
+  nunca sustituye la identidad principal.
 
 ## 2. Ramas
 
@@ -97,11 +119,41 @@ automáticos.
   expresa.
 - El push inicial y la publicación de las ramas de FORJA se autorizaron el 06/12/2026. Los
   siguientes push, merges y despliegues requieren la autorización correspondiente.
+- Quién publica y con qué autorización: [COLLABORATION.md](COLLABORATION.md) §5 (autorización de
+  la misión, preferencia de Codex, relevo de Claude, verificación del remoto).
 
-## 7. Pendiente de investigación (no implementar todavía)
+## 7. Trazabilidad de agentes (resuelto en v0.3.1)
 
-Estándar de trazabilidad de agentes y modelos por commit: qué agente desarrolló, ejecutó el commit
-y revisó; modelo y razonamiento efectivos; sesión; trabajo conjunto; relación con el Quota
-Monitor. Opciones a evaluar: trailers Git, coautoría, metadatos estructurados. Sin hooks ni
-automatizaciones hasta decidirlo, y sin inventar modelos o niveles de razonamiento sin evidencia.
-Seguimiento: [knowledge/README.md](knowledge/README.md) (K-009).
+La investigación K-009 queda resuelta con el párrafo de trazabilidad de §1 (D-018). No se añaden
+hooks, recolectores ni bases estadísticas.
+
+## 8. Capacidades Git de los agentes y contingencia
+
+**Restricción observada** (rectificada el 08/12/2026: K-001, K-014 y K-017 a K-019).
+
+- En el sandbox `workspace-write`, Codex protege como solo lectura `.git` y el directorio
+  administrativo que apunta el archivo `.git` de un worktree. Cada worktree tiene su propio índice
+  y `HEAD`; los objetos, las referencias y la configuración común viven en el repositorio
+  principal.
+- Dentro del sandbox no hay stage, commit, rama ni merge. Fuera del sandbox solo se escribe con
+  una escalada aprobada (`on-request`) o con una regla de ejecución `allow`.
+- Las reglas `allow` globales se retiraron el 08/12/2026 (D-016).
+
+**Capacidad por superficie.** Se registra la prueba de cada superficie: cliente, versión y
+política efectiva. No se certifica una superficie por el resultado de otra.
+
+| Superficie | Estado (08/12/2026) |
+| --- | --- |
+| Claude Code (shell nativa) | Git con los permisos de la cuenta, según su modo de permisos [V] |
+| Codex · VS Code (`on-request`) | Commits y push con escalada aprobada por una persona [V RP2 03/12]; sin certificar en el piloto |
+| Codex · plugin de Claude (`never`) | Sin escritura Git tras el saneamiento; alternativa en piloto (bloque D de `fix-unico-0812`) |
+| Codex · `codex exec` (`never`) | Igual que el plugin; en piloto |
+
+**Contingencia** hasta que una superficie quede validada:
+
+1. Codex entrega los cambios sin commit e informa del fallo.
+2. El integrador revisa y materializa el commit, con atribución fiel (§1).
+3. Nadie busca rutas alternativas para ejecutar una operación que un control obligatorio deniega.
+
+La contingencia no equivale a simetría resuelta. Ninguna configuración que permita escrituras Git
+a un agente se implanta en un proyecto real sin superar el piloto y una revisión independiente.

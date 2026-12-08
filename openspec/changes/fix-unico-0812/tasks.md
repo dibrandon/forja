@@ -19,10 +19,10 @@ activa» de `handoffs/2026-12-08-fix-unico-v0.3.1.md`.
 
 ## 3. B · Normativa común: autoridad, coordinación, Git y diagnósticos (Claude)
 
-- [ ] 3.1 COLLABORATION.md: un coordinador vigente intercambiable; publicación según el punto 04 (orden de precedencia, preferencia de Codex, relevo de Claude, verificación); separación entre capacidad técnica y autoridad; matriz de capacidades por superficie con la contingencia. Verificación: búsqueda de «Claude revisa e integra», «índice Git compartido» y «no puede escribir el índice»: sin apariciones vigentes.
-- [ ] 3.2 GIT-WORKFLOW.md: trazabilidad D7 (párrafo final `Clave: valor`), convenciones preservadas y diagnóstico Git vigente. DECISIONS.md: D-014 en adelante para las decisiones de esta orden. Verificación: un commit de la misión sigue el formato nuevo.
-- [ ] 3.3 knowledge/README.md: rectificar K-001 y K-014 y anotar INF-1, enlazando la rectificación sin borrar el texto original. Añadir los niveles experiencia, buena práctica y norma. Verificación: K-001 y K-014 conservan su texto e incluyen «Rectificado el 08/12/2026».
-- [ ] 3.4 AGENTS.md y CLAUDE.md de FORJA: quitar las frases ya incorrectas sobre commits de Codex y apuntar a la normativa vigente. Verificación: `python -X utf8 -m unittest discover -s tests -t .` en verde y `openspec validate --all --strict` sin errores.
+- [x] 3.1 COLLABORATION.md: un coordinador vigente intercambiable; publicación según el punto 04 (orden de precedencia, preferencia de Codex, relevo de Claude, verificación); separación entre capacidad técnica y autoridad; matriz de capacidades por superficie con la contingencia. Verificación: búsqueda de «Claude revisa e integra», «índice Git compartido» y «no puede escribir el índice»: sin apariciones vigentes.
+- [x] 3.2 GIT-WORKFLOW.md: trazabilidad D7 (párrafo final `Clave: valor`), convenciones preservadas y diagnóstico Git vigente. DECISIONS.md: D-014 en adelante para las decisiones de esta orden. Verificación: un commit de la misión sigue el formato nuevo.
+- [x] 3.3 knowledge/README.md: rectificar K-001 y K-014 y anotar INF-1, enlazando la rectificación sin borrar el texto original. Añadir los niveles experiencia, buena práctica y norma. Verificación: K-001 y K-014 conservan su texto e incluyen «Rectificado el 08/12/2026».
+- [x] 3.4 AGENTS.md y CLAUDE.md de FORJA: quitar las frases ya incorrectas sobre commits de Codex y apuntar a la normativa vigente. Verificación: `python -X utf8 -m unittest discover -s tests -t .` en verde y `openspec validate --all --strict` sin errores.
 
 ## 4. E/F · Estado, reservas, conocimiento y colaboración (Claude; revisión de Codex)
 

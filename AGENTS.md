@@ -19,7 +19,7 @@ aparece una necesidad real.
 | Flujo Git (canónico) | [docs/GIT-WORKFLOW.md](docs/GIT-WORKFLOW.md) |
 | Metodología Claude–Codex | [docs/COLLABORATION.md](docs/COLLABORATION.md) |
 | Conocimiento y decisiones | [docs/knowledge/README.md](docs/knowledge/README.md), [docs/DECISIONS.md](docs/DECISIONS.md) |
-| Estado y continuidad | [handoffs/](handoffs/) (el más reciente manda) |
+| Estado y continuidad | «Misión activa» del archivo de misión en [handoffs/](handoffs/) ([README](handoffs/README.md)) |
 
 ## Reglas que no se negocian
 
@@ -33,6 +33,13 @@ aparece una necesidad real.
    `merge --no-ff`, commits con Context/Changes/Validation/Notes, sin rebase, squash ni force push.
 8. Fuera de alcance: orquestador, dashboard, router inteligente, colas, mensajería, analítica
    avanzada, cloud, despliegues, gestión centralizada de proyectos, agentes adicionales.
+9. Autoridad ([COLLABORATION](docs/COLLABORATION.md) §1 y §5): un único coordinador vigente por
+   misión. Solo se publica con autorización de Dirección; Codex tiene preferencia para ejecutarla.
+   Una credencial, una regla persistente o una aprobación de interfaz no son autorización.
+10. Estado y reservas: «Misión activa» es la fuente única. Una reserva solo se libera de forma
+    explícita; la falta de cuota del otro agente no la libera.
+11. Conocimiento: lo necesario para continuar se guarda en el repositorio cuando se adquiere. Las
+    memorias de agente y el chat no son fuente de verdad.
 
 ## Comandos
 
@@ -60,7 +67,7 @@ handoffs/         Continuidad del desarrollo de FORJA entre agentes
 
 ## Flujo de trabajo
 
-1. Leer el handoff más reciente y `forja quota status`.
+1. Leer «Misión activa» (archivo de misión en `handoffs/`), contrastarla con Git y ejecutar `forja quota status`.
 2. Si cambia el comportamiento de una herramienta, proponerlo en OpenSpec (`openspec-propose`).
 3. Rama propia; si trabajan los dos agentes, worktrees y archivos reservados (docs/COLLABORATION.md).
 4. Pruebas en verde antes de cada commit; evidencia real en Validation.
