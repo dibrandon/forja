@@ -1,5 +1,38 @@
 # Changelog
 
+## v0.3.1 · candidata, sin publicar (08/12/2026)
+
+FIX único de los doce puntos de la revisión de Dirección (cambio OpenSpec `fix-unico-0812`).
+Misión coordinada por Claude Code (Opus 5.5). Codex (`gpt-6.2-sol`) hizo seis revisiones
+independientes, las pruebas del piloto, la adopción limpia y el relevo a ciegas. Integrada solo
+en local; queda pendiente de validación operativa en el Sprint 3 de RP2 y de la decisión de
+Dirección sobre el mecanismo Git de Codex.
+
+- **Normativa** (COLLABORATION, GIT-WORKFLOW, D-014 a D-020):
+  - coordinador vigente intercambiable;
+  - reglas de publicación con preferencia de Codex y relevo de Claude;
+  - la capacidad técnica no es autoridad;
+  - «Misión activa» como estado único; reservas con liberación explícita;
+  - debate con propuestas independientes, autonomía para tomar bloques y validación
+    experimental;
+  - niveles de conocimiento L0–L3, fuentes canónicas, persistir cuando se adquiere y sesiones
+    flexibles;
+  - trazabilidad en los commits.
+- **Seguridad:** reglas globales de Codex saneadas (73 de 104 retiradas, v5 aprobada por la
+  revisión 4), con copia y restauración fuera de Git.
+- **Piloto Git** (`docs/PILOTO-GIT.md`):
+  - las reglas de proyecto con `allow` se descartan;
+  - el perfil de permisos A3 escribe dentro del sandbox, pero la revisión de seguridad 5 lo
+    rechazó; rige la contingencia del integrador;
+  - la publicación sin presencia sigue sin aceptarse.
+- **Plantillas y adopción:**
+  - HANDOFF, BRIEF, REVIEW, AGENTS (L0), CLAUDE y FORJA.md actualizadas;
+  - registro central con RP2 adoptado en v0.3.0;
+  - actualización idempotente comprobada (O15 y O14b);
+  - preflight de permisos y de `core.hooksPath`.
+- **Conocimiento:** K-001 y K-014 rectificados; K-009 resuelto; K-017 a K-023, con K-021
+  (límite de 32 KiB de AGENTS.md en Codex) validado por el experimento E06.
+
 ## v0.3.0 · 06/12/2026
 
 Protocolo universal de adopción: «Implementa FORJA en este proyecto» funciona igual en Claude Code y

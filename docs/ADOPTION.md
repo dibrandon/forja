@@ -8,14 +8,27 @@ los documentos que se enlazan, no está decidido y se pregunta.
 FORJA aporta metodología, herramientas y plantillas. Cada proyecto conserva sus especificaciones,
 código, documentación, handoffs y reglas funcionales; FORJA no guarda copias de los proyectos.
 
-## Proyectos en espera
+## Registro de proyectos
 
-Adopción **no autorizada todavía** en: Reparto Bike 2 (RP2), NensGo, BrunoMath y CallejeroCAT,
-incluidos sus worktrees y copias. Se reconocen por el nombre del proyecto, de su carpeta o de su
-remoto (sin distinguir mayúsculas: `reparto-bike`, `nensgo`, `brunomath`, `callejero`); ante la
-duda, se trata como protegido. Si la instrucción llega en uno de ellos, no modifiques nada: dilo y
-pide confirmación expresa al responsable. El responsable retira un proyecto de esta lista cuando
-lo autoriza.
+### Proyectos adoptados
+
+| Proyecto | Versión adoptada | Fecha · agente | Evidencia | Estado |
+| --- | --- | --- | --- | --- |
+| Reparto Bike 2 (RP2) | v0.3.0 (`bbbba66`) | 06/12/2026 · Claude Code | `docs/FORJA.md` del proyecto; encargo del responsable «RP2 — Sprint 2 · Misión de desarrollo FORJA» (06/12/2026) | Adoptado. v0.3.1: candidato pendiente de implantar y validar en el Sprint 3 (misión `fix-unico-0812`) |
+
+En un proyecto adoptado, «Implementa FORJA en este proyecto» sigue la **actualización controlada**
+(abajo). Una versión candidata preparada en una rama no se registra como adoptada hasta que se
+valida.
+
+### Proyectos en espera
+
+Adopción **no autorizada todavía** en: NensGo, BrunoMath y CallejeroCAT, incluidos sus worktrees y
+copias. Se reconocen por el nombre del proyecto, de su carpeta o de su remoto (sin distinguir
+mayúsculas: `nensgo`, `brunomath`, `callejero`). Ante la duda, se tratan como protegidos. La
+presencia de archivos aislados de FORJA no significa que estén adoptados.
+
+Si la instrucción llega en uno de ellos, no modifiques nada: dilo y pide confirmación expresa al
+responsable. El responsable retira un proyecto de esta lista cuando lo autoriza.
 
 ## Reglas durante la adopción
 
@@ -155,12 +168,52 @@ Nunca se copia al proyecto: se invoca por ruta absoluta. Anota en el registro `f
 diagnostica el equipo, no el proyecto. Si el proyecto tiene su propia política de cuota (por
 ejemplo, «no lanzar bloques si Codex supera el 80 %»), se conserva y se cita en `docs/FORJA.md`.
 
+### 7b. Permisos de los agentes
+
+Preflight de la política efectiva de cada superficie, registrado por superficie:
+
+- reglas de ejecución de Codex cargadas (archivo global y de proyecto);
+- política de aprobación (plugin y `codex exec`: `never`; VS Code: `on-request`);
+- modo de permisos de Claude Code.
+
+Se registra en `docs/FORJA.md`, sin copiar secretos.
+
+- **Hooks.** Comprueba `git config --show-origin --get core.hooksPath` (y `config.worktree` si
+  `extensions.worktreeConfig` está activo). Si los hooks apuntan a una ruta del árbol de trabajo,
+  cualquier agente que escriba en el árbol podría plantar un hook que otro ejecutará fuera del
+  sandbox. Regístralo como riesgo y consulta al responsable.
+- **No se conceden permisos globales nuevos.** Si el preflight encuentra reglas globales que
+  escriben, publican, despliegan, tocan credenciales o ejecutan código variable fuera del
+  sandbox, se informa al responsable. Solo se sanean con su autorización, con copia y
+  restauración (FORJA D-016).
+- **Reglas o perfiles de proyecto.** Solo se instalan si FORJA tiene una plantilla validada en su
+  piloto. Plantillas candidatas de v0.3.1, **rechazadas por la revisión de seguridad 5 y pendientes de decisión de Dirección: no se instalan**:
+  `templates/project/codex/forja-permissions.config.toml` (perfil, fuera del repositorio) y
+  `templates/project/.codex/rules/forja-git.rules` (reglas solo de restricción). Resultados en
+  FORJA `docs/PILOTO-GIT.md`. En ese caso: copia previa, aplicación idempotente (una segunda ejecución no duplica
+  reglas), verificación por superficie (`codex execpolicy check` y caso real) y procedimiento de
+  restauración documentado en `docs/FORJA.md`.
+- **Mientras no haya plantilla validada**, se registra la capacidad Git de cada superficie y se
+  aplica la contingencia de FORJA `docs/GIT-WORKFLOW.md` §8.
+
 ### 8. Coordinación, revisión y handoffs
 
-Comprueba que, entre AGENTS.md y su bloque `agents`, quedan descritos: rama por bloque, worktrees y
-archivos reservados cuando trabajan los dos agentes, revisión cruzada en una ronda, integración
-con `--no-ff` solo con autorización, handoff con «Misión activa» y la línea `Implemented by Codex,
-reviewed and committed by Claude.` cuando aplica.
+Comprueba que, entre AGENTS.md y su bloque `agents`, quedan descritos:
+
+- un coordinador vigente intercambiable y la autorización de publicación en «Misión activa»;
+- rama por bloque, worktrees y registro único de reservas con liberación explícita;
+- revisión cruzada en una ronda;
+- integración con `--no-ff`;
+- las órdenes cortas;
+- la contingencia Git con el párrafo de trazabilidad (FORJA GIT-WORKFLOW §1 y §8).
+
+Las instrucciones antiguas del proyecto que contradigan estas reglas comunes se reconcilian **dentro de los bloques
+delimitados**. Por
+ejemplo, «Claude integra siempre» frente a coordinador vigente, o el estado en un archivo distinto
+de «Misión activa». Las responsabilidades particulares legítimas se conservan y se registran como
+particularidad (p. ej., quién escribe en Jira). Si la reconciliación exige tocar texto del proyecto
+fuera de los bloques, se registra como desviación y se pide decisión al responsable, salvo que una
+orden expresa lo autorice.
 
 ### 9. Registrar
 
@@ -177,7 +230,7 @@ particularidades, desviaciones con su motivo, pendientes y una fila de historial
    `git diff HEAD -- <archivo>` solo contiene líneas añadidas, salvo dentro de los bloques
    delimitados y en `docs/FORJA.md` (modo actualización).
 3. Commit `chore(forja): adopt FORJA <versión> conventions` con Context/Changes/Validation/Notes,
-   la identidad del responsable y el trailer o la línea del agente según GIT-WORKFLOW. Si tu
+   la identidad del responsable y el párrafo de trazabilidad según GIT-WORKFLOW §1. Si tu
    sandbox no puede escribir en `.git`, deja los cambios sin commit y dilo. El agente que después
    revise y confirme esos cambios (integrador) crea la rama, aplica lo que el sandbox no pudo
    (por ejemplo, `merge.ff`) y corrige en `docs/FORJA.md` y en «Misión activa» lo que deja de ser
@@ -191,7 +244,8 @@ particularidades, desviaciones con su motivo, pendientes y una fila de historial
 Con `docs/FORJA.md` presente, «Implementa FORJA en este proyecto» es una **comprobación**, no una
 reinstalación:
 
-1. Pasos 1 a 3 igual.
+1. Pasos 1 a 3 igual, **sin escrituras**: el paso 4 (rama, `merge.ff`) solo se ejecuta si el
+   diagnóstico encuentra algo que cambiar.
 2. Compara la versión registrada con la vigente y lee en `CHANGELOG.md` lo que ha cambiado.
 3. Comprueba las piezas de los pasos 5 a 8. Repara solo lo que falte o esté roto, actualiza los
    bloques de plantilla y corrige los datos desactualizados de `docs/FORJA.md` y «Misión activa»
@@ -201,8 +255,12 @@ reinstalación:
    y de lo que comprobaste.
 5. **Con cambios**: rama `chore/forja-update`, fila de historial (y versión nueva si cambió),
    validación y commit como en el paso 10.
+6. **Idempotencia**: repetir la actualización justo después no produce cambios: ni bloques ni
+   reglas duplicados, ni filas de historial nuevas.
+7. **Candidato frente a adoptado**: si la versión nueva queda preparada en una rama sin integrar ni
+   validar, `docs/FORJA.md` la registra como candidata, con su base y la validación pendiente.
 
-## Las tres instrucciones
+## Las instrucciones cortas
 
 En un proyecto adoptado, cualquiera de los dos agentes las entiende igual. Detalle en
 [COLLABORATION.md](COLLABORATION.md) §2 y §2.1.
@@ -211,7 +269,8 @@ En un proyecto adoptado, cualquiera de los dos agentes las entiende igual. Detal
 | --- | --- |
 | «Implementa FORJA en este proyecto» | Este protocolo (inicial, interrumpida o actualización) |
 | «Inicia <misión>» (p. ej. «Inicia el Sprint 2») | Lee AGENTS.md y el handoff, consulta cuotas, propone en OpenSpec si cambia el comportamiento, divide en bloques con archivos reservados, rellena «Misión activa» como coordinador y empieza o delega |
-| «Continúa la misión» | Lee «Misión activa», comprueba cuota y estado Git (`git worktree list`, ramas, cambios sin confirmar), verifica el punto de continuación y sigue desde ahí; si asume la coordinación, lo anota |
+| «Continúa la misión» | Lee «Misión activa» y la contrasta con Git (`git worktree list`, ramas, cambios sin confirmar). Comprueba cuota, autorización, reservas y permisos, verifica el punto de continuación y sigue desde ahí |
+| «Asume la coordinación» | Lo mismo, y además registra el relevo en «Coordinador vigente» y en el historial, sin que haya dos coordinadores a la vez. Respeta las reservas del anterior (liberación explícita) |
 
 ## Descubrimiento (instalación una vez por equipo)
 

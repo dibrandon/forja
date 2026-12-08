@@ -1,94 +1,188 @@
 # Colaboración entre Claude Code y Codex
 
 Metodología común. Recupera lo que ya funcionó en Reparto Bike 2 (RP2) y CallejeroCAT antes de
-añadir nada. Cada práctica indica su estado:
+añadir nada. Desde v0.3.1 incorpora el FIX único (cambio OpenSpec `fix-unico-0812`). Cada
+práctica indica su estado:
 
 - **[V] Verificada**: usada con éxito y con evidencia (commits, informes, pruebas).
 - **[P] Propuesta**: documentada o recomendada, sin uso comprobado.
+- **[N] Norma de Dirección**: obligatoria dentro de su ámbito (punto y fecha de la orden).
 
 ## 1. Principios
 
-- Claude Code y Codex tienen **la misma responsabilidad**. No hay jerarquía permanente: quien
-  inicia una misión la coordina e integra; el otro es par, no subordinado. [V en RP2 con Claude
-  como coordinador; la inversión de papeles está sin probar]
+- Claude Code y Codex son **desarrolladores pares**, sin jerarquía permanente. Cualquiera puede
+  iniciar, coordinar, desarrollar, revisar, integrar y relevar una misión. [N orden 08/12, punto 04]
+- **Un único coordinador vigente por misión**, registrado en «Misión activa». Dentro del alcance
+  autorizado, el coordinador planifica, distribuye, revisa e integra en `main` local. [N punto 04]
+- **La capacidad técnica no es autoridad.** Un agente actúa solo dentro de lo autorizado por
+  Dirección y por la misión vigente. No convierten una acción en autorizada:
+  - una credencial disponible;
+  - una regla persistente;
+  - una aprobación de interfaz;
+  - la ausencia de un control técnico.
+
+  La autoridad de un proyecto, rama o misión no pasa a otros. Ningún agente amplía su autoridad
+  ni modifica los mecanismos que la delimitan. Lo contrario también vale: una limitación técnica
+  no quita autoridad, se resuelve con una vía legítima o con la contingencia (§5). [N punto 05]
 - **El repositorio es el mensaje.** Encargos, estado y resultados viven en archivos versionados o
-  en una carpeta de coordinación, no en el chat. [V]
+  en la carpeta de coordinación, no en el chat. [V]
 - Lo desconocido se marca como pendiente y se nombra; no se inventa. [V]
 
-## 2. Iniciar una misión (desde cualquiera de los dos agentes)
+## 2. Iniciar una misión
 
-1. Leer AGENTS.md del proyecto y su handoff vigente.
-2. Consultar cuotas: `forja quota status` (detalle en [QUOTA-MONITOR.md](QUOTA-MONITOR.md)). [V]
+1. Leer AGENTS.md del proyecto y su «Misión activa» (§2.1).
+2. Consultar cuotas: `forja quota status` (detalle en [QUOTA-MONITOR.md](QUOTA-MONITOR.md)). Una
+   cifra de cuota anotada en el handoff nunca autoriza lanzar trabajo. [V]
 3. Si el cambio altera comportamiento, proponerlo en OpenSpec (`openspec-propose`). [V]
-4. Dividir en bloques con archivos reservados (sección 3) y decidir quién hace cada uno según
+4. Dividir en bloques con archivos reservados (§3) y decidir quién hace cada uno según
    dependencias y cuota. [V]
-5. Rama propia por bloque; worktree propio si trabajan los dos a la vez (sección 5). [V]
-6. Rellenar «Misión activa» en el handoff del proyecto como coordinador vigente (plantilla
-   [templates/project/docs/HANDOFF.md](../templates/project/docs/HANDOFF.md)). [P]
+5. Rama propia por bloque; worktree propio si trabajan los dos a la vez (§5). [V]
+6. Rellenar «Misión activa» como coordinador vigente, con la **autorización de publicación**
+   explícita: sí, con destino y condiciones, o no (plantilla
+   [templates/project/docs/HANDOFF.md](../templates/project/docs/HANDOFF.md)). [N punto 01]
 
-### 2.1 Continuar una misión y transferir la coordinación
+### 2.1 Estado de misión, continuación y relevo
 
-La misión vive en el repositorio, no en la conversación: «Misión activa» del handoff, los cambios
-OpenSpec, los briefs e informes y las ramas. Con «Continúa la misión», cualquiera de los dos
-agentes: [P]
+**Fuente única.** «Misión activa» es la única fuente de estado vigente y el punto de entrada para
+iniciar, continuar o relevar. [N punto 01] Debe permitir encontrar:
 
-1. Lee AGENTS.md y «Misión activa»; consulta su cuota (`forja quota check <agente>`).
-2. Contrasta el estado declarado con Git: `git worktree list`, `git branch`, `git log` de las
-   ramas de bloque y cambios sin confirmar. Si no coinciden, prevalece Git y corrige el handoff.
-3. Toma los bloques asignados a él o los desbloqueados sin responsable.
-4. Reservas: un bloque en curso del otro agente solo se toma si el handoff lo marca liberado, o si
-   ese agente no tiene cuota (`forja quota check` con código 1) y por tanto no hay trabajo
-   concurrente. Antes de tomarlo, anota en «Misión activa» su worktree, el SHA de su rama y los
-   cambios sin confirmar; sigue en esa rama o en una nueva desde ese SHA, sin descartar nada.
-5. Si asume la coordinación, cambia «Coordinador vigente» y lo anota en el historial.
-6. Al parar, reescribe «Misión activa» (hecho, pendiente, evidencias, bloqueos y punto exacto de
-   continuación) y añade una entrada al historial.
+- objetivo, alcance y autorización de publicación;
+- coordinador, base o SHA, rama o worktree;
+- bloques y reservas, bloqueos y decisiones pendientes;
+- estado de validación, QA y publicación;
+- siguiente acción útil.
 
-**Copia canónica del handoff**: la del worktree principal del proyecto (la primera de
-`git worktree list`). Solo la edita el coordinador vigente; los agentes de bloque informan en su
-informe o brief y no tocan el handoff desde su worktree. El coordinador confirma el handoff y los
-briefs en la rama de su worktree principal, nunca directamente en `main`, y como muy tarde al
-cerrar cada relevo; si esa rama es `main`, crea antes una rama de misión (`docs/mision-<nombre>`).
-Un agente cuyo sandbox no puede hacer commit lo deja indicado en «Misión activa». [P]
+Puede remitir a fuentes detalladas en lugar de copiarlas. Al cerrar un bloque se actualiza lo que
+ha cambiado en su sitio: no se añade al final una narración que contradiga el estado.
 
-Codex coordina a Claude solo por archivos: brief en la carpeta de coordinación y «Misión activa»
-actualizada; el responsable abre Claude con «Continúa la misión» (D-009). La simetría es de
-método, no de capacidades de ejecución.
+**Histórico aparte.** El histórico se conserva íntegro y fechado, separado del estado o
+claramente delimitado. Una sesión no lo lee entero: lo consulta cuando falta una razón o hay una
+discrepancia.
 
-## 3. División del trabajo y delegación
+**Evidencias con su base.** Cada evidencia o recuento de pruebas indica SHA, fecha y alcance. Se
+distingue integrado en local, publicado en el remoto, desplegado y aceptado por QA.
 
-- Un bloque = objetivo, rama y worktree, commit base, contexto, tareas, **archivos reservados**,
-  archivos prohibidos, pruebas exigidas, comandos de verificación, restricciones e informe final
-  acotado. Plantilla: [templates/project/coordination/BRIEF.md](../templates/project/coordination/BRIEF.md). [V: briefs A–BE de RP2]
-- Dos agentes nunca editan a la vez el mismo archivo, la misma incidencia ni la misma página. [V]
-- El brief se escribe como diferencia respecto al handoff para no repetir contexto. [P: auditoría
-  de cuota 06/12]
-- Antes de delegar: `forja quota check <agente>`; código 0 para lanzar. [V la consulta; P la regla
-  de usar el código de salida]
+**Tres situaciones.** [N punto 12]
 
-### Capacidades reales de delegación (comprobadas el 06/12/2026)
+| Situación | Qué ocurre |
+| --- | --- |
+| Pausa | El mismo agente retoma tras comprobar estado y cuota |
+| Sesión nueva | Reconstruye misión, alcance y decisiones a partir de los artefactos, sin la conversación anterior |
+| Relevo | El otro agente asume la coordinación |
+
+Las órdenes cortas son «Inicia la misión», «Continúa la misión» y «Asume la coordinación».
+Cualquiera de los dos agentes las ejecuta así:
+
+1. Lee AGENTS.md y «Misión activa». Consulta su cuota (`forja quota check <agente>`).
+2. Contrasta el estado con Git: `git worktree list`, ramas, `git log` de las ramas de bloque y
+   cambios sin confirmar. Si no coinciden, prevalece Git: conserva lo que haya y corrige o anota
+   la discrepancia.
+3. Comprueba la autorización de publicación, las reservas, los permisos efectivos y los bloqueos.
+4. Toma los bloques asignados a él o los elegibles (§3.1). Respeta las reservas de otros (§3).
+5. Si asume la coordinación, cambia «Coordinador vigente» y lo anota en el historial. Nunca puede
+   haber dos coordinadores a la vez.
+6. Durante el trabajo, mantiene «Misión activa» al día de forma incremental, para que un relevo no
+   dependa de un informe final del agente saliente. Al parar, reescribe hecho, pendiente,
+   evidencias, bloqueos y punto exacto de continuación.
+
+**Copia canónica.** El handoff canónico es el del worktree principal del proyecto (el primero de
+`git worktree list`). Lo mantiene el coordinador vigente; los agentes de bloque informan en su
+informe o brief. El coordinador lo confirma en la rama de su worktree principal, nunca
+directamente en `main`; si esa rama es `main`, crea antes una rama de misión
+(`docs/mision-<nombre>`). En FORJA, cada misión tiene un archivo propio en `handoffs/` que se
+actualiza en su sitio ([handoffs/README.md](../handoffs/README.md)).
+
+**Relevo entre agentes.** Codex coordina a Claude solo por archivos: brief y «Misión activa»
+actualizada. El responsable abre la sesión del otro agente con la orden corta (D-009, D-013).
+FORJA no reactiva agentes automáticamente ni crea canales entre ellos. Si hace falta que
+Dirección abra una sesión, se le pide solo esa acción.
+
+## 3. División del trabajo, reservas y delegación
+
+- **Bloque.** Un bloque tiene objetivo, rama y worktree, base SHA, contexto, tareas, archivos
+  reservados y prohibidos, pruebas, comandos de verificación, restricciones e informe acotado.
+  Plantilla: [templates/project/coordination/BRIEF.md](../templates/project/coordination/BRIEF.md).
+  [V: briefs A–BE de RP2]
+- **Registro único de reservas.** Es la tabla de «Misión activa»: agente, bloque, rama o worktree,
+  rutas realmente afectadas, base SHA y liberación. Antes de escribir fuera de lo reservado, se
+  amplía la reserva. Si hay solapamiento, se coordina, se divide o se transfiere de forma
+  explícita. [N punto 02]
+- **Sin escritura simultánea.** Dos agentes nunca editan a la vez el mismo archivo, la misma
+  incidencia ni la misma página. [V]
+- **Liberación explícita.** Una reserva se libera o se transfiere solo con una anotación en la
+  tabla: estado de entrega, SHA y trabajo restante. La pausa, la desconexión o la falta de cuota
+  del responsable **no la liberan**.
+
+  Para asumir trabajo ajeno hay que comprobar que no hay ejecución concurrente, conservar los
+  cambios sin confirmar y **registrar** una liberación o transferencia legítima. Si el
+  responsable no está disponible, la registra el coordinador. Si no se puede confirmar la
+  ausencia de concurrencia, no se toca ese alcance: se sigue con otro bloque o se eleva el
+  impedimento. [N punto 02]
+- **Revisar no es reservar.** Una revisión de solo lectura no es una reserva de escritura. Si la
+  revisión obliga a corregir, se define quién corrige y cuándo. [N punto 02]
+- **Briefs.** El brief se escribe como diferencia respecto a una base identificada: SHA, alcance,
+  cambios desde la base, criterios afectados, decisiones vigentes, reservas, verificación y
+  entregable. Si el destinatario arranca en frío, se le da contexto suficiente. [V S2-K; N punto 09]
+- **Cuota.** Antes de delegar: `forja quota check <agente>`; código 0 para lanzar. [V]
+
+### 3.1 Autonomía para tomar bloques
+
+Cualquiera de los dos agentes puede asumir un bloque elegible, es decir, desbloqueado y sin
+responsable, dentro del alcance autorizado y sin aprobación individual del coordinador. Antes:
+
+1. comprueba dependencias, cuotas, reservas y estado Git;
+2. se registra en la tabla de reservas antes de escribir.
+
+Puede proponer otro orden o división de los bloques. El coordinador mantiene la coherencia de
+contratos, dependencias e integración, sin monopolizar las decisiones rutinarias. Si no hay
+bloques de implementación elegibles, se hace revisión, investigación o preparación útil; no se
+inventa trabajo.
+
+La autonomía no permite:
+
+- ampliar la misión;
+- adoptar otros proyectos;
+- publicar o cambiar permisos fuera de la orden;
+- sustituir decisiones de Dirección, Producto o QA. [N punto 07]
+
+### 3.2 Delegación y capacidades por superficie (comprobadas el 08/12/2026)
 
 | Dirección | Mecanismo | Estado |
 | --- | --- | --- |
-| Claude → Codex | Plugin `codex` de Claude Code (`codex:rescue`, tareas de `codex-companion`) | [V] RP2 y CallejeroCAT |
-| Claude → Codex | `codex exec` desde la shell de Claude, que permite fijar `-m` y `-c model_reasoning_effort=…` | [V] CallejeroCAT 06/12 |
-| Codex → Claude | Ningún mecanismo configurado: `claude` no está en PATH ni hay servidor MCP de Claude en `~/.codex/config.toml`. Descartado por el responsable (D-009): no se construye | No aplica |
-| Ambos | Archivos: brief en la carpeta de coordinación, informe del bloque, handoff | [V] |
+| Claude → Codex | Plugin `codex` (`codex-companion task`, `--model` y `--effort` explícitos; `--write` para escribir) | [V] RP2, CallejeroCAT, FORJA |
+| Claude → Codex | `codex exec` desde la shell de Claude (`-m`, `-c model_reasoning_effort=…`) | [V] CallejeroCAT 06/12 |
+| Codex → Claude | Ningún mecanismo (D-009): Codex coordina por archivos y el responsable abre Claude | No aplica |
+| Ambos | Brief en la carpeta de coordinación, informe del bloque, «Misión activa» | [V] |
 
-**Asimetrías y limitaciones verificadas**
+**Git por superficie.** Diagnóstico rectificado el 08/12/2026: K-001, K-014 y K-017 a K-019.
+Detalle en [GIT-WORKFLOW.md](GIT-WORKFLOW.md) §8.
 
-- El sandbox de Codex lanzado desde Claude **no puede escribir el índice Git compartido** de un
-  worktree: deja los cambios sin commit y el integrador revisa y hace el commit con la línea
-  `Implemented by Codex, reviewed and committed by Claude.` [V RP2 05/12]
-- La delegación desde Claude **hereda el modelo y el razonamiento globales** de
-  `~/.codex/config.toml` (el plugin envía `model: null`). Con `gpt-6.2-astra` + `ultra` una tarea
-  puede agotar la ventana de 5 h en minutos. Fijar modelo y esfuerzo por encargo cuando el
-  mecanismo lo permita. [V auditoría 06/12]
-- Desde Claude, Codex corre con `approval_policy=never`; desde VS Code, con revisión automática de
-  aprobaciones (guardian), que consume cuota adicional. [V auditoría 06/12]
+- En el sandbox `workspace-write`, Codex no puede escribir `.git` ni el directorio administrativo
+  de un worktree, que está protegido de forma deliberada. Cada worktree tiene su propio índice y
+  `HEAD`; los objetos y las referencias son comunes. Dentro del sandbox no hay commits, ramas ni
+  merges, haya worktree o no.
+- Fuera del sandbox se puede escribir de dos formas:
+  - escalada aprobada por una persona: solo con `approval_policy = on-request`, en VS Code o
+    Desktop;
+  - una regla de ejecución `allow` que coincida con el comando.
+
+  El plugin y `codex exec` usan `never`.
+- La capacidad efectiva de cada superficie la fija el piloto del bloque D de `fix-unico-0812`.
+  Hasta que quede validada, rige la contingencia de GIT-WORKFLOW §8: Codex entrega los cambios y
+  el integrador materializa el commit con atribución fiel. La contingencia **no** equivale a
+  simetría resuelta.
+
+**Otras observaciones.**
+
+- La delegación sin modelo explícito hereda modelo y esfuerzo globales de `~/.codex/config.toml`
+  [V auditoría 06/12]. Recomendación (K-002), no norma: fijarlos en cada encargo y evitar
+  `ultra`, que lanza subagentes. [P]
+- Auto-review de Codex: el Centro de ayuda de OpenAI indica que, con sesión de ChatGPT, no cuenta
+  para los límites del plan. La guía de desarrolladores dice que «can add to Codex usage», sin
+  precisar el contexto. La atribución de cuota del 06/12 estaba contaminada por la concurrencia.
+  Conclusión: no se adopta ni se descarta por cuota, y no es autoridad de misión (K-020).
+  [V rectificación 08/12]
 - Codex no escribía en Jira ni Confluence en RP2 por política del proyecto, no por capacidad. [V]
-- Codex no lanza a Claude (decisión D-009). Codex coordina por archivos y el responsable lanza a
-  Claude. FORJA se trabaja desde FORJA; el resto, desde Claude.
 
 ## 4. Comunicación
 
@@ -96,50 +190,192 @@ Solo mecanismos existentes: brief, informe del bloque (máximo de líneas fijado
 handoff del proyecto, mensajes de commit y, cuando existe, la carpeta de coordinación fuera de Git
 (sin datos personales). No se construye un sistema de mensajería. [V]
 
-## 5. Ramas, worktrees e integración
+**Intercambio proporcional.** [N punto 09]
+
+| Caso | Qué se comparte |
+| --- | --- |
+| Resultado rutinario | Conclusión y referencia |
+| Decisión reversible | Lo anterior, más el motivo y la condición que haría revisarla |
+| Discrepancia de seguridad, privacidad, concurrencia, integridad, Producto o contrato técnico | Contraejemplo, prueba reproducible, alternativas, SHA y quién decide |
+
+Un informe extenso va en un archivo enlazado, no pegado. Nunca se pegan transcripciones.
+
+## 5. Ramas, worktrees, integración y publicación
 
 - Cada agente trabaja en su worktree y en una rama de bloque nueva desde `main`. [V]
-- El integrador revisa el diff completo, ejecuta las pruebas y integra con `git merge --no-ff`
-  según [GIT-WORKFLOW.md](GIT-WORKFLOW.md). [V]
-- No se incorporan automáticamente cambios de otra rama. Las alternativas descartadas con valor
-  histórico se conservan en su rama. [V la regla; P la conservación sistemática]
+- **Integración.** El coordinador vigente, o el integrador designado en «Misión activa», revisa el
+  diff completo, ejecuta las pruebas e integra con `git merge --no-ff` según
+  [GIT-WORKFLOW.md](GIT-WORKFLOW.md). No se incorporan automáticamente cambios de otra rama. Las
+  alternativas descartadas con valor histórico se conservan en su rama. [V]
 
-## 6. Revisiones cruzadas
+**Publicación** (push, release o despliegue), por orden de precedencia: [N punto 04]
 
-- Una ronda acotada; cada hallazgo con gravedad y una prueba que lo reproduce; sin bucles de
-  revisión. [V RP2]
-- Revisión en solo lectura y, si es posible, con un modelo y esfuerzo moderados. [P auditoría]
-- Un autorrevisor no es independiente: decláralo (RP2 lo hizo en su informe de revisión). [V]
-- No activar el *review gate* del plugin de Codex: puede encadenar revisiones y agotar límites. [P]
+1. Ningún agente publica cambios que Dirección no haya autorizado.
+2. La autorización puede venir en el encargo o concederse después. Si es inequívoca, no requiere
+   una segunda confirmación.
+3. Codex tiene autorización permanente para **ejecutar** publicaciones autorizadas y preferencia
+   para hacer el push y el despliegue.
+4. Si Codex no está disponible, no tiene cuota o tiene un impedimento técnico, Claude publica con
+   la autorización existente.
+5. Si la misión no autoriza publicar, ambos dejan el trabajo integrado y verificado en local. Si
+   el destino, la rama, el entorno o el alcance son ambiguos, no se infiere la autorización: se
+   resuelve solo esa ambigüedad.
+6. La ausencia de Dirección no autoriza nada, pero tampoco invalida una autorización previa.
+7. Quien publica comprueba el remoto y, cuando corresponda, el despliegue. Registra la evidencia e
+   informa. Un intento de push no es una publicación.
+
+La autorización registra:
+
+- proyecto y repositorio, URL efectiva y referencia de destino;
+- SHA revisado, entorno y operación;
+- condiciones verificables.
+
+No se transfiere a otros proyectos. Los controles técnicos obligatorios del proveedor no se
+eluden. Si alguno impide publicar con una autorización válida, se documenta como limitación y se
+usa una vía legítima.
+
+## 6. Debate, revisiones cruzadas y validación experimental
+
+**Debate técnico.** [N punto 06]
+
+- Cualquiera de los dos inicia un debate dentro de la misión, sin pedir permiso a Dirección.
+- Para una decisión importante, ambos reciben el mismo problema, requisitos, restricciones, base
+  SHA y evidencias, y cada uno formula **primero una propuesta independiente**. Así se evita
+  anclarse en la del otro.
+- Después se comparan justificaciones, discrepancias y contraejemplos; cada uno puede revisar su
+  propuesta.
+- Se decide por requisitos, pruebas, riesgo y mantenibilidad, no por identidad ni jerarquía.
+- El coordinador decide dentro de su autoridad y puede cerrar el debate cuando deja de aportar
+  evidencia. Se elevan a Dirección o al responsable legítimo:
+  - las discrepancias importantes sin resolver;
+  - las decisiones de Producto;
+  - las ampliaciones de alcance.
+- El desacuerdo relevante, sus razones y el resultado se conservan en la fuente adecuada (design,
+  DECISIONS, informe), sin transcripciones.
+- No se debate lo trivial ni hay rondas fijas.
+
+**Revisión cruzada.**
+
+- Tras decidir, un agente implementa y el otro revisa. [V RP2]
+- Una ronda acotada; cada hallazgo lleva gravedad y una prueba que lo reproduce; sin bucles. [V RP2]
+- En seguridad y permisos, quien implementa una configuración nunca es su único validador. Si
+  falta el otro agente, la revisión queda pendiente y no se implanta. [N §5.2 de la orden]
+- Un autorrevisor no es independiente: hay que declararlo. [V]
+- Recomendación pendiente de decisión: no activar el *review gate* del plugin de Codex, que puede
+  encadenar revisiones (K-007). [P]
+
+**Validación experimental.** [N punto 08]
+
+- Si hay alternativas razonables y el valor lo justifica, se hacen experimentos acotados en ramas
+  o worktrees independientes, con la misma base, los mismos datos (sintéticos o autorizados) y
+  criterios definidos antes de empezar.
+- Se elige por resultados reproducibles, calidad, seguridad, mantenibilidad y coste, no por quién
+  implementó.
+- Una alternativa fallida conserva su rama y su evidencia y no se integra.
+- Las tareas sencillas no se duplican.
 
 ## 7. Cuota y continuidad
 
-- Consultar antes de lanzar y vigilar durante bloques largos (`forja quota status`). [V]
+- Consultar antes de lanzar y vigilar durante los bloques largos (`forja quota status`). [V]
 - Reserva de QA de Codex: su cuota restante nunca baja del 10 % en ninguna ventana; configurable
   en FORJA. [V decisión del responsable 03/12, implementada en FORJA]
-- RP2 añadió: no lanzar bloques nuevos si alguna ventana de Codex supera el 80 % usado. Política
-  del proyecto, no global. [V en RP2]
+- RP2 añadió: no lanzar bloques nuevos si alguna ventana de Codex supera el 80 % usado. Es
+  política del proyecto, no global. [V en RP2]
 - Serializar encargos cuando la ventana de 5 h supere el 50 %. [P auditoría]
-- Si un agente se queda sin cuota, el otro asume los bloques desbloqueados tras comprobar que no
-  hay trabajo concurrente, con el handoff actualizado. Sin créditos de pago. [V regla RP2]
+- Si un agente se queda sin cuota, el otro sigue con los bloques elegibles y respeta las reservas
+  del primero (§3). Sin créditos de pago. [N punto 02]
 - Un dato de cuota desconocido o antiguo no autoriza a lanzar trabajo. [V en FORJA]
 
 ## 8. Bloqueos
 
-Si falta un dato, una prueba real o una decisión: el criterio queda pendiente, se nombra en el
+Si falta un dato, una prueba real o una decisión, el criterio queda pendiente, se nombra en el
 informe y en el handoff, y se sigue con lo desbloqueado. Nunca se presenta un resultado sintético
-como validación real. [V]
+como validación real. Si una operación autorizada choca con un control obligatorio, se documenta
+el impedimento y se usa una vía legítima; no se buscan rodeos. [V; N punto 05]
 
-## 9. Contexto
+## 9. Contexto y conocimiento
 
-- AGENTS.md contiene lo normativo; el detalle va en documentos enlazados que se leen cuando hacen
-  falta. [P auditoría: el contexto fijo crecía con cada brief]
-- El handoff es cronológico, con lo hecho, lo publicado, lo pendiente y las decisiones. [V]
-- Investigaciones y diagnósticos amplios, preferentemente en Claude; Codex para implementación y
-  pruebas acotadas. [P auditoría]
+**Niveles de consulta.** No son sistemas ni carpetas nuevas: se apoyan en lo que ya existe.
+[N punto 09]
 
-## 10. Evidencias
+| Nivel | Contenido | Dónde | Cuándo |
+| --- | --- | --- | --- |
+| L0 · normativa esencial | Autoridad, seguridad, prohibiciones, Git, órdenes cortas | AGENTS.md (CLAUDE.md lo importa) | Siempre, al arrancar. Concisa y completa |
+| L1 · estado operativo | Misión, coordinador, reservas, SHA, bloqueos, próximo paso | «Misión activa» | Al iniciar, continuar o relevar; se contrasta con Git |
+| L2 · conocimiento vigente | Requisitos, OpenSpec, arquitectura, decisiones | `openspec/`, `design.md`, DECISIONS, docs del proyecto | Según el bloque |
+| L3 · histórico | Historial, informes, auditorías, evidencias, debates, decisiones sustituidas | Historial del handoff, `docs/knowledge`, informes | Bajo demanda |
+
+- **L0 tiene que caber.** Las instrucciones L0 deben caber en el límite efectivo de carga de cada
+  cliente. Para Codex, la documentación fija 32 KiB por defecto para AGENTS.md combinado. En local
+  (E06, CLI 0.166.0) se cargó el inicio y se omitió el final de un archivo de 51 KB, sin aviso
+  (K-021). Ninguna obligación esencial puede depender de un archivo que se trunque.
+- **Partir no basta.** Dividir un archivo que se sigue importando entero al inicio no reduce la
+  carga: lo que no es L0 se enlaza para consultarlo bajo demanda.
+
+**Fuentes canónicas por ámbito.** [N punto 09]
+
+| Ámbito | Fuente |
+| --- | --- |
+| Normativa, permisos y autoridad | Documentación operativa de FORJA más la autorización de misión de Dirección |
+| Configuración técnica efectiva | Versiones, políticas y registros observados, no solo plantillas |
+| Requisitos de Producto | Fuentes de Producto del proyecto (en RP2, Jira y Confluence) |
+| Diseño técnico | OpenSpec y decisiones técnicas vigentes |
+| Estado operativo | «Misión activa», contrastada con Git |
+| Código, ramas y commits | Git (SHA, local o remoto) |
+| Validación de Desarrollo | Pruebas y evidencias asociadas a su base |
+| Aceptación | Registros de QA y Producto, no resultados de tests |
+| Publicación | Evidencia del remoto y del despliegue |
+| Experiencias transferibles | [knowledge/README.md](knowledge/README.md) |
+| Memorias de agente y conversaciones | Auxiliares, sin autoridad normativa |
+
+Una fuente designada que nadie mantiene deja de designarse. Si dos fuentes discrepan, se registran
+la discrepancia, su impacto y la autoridad competente, y cada agente resuelve solo lo que le
+corresponde.
+
+**Persistir cuando se adquiere.** Antes de que dependan solo de la conversación o de la memoria de
+un agente, se guardan en un artefacto duradero y autorizado:
+
+- requisitos, decisiones y razones;
+- alternativas descartadas;
+- resultados de experimentos e incertidumbres;
+- bloqueos y evidencias necesarios para continuar.
+
+No se guardan transcripciones, pensamientos ni salidas rutinarias. Para criterios externos que se
+necesiten literalmente (por ejemplo, de Jira), se guarda una referencia verificable y, si las
+reglas de acceso lo permiten, una copia local autorizada. La copia no es autoridad de Producto.
+[N punto 09; V lección de la compactación del 07/12 en RP2]
+
+**Persistir, integrar y publicar son operaciones distintas.**
+
+| Operación | Qué es |
+| --- | --- |
+| Persistir | Guardar en un destino local duradero autorizado |
+| Integrar | Incorporar al repositorio o a la documentación compartida |
+| Publicar | Transferir a un remoto o sistema externo |
+
+Autorizar una no autoriza las siguientes. En una investigación de solo lectura no se escribe en el
+proyecto protegido: el entregable se persiste en una ubicación local autorizada.
+
+**Sesiones.** Cada agente decide si continúa, compacta o empieza una sesión nueva.
+
+- Fin de bloque, relevo e inicio de sprint son límites naturales, no obligaciones.
+- Antes de un relevo o de una compactación previsible, se persisten el estado y el conocimiento
+  críticos.
+- No se imponen umbrales de tokens, llamadas u horas.
+- No se rebaja el razonamiento ni se recortan debates o revisiones para ahorrar cuota. Una sesión
+  larga no es por sí misma trabajo improductivo. [N punto 09]
+
+**Otras reglas.**
+
+- Los commits extensos (Context/Changes/Validation/Notes) y los diseños históricos se conservan:
+  son la fuente más fiable de las justificaciones. [V investigación 09]
+- La medición de cuota y continuidad usa Quota Monitor y observaciones en los límites de bloque,
+  sin infraestructura nueva y sin convertir tokens en cuota con reglas inventadas. [N punto 09]
+
+## 10. Evidencias y experiencias
 
 - Apartado Validation de cada commit, con resultados reales. [V]
 - El proyecto decide dónde acumula la evidencia (RP2: `docs/dev/EVIDENCIAS.md`). [V]
 - Distinguir implementado, verificado, pendiente de verificación y pendiente de decisión. [V]
+- Las experiencias transferibles van a [knowledge/README.md](knowledge/README.md) con su nivel:
+  experiencia, buena práctica o norma. Solo Dirección convierte algo en norma. [N punto 10]
