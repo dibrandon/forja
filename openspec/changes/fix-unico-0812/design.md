@@ -80,10 +80,15 @@ Pasos:
      `git log --output`, `git ls-remote --upload-pack`, `git remote -v <subcomando>` y
      `git branch --show-current`.
 
-   Se conservan solo las que no admiten opciones de escritura o ejecución (`Get-Content`,
-   `Select-Object`, `Test-Path`, `Write-Output`, `git status --short --branch`, `git rev-parse`,
-   `npm view`) y dos scripts fijos de lectura. Las lecturas siguen funcionando dentro del sandbox.
-   Resultado: de 104 reglas a 38. El manifiesto v3 detalla cada línea.
+   La revisión Codex 2 rechazó la v3. `npm view` escribe caché y puede invocar Git; `git status`
+   puede refrescar el índice y ejecutar `core.fsmonitor`; `powershell -Command` admite argumentos
+   adicionales tras el script.
+
+   **v4:** se conservan solo los cmdlets de lectura pura de PowerShell con argumentos fijos
+   (`Get-Content`, `Select-Object`, `Test-Path`, `Write-Output`) y `git rev-parse`, que no
+   refresca el índice ni ejecuta programas. Las lecturas siguen funcionando dentro del sandbox.
+   Resultado: de 104 reglas a 34 (70 retiradas). El manifiesto v4 detalla cada línea y la
+   historia v1 → v3 → v4.
 
 3. Verificación con `codex execpolicy check`, que evalúa sin conexión. Las reglas retiradas dejan
    de coincidir y las conservadas siguen coincidiendo. La restauración se prueba en una copia del
@@ -106,7 +111,7 @@ Alternativas, de menor a mayor complejidad:
 | --- | --- | --- |
 | 1 | Línea base | Contingencia actual y escalada aprobada en VS Code (requiere que Dirección abra la sesión) |
 | 2 | Reglas de proyecto en `<repo>/.codex/rules/*.rules` | Proyecto de confianza; carga desde el worktree (T09); escrituras locales en `allow`, publicación con el mecanismo D5, destructivas en `forbidden` |
-| 3 | Perfil de permisos (`[permissions.<nombre>]`) | Solo si la 2 falla |
+| 3 | Perfil de permisos (`[permissions.<nombre>]`) | Se prueba junto con la 2, con los mismos casos (resultado del debate O05) |
 | 4 | Clon independiente con perfil (T14) | Solo si la 3 falla |
 
 **Debate O05 (punto 06).** Codex propuso de forma independiente probar un perfil de permisos
@@ -131,8 +136,12 @@ config), desactivar el sandbox y parchear el plugin.
   superficie con aprobación puntual (VS Code, `on-request`). Si Codex no está disponible, Claude
   publica (punto 04). En ambos casos, solo con autorización registrada en «Misión activa»:
   repositorio, URL efectiva, referencia de destino y SHA revisado.
-- **Solo si Dirección autoriza publicar sin estar presente**, se puede instalar al autorizarlo una
-  regla **de proyecto y de misión** con la URL explícita y la refspec exacta (no el alias
+- **Excepción, todavía no aceptada:** publicar sin la presencia de Dirección. Hasta que el
+  piloto demuestre que un mecanismo queda ceñido al destino efectivo, la referencia y el SHA
+  autorizados, y que caduca, se mantienen la aprobación puntual o el relevo. Advertencias de la
+  revisión Codex 2: Git puede añadir etiquetas por configuración y reescribir la URL
+  (`insteadOf`), y rechazar borrados y non-fast-forward no limita cada actualización al SHA
+  autorizado. El candidato que se prueba es una regla **de proyecto y de misión** con la URL explícita y la refspec exacta (no el alias
   `origin`). Se retira al cerrar la misión, y T13 lo verifica. Las opciones posteriores al prefijo
   (por ejemplo `--force`) no se pueden acotar, así que el límite técnico está en el remoto: rechazo
   de non-fast-forward y de borrados, y ramas protegidas. En el piloto, el remoto bare local lo
@@ -178,8 +187,8 @@ reviewed and committed by Claude» como formato canónico; los commits antiguos 
 ### D8 · Delegación en Codex
 
 Se usa el plugin (`task --write`) o `codex exec`, siempre con modelo y esfuerzo explícitos
-(valores iniciales: `gpt-6.2-sol`; `medium` para revisiones, `high` para implementación), y
-nunca `ultra`. Se registra el nivel efectivo cuando es verificable. Cada brief
+(valores iniciales: `gpt-6.2-sol`; `medium` para revisiones, `high` para implementación). En
+esta misión no se usa `ultra`, siguiendo la recomendación K-002. Se registra el nivel efectivo cuando es verificable. Cada brief
 indica bloque, SHA, alcance, reservas y evidencia esperada.
 
 Las pruebas que solo puede ejecutar Codex en VS Code (T10, superficie VS Code) requieren que

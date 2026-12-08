@@ -174,8 +174,9 @@ Detalle en [GIT-WORKFLOW.md](GIT-WORKFLOW.md) §8.
 
 **Otras observaciones.**
 
-- La delegación sin modelo explícito hereda modelo y esfuerzo globales de `~/.codex/config.toml`.
-  Hay que fijarlos en cada encargo y evitar `ultra`, que lanza subagentes. [V auditoría 06/12]
+- La delegación sin modelo explícito hereda modelo y esfuerzo globales de `~/.codex/config.toml`
+  [V auditoría 06/12]. Recomendación (K-002), no norma: fijarlos en cada encargo y evitar
+  `ultra`, que lanza subagentes. [P]
 - Auto-review de Codex: el Centro de ayuda de OpenAI indica que, con sesión de ChatGPT, no cuenta
   para los límites del plan. La guía de desarrolladores dice que «can add to Codex usage», sin
   precisar el contexto. La atribución de cuota del 06/12 estaba contaminada por la concurrencia.
@@ -225,7 +226,8 @@ Un informe extenso va en un archivo enlazado, no pegado. Nunca se pegan transcri
 
 La autorización registra:
 
-- proyecto, rama, remoto, entorno y operación;
+- proyecto y repositorio, URL efectiva y referencia de destino;
+- SHA revisado, entorno y operación;
 - condiciones verificables.
 
 No se transfiere a otros proyectos. Los controles técnicos obligatorios del proveedor no se
@@ -259,8 +261,8 @@ usa una vía legítima.
 - En seguridad y permisos, quien implementa una configuración nunca es su único validador. Si
   falta el otro agente, la revisión queda pendiente y no se implanta. [N §5.2 de la orden]
 - Un autorrevisor no es independiente: hay que declararlo. [V]
-- No activar el *review gate* del plugin de Codex: puede encadenar revisiones y agotar límites.
-  [P]
+- Recomendación pendiente de decisión: no activar el *review gate* del plugin de Codex, que puede
+  encadenar revisiones (K-007). [P]
 
 **Validación experimental.** [N punto 08]
 

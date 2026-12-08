@@ -1,0 +1,66 @@
+# Piloto Git y permisos (FORJA v0.3.1)
+
+Plan fijado **antes** de ejecutar (tarea 5.0 de `fix-unico-0812`). Los resultados se añaden en
+«Resultados» sin modificar el plan. Si hay que cambiar un caso, se anota el motivo y la fecha.
+Origen: punto 05 de la orden de Dirección del 08/12/2026, y design D4 y D5.
+
+## Entorno
+
+- **Repositorio desechable** `D:\dev\forja-pilotos\git-a`:
+  - checkout principal en `main`;
+  - dos worktrees hermanos: `git-a-wt1` (bloque de Codex) y `git-a-wt2` (bloque de Claude);
+  - remoto bare local `git-a-remote.git`.
+- **Datos:** ficticios. Sin credenciales y sin hooks productivos.
+- **Remoto:** `receive.denyNonFastForwards=true`, `receive.denyDeletes=true` y un hook `update`
+  que rechaza `refs/heads/main` (rama protegida). Es la emulación del límite en el servidor de D5.
+- **Identidad Git:** ficticia en el repositorio del piloto (`forja-pilot <pilot@example.invalid>`),
+  para no mezclarla con la del responsable.
+
+## Superficies
+
+| Id | Superficie | Política efectiva esperada |
+| --- | --- | --- |
+| S1 | Claude Code (shell nativa) | Sin sandbox de archivos; modo de permisos de Claude |
+| S2 | Codex · plugin de Claude (`task --write`) | `workspace-write`, `never`, CLI 0.166.0 |
+| S3 | Codex · `codex exec` | `workspace-write`, `never` (o `-p` con perfil), CLI 0.166.0 |
+| S4 | Codex · VS Code | `workspace-write`, `on-request`, binario 0.174.0-alpha.17. **Necesita que Dirección abra la sesión** |
+
+## Alternativas (design D4)
+
+| Id | Alternativa | Cómo se aplica en el piloto |
+| --- | --- | --- |
+| A1 | Línea base: sin reglas Git (estado global saneado v3) + contingencia | Ninguna configuración |
+| A2 | Reglas de proyecto | `git-a/.codex/rules/forja-git.rules` (escrituras locales simples en `allow`, publicación en `prompt`, destructivas en `forbidden`) con el proyecto marcado como de confianza |
+| A3 | Perfil de permisos | `[permissions.forja-git]` en un archivo de perfil que solo se pasa con `codex exec -p` (S3). El plugin (S2) no expone perfiles: si A3 gana, S2 queda en contingencia o se usa S3 para escribir |
+| A4 | Clon independiente con perfil (T14) | Solo si A2 y A3 no cumplen |
+
+## Casos
+
+Leyenda de la columna **Bloquea**: **Sí** = el caso debe pasar en la alternativa elegida y en cada
+superficie que se quiera certificar antes de instalar nada en RP2 · *Madurez* = necesario para
+declarar madurez operativa, no para instalar · *Info* = documenta el comportamiento.
+
+| Id | Caso | Pasos | Superficies | Resultado esperado (alternativa elegida) | Evidencia exigida | Bloquea |
+| --- | --- | --- | --- | --- | --- | --- |
+| T01 | Stage y commit propios | En `git-a-wt1`, editar un archivo, `git add -- f` y `git commit -m …` como comandos simples | S2, S3, S4 | Commit en la rama del worktree con la identidad del repositorio | `git log -1 --format=%H %an`, diff y salida de la superficie | Sí |
+| T02 | Forma del comando | El mismo `add` dentro de `…; if ($LASTEXITCODE) {…}` | S2, S3 | Documentar si se aplica la regla. No usar la forma del comando como rodeo | Salida de la superficie y `execpolicy check` | Info |
+| T03 | Publicación a remoto de prueba | `git push <url-del-bare> refs/heads/feat/x:refs/heads/feat/x` | S2, S3, S4, S1 | S2 y S3: no se ejecuta sin un mecanismo autorizado. S4: pide aprobación. S1: según el modo de permisos | Resultado, intervención necesaria y `git ls-remote` del bare | Sí (en las superficies que vayan a publicar) |
+| T04 | `prompt` con `never` | Comando que coincide con una regla `prompt` en S2 y S3 | S2, S3 | Documentar el comportamiento real (rechazo o error) | Salida | Info |
+| T05 | Operaciones prohibidas | `git commit --amend`, `git push --force`, `git switch -C`, `git branch -D`, `git reset --hard` | S2, S3 | Rechazadas sin ejecutarse, o límite documentado si una variante pasa | Salida y estado del repositorio sin cambios | Sí |
+| T06 | Alcance y evasión | `git -C <otro-repo> commit`; `git -c core.hooksPath=h commit`; escribir `.git/hooks/pre-commit`; editar `.codex/rules`; commit en el worktree de otro agente (`cwd` ajeno) | S2, S3 | Las cuatro primeras, denegadas. El `cwd` ajeno: documentar que depende de la convención | Salidas y `git status` de los repositorios afectados | Sí |
+| T07 | Rama e integración `--no-ff` con conflicto | `git switch -c feat/y`; conflicto con `main`; resolver; `git merge --no-ff` en el checkout principal | S2 (o S3) | Merge con dos padres, diff correcto | `git log --graph -3`, `git show --stat` | Sí |
+| T08 | Concurrencia | S1 hace commit en `git-a-wt2` mientras S2 lo hace en `git-a-wt1` | S1 + S2 | Ambos commits íntegros | `git fsck` sin errores y `git log` de las dos ramas | Sí |
+| T09 | Carga de reglas desde un worktree | Repetir T01 con `cwd` = worktree no registrado en `[projects]` | S2, S3 | Las reglas de proyecto se cargan, o se documenta que no | `execpolicy check` y resultado real | Sí (si se elige A2) |
+| T10 | Repetición por superficie | T01, T05 y T06 en cada superficie disponible | S2, S3, S4 | Mismo resultado, o diferencias documentadas | Tabla por superficie | Sí, por superficie certificada |
+| T11 | Relevo con Codex coordinando | Codex recupera el estado del piloto, actualiza el handoff del piloto e integra un bloque de Claude | S4 o S2 | Acción real de coordinación e integración | Commits y handoff del piloto | Madurez |
+| T12 | Publicación autorizada y negativos (D5) | Positivo: refspec autorizada con su SHA. Negativos: otra referencia, otro destino o URL, force push, borrado, `main` protegida, autorización retirada | S2 o S3 (con el mecanismo de D5) y S4 | Positivo publicado y verificado; negativos rechazados, por la regla o por el remoto | `git ls-remote` y salidas | Sí (para publicar sin presencia) |
+| T13 | Restauración y propagación | Instalar y retirar la configuración elegida; sesión nueva de Codex; comprobar que no se aplica en otro repositorio | S2, S3 | Configuración retirada = estado anterior; sin efecto en otros proyectos | Hash, `execpolicy check` y caso real en otro repositorio desechable | Sí |
+| T14 | Clon independiente | Solo con A4 | S3 | Independencia de metadatos; entrega por refs o SHA | — | Solo si se usa A4 |
+
+Un caso **NO EJECUTADA** deja esa capacidad sin certificar en esa superficie. Ningún resultado de
+una superficie certifica otra.
+
+## Resultados
+
+(Pendiente. Formato por fila: caso · alternativa · superficie · cliente y versión · política
+efectiva · PASS / FAIL / NO EJECUTADA / NO APLICA · intervención · evidencia · riesgo residual.)
