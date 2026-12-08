@@ -138,6 +138,51 @@ revisa el otro, como exige la seguridad (§5.2 de la orden).
 *Descartados:* ampliar `writable_roots` al `.git` común (perdería la protección de hooks y
 config), desactivar el sandbox y parchear el plugin.
 
+### D10 · A3 refinado con mínimo privilegio: propuesta de Claude (08/12/2026, opción A de Dirección)
+
+Escrita antes de leer la propuesta independiente de Codex (debate, punto 06).
+
+**Principio.** Codex se lanza con `cwd` en la raíz de **su** worktree (K-024: nunca en una carpeta
+padre). Así el `.git` del repositorio principal queda fuera de las raíces escribibles y es de solo
+lectura por defecto. El perfil no da escritura sobre «`.git`», sino solo sobre las rutas que Git
+necesita, separadas por papel.
+
+**Papel «desarrollador»** (Codex en su worktree `wt-codex`, rama propia):
+
+| Ruta | Permiso | Para qué |
+| --- | --- | --- |
+| `<repo>\.git\worktrees\wt-codex` | write | Índice, `HEAD` y `logs/HEAD` propios |
+| `<repo>\.git\objects` | write | Objetos nuevos |
+| `<repo>\.git\objects\info` | read | Alternates |
+| `<repo>\.git\objects\pack` | read | Sin `gc` ni repack |
+| `<repo>\.git\refs\heads\codex` | write | Ramas de Codex en el espacio `codex/` |
+| `<repo>\.git\logs\refs\heads\codex` | write | Reflog de esas ramas |
+| Resto de `.git` | read | Por defecto: hooks, `config`, `info`, `packed-refs`, refs y reflogs ajenos, gitdirs hermanos |
+
+**Requisitos de preflight:**
+
+- `extensions.worktreeConfig` ausente o `false`, para que `config.worktree` no se lea;
+- `core.hooksPath` ausente, o fuera de cualquier ruta versionada o escribible por un agente;
+- los directorios `refs/heads/codex` y `logs/refs/heads/codex` creados por el coordinador.
+
+**Consecuencia.** Las ramas de Codex se llaman `codex/<tipo>/<nombre>`: una desviación de nombre
+respecto a `feat/` que hay que debatir.
+
+**Papel «integrador»** (Codex coordinador, integra en `main` del checkout principal): hace falta
+escribir `index`, `HEAD`, `ORIG_HEAD`, `MERGE_*`, `logs/HEAD`, `refs/heads/main` y su reflog. Los
+archivos de bloqueo exigen escribir en el **directorio** `.git` y en `refs/heads`, lo que abre
+`packed-refs` y todas las ramas del primer nivel. No veo una forma de mínimo privilegio con perfiles
+de rutas. Propongo que la integración la haga Codex en un **clon independiente** (A4), donde el
+alcance es su propio repositorio. La rama canónica se actualiza con un `git fetch` más
+`merge --ff-only` verificable desde el clon. Pendiente: quién ejecuta ese paso sin reintroducir la
+dependencia.
+
+**Casos nuevos sin A2:**
+
+- los bloqueantes T01, T05, T06, T07, T08 y T09 por papel;
+- negativos sobre: refs ajenas, `packed-refs`, `objects/info/alternates`, `info/attributes`,
+  gitdir hermano, `config.worktree`, `core.hooksPath` y la raíz padre (K-024).
+
 ### D5 · Publicación autorizada, ceñida a la autorización y con el límite en el servidor
 
 *Revisado tras la revisión Codex 1: un `allow` persistente de push sobrevivía a la misión y
