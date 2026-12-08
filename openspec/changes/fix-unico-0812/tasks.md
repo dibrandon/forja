@@ -49,15 +49,15 @@ activa» de `handoffs/2026-12-08-fix-unico-v0.3.1.md`.
 
 ## 7. H · Adopción, plantillas y prueba limpia (Claude; Codex revisa)
 
-- [ ] 7.1 ADOPTION.md: registro central (RP2 adoptado en v0.3.0; NensGo, BrunoMath y CallejeroCAT pendientes), procedimiento de actualización idempotente, paso de permisos con copia y restauración. Verificación: O14 en un proyecto desechable ya adoptado (segunda ejecución sin duplicados).
+- [x] 7.1 ADOPTION.md: registro central (RP2 adoptado en v0.3.0; NensGo, BrunoMath y CallejeroCAT pendientes), procedimiento de actualización idempotente, paso de permisos con copia y restauración. Verificación: O14 en un proyecto desechable ya adoptado (segunda ejecución sin duplicados).
 - [x] 7.2 Plantillas AGENTS y CLAUDE: L0 esencial, aviso del límite de carga, memorias sin autoridad, órdenes cortas. Verificación: E06 (límite efectivo de carga en un proyecto sintético) o NO EJECUTADA con su motivo.
-- [ ] 7.3 O15: adopción limpia en `D:\dev\forja-pilotos\adopcion-limpia` sin editar FORJA. Verificación: `docs/FORJA.md` del proyecto sintético y la misión pequeña iniciada.
+- [x] 7.3 O15: adopción limpia en `D:\dev\forja-pilotos\adopcion-limpia` sin editar FORJA. Verificación: `docs/FORJA.md` del proyecto sintético y la misión pequeña iniciada.
 
 ## 8. I · Implantación local en RP2 (Claude, coordinador de RP2)
 
-- [ ] 8.1 Preflight de RP2 (worktrees, reservas, Sprint 3) y rama `chore/forja-v0.3.1`. Verificación: árbol limpio antes y después.
-- [ ] 8.2 Corregir C1–C3 y la tabla de roles; separar el histórico del HANDOFF; actualizar `docs/FORJA.md` a v0.3.1 como candidato; revisar y documentar DECISIONES.md, `importar-pdf-nacex` y `sprint1-coord/` sin cerrar ni mover nada. Verificación: pruebas existentes de RP2 en verde (`npm run verify` o equivalente) y diff limitado a documentación e instrucciones.
-- [ ] 8.3 Aplicar en RP2 el mecanismo Git elegido en 5.6 (reglas, perfil o contingencia) solo si superó los casos y superficies que el plan 5.0 marca como bloqueantes. Si no, se queda la contingencia y se registra la limitación. Integración local con `--no-ff`. Verificación: `git log --graph` muestra el merge; sin push.
+- [x] 8.1 Preflight de RP2 (worktrees, reservas, Sprint 3) y rama `chore/forja-v0.3.1`. Verificación: árbol limpio antes y después.
+- [x] 8.2 Corregir C1–C3 y la tabla de roles; separar el histórico del HANDOFF; actualizar `docs/FORJA.md` a v0.3.1 como candidato; revisar y documentar DECISIONES.md, `importar-pdf-nacex` y `sprint1-coord/` sin cerrar ni mover nada. Verificación: pruebas existentes de RP2 en verde (`npm run verify` o equivalente) y diff limitado a documentación e instrucciones.
+- [x] 8.3 Aplicar en RP2 el mecanismo Git elegido en 5.6 (reglas, perfil o contingencia) solo si superó los casos y superficies que el plan 5.0 marca como bloqueantes. Si no, se queda la contingencia y se registra la limitación. Integración local con `--no-ff`. Verificación: `git log --graph` muestra el merge; sin push.
 
 ## 9. J · Cierre técnico (coordinador)
 

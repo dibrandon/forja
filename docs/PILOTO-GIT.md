@@ -310,3 +310,31 @@ fuera del sandbox. El preflight de adopción debe comprobarlo.
 | (a) Seguir con A3 | Perfil más estrecho, con `read` sobre `info`, `objects/info`, los gitdirs hermanos y los reflogs si Git lo tolera; repetir los casos bloqueantes sin A2 y con evidencia de la capa que decide |
 | (b) Aceptar el riesgo residual | Documentado, local y recuperable |
 | (c) Mantener la contingencia | Como solución estable de esta versión |
+
+## Adopción limpia e idempotencia (O15, O14) · 08/12/2026
+
+Proyecto sintético distinto: `D:\dev\forja-pilotos\adopcion-limpia` (Agenda Sintética, con
+reglas e instrucciones propias). Lo ejecuta Codex (S3, `workspace-write`, sin perfil).
+
+| Prueba | Resultado |
+| --- | --- |
+| O15 · adopción inicial | PASS con contingencia. Codex siguió ADOPTION.md sin modificar FORJA: bloque FORJA en AGENTS.md (55 líneas añadidas, ninguna borrada), CLAUDE.md, `docs/FORJA.md` como candidata v0.3.1, HANDOFF, plantillas y OpenSpec para los dos agentes. El sandbox denegó la rama, Codex lo dijo y dejó los cambios. Claude revisó y materializó `0437d99` con el párrafo de trazabilidad |
+| O14 · segunda ejecución | **No concluyente**: FORJA cambió entre ejecuciones (`e81f11e` → `1117c08`, plantillas de la revisión 5). Codex actualizó el bloque y el registro como manda la actualización controlada (`9144d11`, materializado por Claude) |
+| O14b · tercera ejecución, FORJA sin cambios | **PASS**: diagnóstico sin escrituras y ningún cambio; `git status` final igual al inicial |
+
+No hizo falta modificar FORJA para acomodar el proyecto.
+
+## Implantación local en RP2 (tareas 8.1–8.3) · 08/12/2026
+
+- **Preflight:** RP2 `main` en `1672d6d`, cinco worktrees limpios, Sprint 3 sin empezar.
+- **Rama** `chore/forja-v0.3.1`, commit `3234e00`. Solo documentación:
+  - AGENTS.md: tabla de roles, trabajo en paralelo y relevos; bloque FORJA v0.3.1 con las
+    particularidades de RP2.
+  - CLAUDE.md: líneas de estado y papel; bloque FORJA.
+  - HANDOFF reducido a «Misión activa», con la línea de autorización de publicación. El histórico,
+    íntegro y verificado con diff, pasa a `docs/historico/HANDOFF-hasta-2026-12-07.md`.
+  - `docs/FORJA.md`: v0.3.1 candidata, permisos y decisiones reservadas.
+- **Verificación:** `npm run format:check` y `openspec validate --all --strict` (10/10) en verde.
+  No se tocó código, configuración ni pruebas.
+- **Mecanismo Git:** contingencia; el perfil A3 no está aprobado (tarea 8.3).
+- **Integración en `main` local:** pendiente de la revisión cruzada de Codex. Sin push.
