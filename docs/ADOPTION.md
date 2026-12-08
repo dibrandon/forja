@@ -14,7 +14,7 @@ código, documentación, handoffs y reglas funcionales; FORJA no guarda copias d
 
 | Proyecto | Versión adoptada | Fecha · agente | Evidencia | Estado |
 | --- | --- | --- | --- | --- |
-| Reparto Bike 2 (RP2) | v0.3.0 (`bbbba66`) | 06/12/2026 · Claude Code | `docs/FORJA.md` del proyecto; encargo del responsable «RP2 — Sprint 2 · Misión de desarrollo FORJA» (06/12/2026) | Adoptado. v0.3.1: candidato pendiente de implantar y validar en el Sprint 3 (misión `fix-unico-0812`) |
+| Reparto Bike 2 (RP2) | v0.3.0 (`bbbba66`) | 06/12/2026 · Claude Code | `docs/FORJA.md` del proyecto; encargo del responsable «RP2 — Sprint 2 · Misión de desarrollo FORJA» (06/12/2026) | Adoptado. v0.4.0-rc.1 (antes «v0.3.1 candidata»): instalada en local, pendiente de validar en el Sprint 3 (misión `fix-unico-0812`) |
 
 En un proyecto adoptado, «Implementa FORJA en este proyecto» sigue la **actualización controlada**
 (abajo). Una versión candidata preparada en una rama no se registra como adoptada hasta que se

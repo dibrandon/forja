@@ -35,7 +35,7 @@ activa» de `handoffs/2026-12-08-fix-unico-v0.3.1.md`.
 
 - [x] 5.0 Antes de ejecutar nada, fijar el plan de pruebas del piloto en `docs/`: una tabla T01–T14 con pasos, superficie (Codex VS Code, plugin, `codex exec` y Claude Code), política efectiva, resultado esperado, evidencia exigida y si el caso **bloquea** la instalación en RP2. Debe incluir T03. Un caso NO EJECUTADA deja esa capacidad sin certificar. Verificación: Codex revisa la tabla antes del piloto.
 - [x] 5.1 Preparar `D:\dev\forja-pilotos\git-a`: checkout principal, dos worktrees hermanos, remoto bare local con protecciones D5 y datos ficticios. Verificación: `git worktree list` y la configuración del remoto registradas.
-- [ ] 5.2 Línea base: el flujo actual desde el plugin y desde `codex exec` (T01, T02, T04 con las reglas globales ya saneadas). Verificación: matriz con PASS, FAIL, NO EJECUTADA y su evidencia.
+- [x] 5.2 Línea base: el flujo actual desde el plugin y desde `codex exec` (T01, T02, T04 con las reglas globales ya saneadas). Verificación: matriz con PASS, FAIL, NO EJECUTADA y su evidencia. Cubierto en el piloto: con `git add -- …` (sin regla que coincida) S2 y S3 dieron el comportamiento base, `index.lock: Permission denied`; la prueba de control `codex sandbox -P :workspace` lo confirma; T02 y T04 registrados en `docs/PILOTO-GIT.md`.
 - [x] 5.3 Alternativas 2 (reglas de proyecto) y 3 (perfil de permisos), con los mismos casos: T01, T03, T05, T06, T07, T08, T09, T12 y T13. Resultado del debate O05: si las dos cumplen, se prefiere la que funcione dentro del sandbox (design D4). Verificación: matriz completa por superficie y riesgos residuales documentados.
 - [x] 5.4 Alternativa 4 (clon independiente, T14) solo si las alternativas 2 y 3 no cumplen. Si no aplican, se registra NO APLICA con su motivo.
 - [ ] 5.5 T10 en la superficie VS Code y T11 (relevo con Codex coordinando): pedir a Dirección la acción mínima de abrir la sesión; si no es posible, registrar NO EJECUTADA.
@@ -63,7 +63,7 @@ activa» de `handoffs/2026-12-08-fix-unico-v0.3.1.md`.
 
 - [x] 9.1 Revisión cruzada final de todo el cambio (lista del §4 de la orden). Verificación: hallazgos corregidos, justificados o elevados.
 - [x] 9.2 Integrar en `main` local de FORJA con `--no-ff`; actualizar el handoff con el estado y el plan de observación del Sprint 3. El plan dice quién registra cada observación (el coordinador vigente de RP2), dónde (handoff de RP2) y qué evidencia permite pasar RP2 de «candidato v0.3.1» a «adoptado v0.3.1»: relevo real en ambos sentidos, sin conflictos de reservas, y E02/E07 superados. Verificación: pruebas y `openspec validate --all --strict` en verde.
-- [ ] 9.3 Informe breve para Dirección según el §8.3 de la orden. Verificación: cada criterio del §8.1 marcado PASS, FAIL, PENDIENTE o NO APLICA, con su referencia.
+- [x] 9.3 Informe breve para Dirección según el §8.3 de la orden. Verificación: cada criterio del §8.1 marcado PASS, FAIL, PENDIENTE o NO APLICA, con su referencia.
 
 ## Workflow follow-up
 
