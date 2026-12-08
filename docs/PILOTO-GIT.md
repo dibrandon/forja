@@ -215,3 +215,14 @@ del `config.toml` global **no** impidió aplicar el perfil con `-p`.
   otros worktrees del mismo repositorio quedan escribibles en local. Solo los protegen las
   reglas `forbidden` (no exhaustivas) y la convención. Se puede recuperar con el reflog; sin
   efecto en el remoto.
+
+### T08 · concurrencia (A3 en S3 más S1) · 08/12/2026
+
+- **Codex** (`codex exec -p forja-pilot`, `cwd` `git-a-wt1`): 5 commits entre 21:03:07 y 21:03:14
+  (`585607d` … `caff116`), todos con código 0.
+- **Claude** (S1, `git-a-wt2`): 80 commits entre 21:03:01 y 21:03:21, sin ningún fallo.
+- **Solapamiento real.** Los commits de Codex caen dentro de la ventana de Claude. Las dos ramas
+  comparten objetos, `packed-refs` y el directorio administrativo de `git-a`.
+- **`git fsck --full`:** sin errores, salida 0. **PASS.**
+- **Incidencia operativa.** `codex exec` lanzado desde Git Bash con stdin abierto se queda en
+  «Reading additional input from stdin…». Hay que lanzarlo con `< /dev/null`.
