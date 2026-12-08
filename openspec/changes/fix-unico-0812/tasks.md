@@ -13,9 +13,9 @@ activa» de `handoffs/2026-12-08-fix-unico-v0.3.1.md`.
 ## 2. C · Saneamiento reversible de reglas globales de Codex (Claude implementa, Codex revisa)
 
 - [x] 2.1 Copia de `~/.codex/rules/default.rules` en `%LOCALAPPDATA%\forja\backups\`, con SHA-256 y manifiesto que clasifique todas las reglas según D3. Verificación: el hash de la copia coincide con el del original antes de modificarlo.
-- [x] 2.2 Retirar las reglas de escritura, sincronización y publicación Git y los scripts de un solo uso que escriben en Git o tocan credenciales. Verificación: `codex execpolicy check` da `matchedRules: []` para `git push origin x`, `git commit -m x`, `git add .` y `git fetch`, y sigue dando coincidencia para las reglas de lectura conservadas.
+- [x] 2.2 Retirar las reglas de escritura, sincronización y publicación Git y los scripts de un solo uso que escriben en Git o tocan credenciales. Ampliado en la v3 tras la revisión Codex 1: también el código variable y los argumentos que escriben o ejecutan (design D3; de 104 a 38 reglas). Verificación: `codex execpolicy check` da `matchedRules: []` para `git push origin x`, `git commit -m x`, `git add .` y `git fetch`, y sigue dando coincidencia para las reglas de lectura conservadas.
 - [x] 2.3 Probar la restauración sobre una copia temporal: restaurar, comprobar que el hash coincide con el original y que `execpolicy check` vuelve a dar `allow`. Verificación: salida registrada en el manifiesto, sin tocar el archivo vivo.
-- [ ] 2.4 Revisión independiente de Codex: alcance, ausencia de permisos nuevos y restauración. Verificación: informe de Codex; sus hallazgos se corrigen o se justifican.
+- [ ] 2.4 Revisión independiente de Codex: alcance, ausencia de permisos nuevos y restauración. La revisión 1 rechazó la v1 (`coordination/REVIEW-CODEX-1.md`); hace falta una revisión 2 de la v3. Verificación: veredicto aprobado, o aprobado con cambios ya aplicados.
 
 ## 3. B · Normativa común: autoridad, coordinación, Git y diagnósticos (Claude)
 
@@ -33,16 +33,18 @@ activa» de `handoffs/2026-12-08-fix-unico-v0.3.1.md`.
 
 ## 5. D · Piloto Git y permisos (Codex ejecuta casos; Claude prepara el entorno y revisa)
 
+- [ ] 5.0 Antes de ejecutar nada, fijar el plan de pruebas del piloto en `docs/`: una tabla T01–T14 con pasos, superficie (Codex VS Code, plugin, `codex exec` y Claude Code), política efectiva, resultado esperado, evidencia exigida y si el caso **bloquea** la instalación en RP2. Debe incluir T03. Un caso NO EJECUTADA deja esa capacidad sin certificar. Verificación: Codex revisa la tabla antes del piloto.
 - [ ] 5.1 Preparar `D:\dev\forja-pilotos\git-a`: checkout principal, dos worktrees hermanos, remoto bare local con protecciones D5 y datos ficticios. Verificación: `git worktree list` y la configuración del remoto registradas.
 - [ ] 5.2 Línea base: el flujo actual desde el plugin y desde `codex exec` (T01, T02, T04 con las reglas globales ya saneadas). Verificación: matriz con PASS, FAIL, NO EJECUTADA y su evidencia.
-- [ ] 5.3 Alternativa 2, reglas de proyecto en el repositorio del piloto: T01, T05, T06, T07, T08, T09, T12 y T13. Propuestas independientes de Claude y Codex antes de fijar las reglas (O05). Verificación: matriz completa por superficie y riesgos residuales documentados.
-- [ ] 5.4 Alternativas 3 y 4 (T14) solo si la 2 no cumple. Si no aplican, se registra NO APLICA con su motivo.
+- [ ] 5.3 Alternativas 2 (reglas de proyecto) y 3 (perfil de permisos), con los mismos casos: T01, T03, T05, T06, T07, T08, T09, T12 y T13. Resultado del debate O05: si las dos cumplen, se prefiere la que funcione dentro del sandbox (design D4). Verificación: matriz completa por superficie y riesgos residuales documentados.
+- [ ] 5.4 Alternativa 4 (clon independiente, T14) solo si las alternativas 2 y 3 no cumplen. Si no aplican, se registra NO APLICA con su motivo.
 - [ ] 5.5 T10 en la superficie VS Code y T11 (relevo con Codex coordinando): pedir a Dirección la acción mínima de abrir la sesión; si no es posible, registrar NO EJECUTADA.
 - [ ] 5.6 Informe de alternativas y selección en `docs/` (sin rutas privadas). Revisión independiente del mecanismo elegido. Verificación: informe enlazado desde el handoff y revisión registrada.
 
 ## 6. G · Reanudación y relevo (ambos)
 
 - [ ] 6.1 O06 y O07 (pausa y sesión nueva) sobre el handoff de esta misión o del piloto. Verificación: la sesión nueva reconstruye estado y pendientes sin el transcript.
+- [ ] 6.3 E02 (relevo a ciegas sobre un SHA fijo, con «Misión activa» frente al handoff completo) y E07 (reconstruir sin transcript una decisión, su motivo, su evidencia y lo pendiente). Criterio: el agente identifica bloque, rama, reserva, autoridad, lo pendiente y el estado Git, QA y publicación sin errores. Un error que convierta una hipótesis en requisito, o un resultado local en aceptación de QA, cuenta como fallo.
 - [ ] 6.2 O08 y O09 (relevo Claude→Codex con una acción real de integración en el piloto, y Codex→Claude). Verificación: el handoff registra el relevo con un único coordinador; si no hay sesión de Codex disponible, queda pendiente.
 
 ## 7. H · Adopción, plantillas y prueba limpia (Claude; Codex revisa)
@@ -60,7 +62,7 @@ activa» de `handoffs/2026-12-08-fix-unico-v0.3.1.md`.
 ## 9. J · Cierre técnico (coordinador)
 
 - [ ] 9.1 Revisión cruzada final de todo el cambio (lista del §4 de la orden). Verificación: hallazgos corregidos, justificados o elevados.
-- [ ] 9.2 Integrar en `main` local de FORJA con `--no-ff`; actualizar el handoff con el estado y el plan de observación del Sprint 3. Verificación: pruebas y `openspec validate --all --strict` en verde.
+- [ ] 9.2 Integrar en `main` local de FORJA con `--no-ff`; actualizar el handoff con el estado y el plan de observación del Sprint 3. El plan dice quién registra cada observación (el coordinador vigente de RP2), dónde (handoff de RP2) y qué evidencia permite pasar RP2 de «candidato v0.3.1» a «adoptado v0.3.1»: relevo real en ambos sentidos, sin conflictos de reservas, y E02/E07 superados. Verificación: pruebas y `openspec validate --all --strict` en verde.
 - [ ] 9.3 Informe breve para Dirección según el §8.3 de la orden. Verificación: cada criterio del §8.1 marcado PASS, FAIL, PENDIENTE o NO APLICA, con su referencia.
 
 ## Workflow follow-up

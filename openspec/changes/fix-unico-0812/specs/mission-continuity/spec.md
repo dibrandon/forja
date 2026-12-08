@@ -87,6 +87,10 @@ liberar sus reservas.
 - **THEN** el otro agente no toma ese alcance, conserva los cambios sin confirmar, registra la
   situación y sigue con otro bloque elegible
 
+#### Scenario: Responsable indisponible sin trabajo concurrente
+- **WHEN** el responsable de un bloque no está disponible y el coordinador verifica que no hay ejecución concurrente
+- **THEN** el coordinador registra una transferencia explícita con SHA y trabajo restante, conservando los cambios sin confirmar, antes de que otro agente escriba en ese alcance
+
 #### Scenario: Transferencia legítima
 - **WHEN** se registra la transferencia de un bloque con su SHA y su trabajo restante
 - **THEN** el nuevo responsable continúa desde ese punto sin sobrescribir el trabajo anterior

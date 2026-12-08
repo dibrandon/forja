@@ -113,9 +113,11 @@ Dirección abra una sesión, se le pide solo esa acción.
   tabla: estado de entrega, SHA y trabajo restante. La pausa, la desconexión o la falta de cuota
   del responsable **no la liberan**.
 
-  Antes de asumir trabajo ajeno hay que comprobar que no hay ejecución concurrente y conservar los
-  cambios sin confirmar. Si no se puede confirmar, no se toca ese alcance: se sigue con otro
-  bloque o se eleva el impedimento. [N punto 02]
+  Para asumir trabajo ajeno hay que comprobar que no hay ejecución concurrente, conservar los
+  cambios sin confirmar y **registrar** una liberación o transferencia legítima. Si el
+  responsable no está disponible, la registra el coordinador. Si no se puede confirmar la
+  ausencia de concurrencia, no se toca ese alcance: se sigue con otro bloque o se eleva el
+  impedimento. [N punto 02]
 - **Revisar no es reservar.** Una revisión de solo lectura no es una reserva de escritura. Si la
   revisión obliga a corregir, se define quién corrige y cuándo. [N punto 02]
 - **Briefs.** El brief se escribe como diferencia respecto a una base identificada: SHA, alcance,

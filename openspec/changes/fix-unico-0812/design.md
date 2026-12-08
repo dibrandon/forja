@@ -68,16 +68,22 @@ Pasos:
 
 1. Copia en `%LOCALAPPDATA%\forja\backups\` (fuera de Git) con hash SHA-256, y un manifiesto que
    indique qué líneas se retiran y por qué.
-2. Clasificación de cada regla:
+2. Clasificación. **Revisada tras la revisión Codex 1, que rechazó la v1.** Una regla global
+   `allow` se ejecuta fuera del sandbox con **cualquier** argumento posterior al prefijo. Por eso se
+   retiran:
 
-   | Clase | Ejemplos | Acción |
-   | --- | --- | --- |
-   | Lectura | `git log`, `diff`, `status`, `rev-parse`, `rg`, `Get-Content` | Se conserva |
-   | Escritura local | `add`, `commit`, `switch`, `merge` | Se retira |
-   | Sincronización remota | `fetch`, `pull`, `ls-remote` | `fetch` y `pull` se retiran: escriben y se conectan. `ls-remote` se conserva como lectura remota y se documenta |
-   | Publicación | `push origin` | Se retira |
-   | Scripts de un solo uso | `powershell.exe -Command "<script>"` | Se retiran si escriben en Git o tocan credenciales; si no, se conservan |
-   | Ajenas a Git o ambiguas | `npm.cmd install …` de NensGo | Se conservan y se anotan para Dirección |
+   - las que escriben en Git, sincronizan, publican, despliegan o tocan credenciales;
+   - las que ejecutan código variable del proyecto o descargado: `npm install`, `build`, `check`,
+     `test`; `npx`; scripts de servidores, Playwright, node o python;
+   - las que crean o borran archivos;
+   - las «de lectura» cuyos argumentos permiten escribir o ejecutar: `rg --pre`, `git diff` y
+     `git log --output`, `git ls-remote --upload-pack`, `git remote -v <subcomando>` y
+     `git branch --show-current`.
+
+   Se conservan solo las que no admiten opciones de escritura o ejecución (`Get-Content`,
+   `Select-Object`, `Test-Path`, `Write-Output`, `git status --short --branch`, `git rev-parse`,
+   `npm view`) y dos scripts fijos de lectura. Las lecturas siguen funcionando dentro del sandbox.
+   Resultado: de 104 reglas a 38. El manifiesto v3 detalla cada línea.
 
 3. Verificación con `codex execpolicy check`, que evalúa sin conexión. Las reglas retiradas dejan
    de coincidir y las conservadas siguen coincidiendo. La restauración se prueba en una copia del
@@ -103,29 +109,40 @@ Alternativas, de menor a mayor complejidad:
 | 3 | Perfil de permisos (`[permissions.<nombre>]`) | Solo si la 2 falla |
 | 4 | Clon independiente con perfil (T14) | Solo si la 3 falla |
 
+**Debate O05 (punto 06).** Codex propuso de forma independiente probar un perfil de permisos
+acotado *antes* que reglas `allow` de proyecto, porque el perfil mantiene la ejecución dentro del
+sandbox. La orden pide evaluar primero las reglas de proyecto. Resolución del coordinador: el
+piloto prueba **ambas** (alternativas 2 y 3) con los mismos casos y, si las dos cumplen, se
+prefiere la que funcione dentro del sandbox. Solo se recurre a reglas que ejecutan fuera del
+sandbox si el perfil no consigue las operaciones requeridas.
+
 La elección se basa en T01–T14 (punto 08). La alternativa elegida la implementa un agente y la
 revisa el otro, como exige la seguridad (§5.2 de la orden).
 
 *Descartados:* ampliar `writable_roots` al `.git` común (perdería la protección de hooks y
 config), desactivar el sandbox y parchear el plugin.
 
-### D5 · Publicación autorizada con el límite en el servidor
+### D5 · Publicación autorizada, ceñida a la autorización y con el límite en el servidor
 
-Una regla de prefijo no puede acotar `--force` ni el destino. El diseño candidato combina dos
-piezas:
+*Revisado tras la revisión Codex 1: un `allow` persistente de push sobrevivía a la misión y
+`origin` es un alias local.*
 
-- una regla de proyecto `allow` limitada a `git push origin`, instalada solo en proyectos y
-  misiones con publicación autorizada;
-- el límite técnico en el remoto: rechazo de non-fast-forward y de borrados, y ramas protegidas.
-
-En el piloto, el remoto bare local lo emula con `receive.denyNonFastForwards`,
-`receive.denyDeletes` y un hook `update` que rechaza las ramas protegidas. Es un mecanismo
-legítimo del remoto, no una forma de sortear el sandbox. En GitHub, el equivalente son las reglas
-de rama. Aplicarlas en un remoto real requiere una orden posterior.
-
-T12 cubre los dos casos: el positivo (rama permitida) y los negativos (rama protegida, force push,
-borrado, otro remoto o proyecto). Si el resultado no es aceptable, se documenta la limitación y se
-eleva a Dirección.
+- **Por defecto no hay ninguna regla que permita push sin aprobación.** Codex publica en una
+  superficie con aprobación puntual (VS Code, `on-request`). Si Codex no está disponible, Claude
+  publica (punto 04). En ambos casos, solo con autorización registrada en «Misión activa»:
+  repositorio, URL efectiva, referencia de destino y SHA revisado.
+- **Solo si Dirección autoriza publicar sin estar presente**, se puede instalar al autorizarlo una
+  regla **de proyecto y de misión** con la URL explícita y la refspec exacta (no el alias
+  `origin`). Se retira al cerrar la misión, y T13 lo verifica. Las opciones posteriores al prefijo
+  (por ejemplo `--force`) no se pueden acotar, así que el límite técnico está en el remoto: rechazo
+  de non-fast-forward y de borrados, y ramas protegidas. En el piloto, el remoto bare local lo
+  emula con `receive.denyNonFastForwards`, `receive.denyDeletes` y un hook `update`. En GitHub,
+  con reglas de rama, que requieren una orden posterior.
+- **T12** cubre el caso positivo (referencia autorizada con su SHA) y los negativos: otra
+  referencia del mismo remoto, otro destino o URL, force push, borrado, rama protegida, y
+  autorización vencida (regla retirada).
+- Si el resultado no es aceptable, se documenta la limitación y se eleva a Dirección. No se diseña
+  un atajo.
 
 ### D6 · Conocimiento: los niveles L0–L3 sobre lo que ya existe
 
@@ -161,7 +178,8 @@ reviewed and committed by Claude» como formato canónico; los commits antiguos 
 ### D8 · Delegación en Codex
 
 Se usa el plugin (`task --write`) o `codex exec`, siempre con modelo y esfuerzo explícitos
-(`gpt-6.2-sol`; `medium` para revisiones, `high` para implementación), y nunca `ultra`. Cada brief
+(valores iniciales: `gpt-6.2-sol`; `medium` para revisiones, `high` para implementación), y
+nunca `ultra`. Se registra el nivel efectivo cuando es verificable. Cada brief
 indica bloque, SHA, alcance, reservas y evidencia esperada.
 
 Las pruebas que solo puede ejecutar Codex en VS Code (T10, superficie VS Code) requieren que

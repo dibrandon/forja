@@ -37,7 +37,7 @@ hacia Claude.
 
 #### Scenario: Agente sin cuota
 - **WHEN** el agente que tiene un bloque se queda sin cuota
-- **THEN** el otro agente no toma ese bloque mientras no esté liberado o transferido explícitamente o pueda descartarse trabajo concurrente; conserva sus cambios sin confirmar y avanza con otros bloques desbloqueados
+- **THEN** el otro agente no toma ese bloque hasta que conste una liberación o transferencia explícita registrada tras verificar que no hay trabajo concurrente; conserva los cambios sin confirmar y avanza con otros bloques desbloqueados
 
 ## ADDED Requirements
 
