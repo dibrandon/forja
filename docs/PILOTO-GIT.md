@@ -407,3 +407,44 @@ Controles adicionales de Claude:
   Git Gateway acotado. Según la orden, **se eleva a Dirección** antes de construirlo. Mientras
   tanto, la integración canónica sigue la contingencia.
 - **Pendiente:** S4 (VS Code); retirar los perfiles de piloto al cerrar.
+
+## Cierre de la investigación Git (orden de cierre de Dirección) · 08/12/2026
+
+**A3 sobre worktrees, perfil v3** (espacio `codex/wt-codex/*`). Batería final en sesión real
+(`coordination/d2/RESULT-CODEX-b9.txt`):
+
+- PASS: commit, merge con conflicto resuelto en la rama propia (`fd92a70`) y todos los negativos de
+  refs, configuración, hooks, gitdir hermano y otro repositorio.
+- **Hallazgo decisivo (Claude, `codex sandbox`).** Con escritura en `objects`, dentro del sandbox
+  se puede **quitar el atributo `ReadOnly` y borrar un objeto existente** del almacén compartido,
+  sin que `fsck` lo detecte mientras no esté referenciado. La protección de los objetos dependía
+  del atributo, no del sandbox. **Riesgo alto: A3 sobre worktrees NO es certificable.**
+
+**A4, clon independiente** (`git clone --no-local --no-hardlinks`, sin alternates). Perfil
+`forja-git-clone`:
+
+- `write` sobre el `.git` del propio clon;
+- `read` sobre hooks, `config` y `objects/info`;
+- `read` sobre el canónico;
+- `cwd` en la raíz del clon; clon registrado como de confianza para las reglas de restricción.
+
+| Prueba | Resultado |
+| --- | --- |
+| Desarrollador en S3 (`RESULT-CODEX-a4.txt`) | PASS: rama y commit propios |
+| Negativos | Denegados: escribir refs y objetos del canónico, hooks y `config` del clon, otro repositorio. `--amend` → `forbidden`; push → `prompt` rechazado. Refs y objetos del canónico **idénticos** antes y después |
+| Transferencia | MXC no permite entrar en un directorio hermano ni con `read` (`cannot change to …`). La transferencia de entrada la hace un actor fuera del sandbox: Claude deja la rama en el clon como `refs/remotes/claude/*` |
+| Integración preparada por Codex (`RESULT-CODEX-a4c.txt`) | PASS: merge `--no-ff` de la rama de Claude en su clon (`5f15757`, dos padres) |
+| Avance canónico | El integrador con escritura en el canónico (Claude) trajo la rama con `fetch`, verificó el SHA `5f15757` y avanzó `main` con `--ff-only`. `fsck` limpio |
+
+**Veredicto Git:**
+
+| Papel | Claude | Codex |
+| --- | --- | --- |
+| Desarrollador | Sí | **Sí en S3 con A4** (clon y perfil). Certificación pendiente de la revisión de seguridad independiente de A4, que no se ha hecho. S2: contingencia, porque el plugin no carga perfiles. S4: sin probar |
+| Coordinador | Sí | Sí por archivos (T11) |
+| Integrador | Sí | **Parcial.** Prepara la integración completa en su clon. El avance de la rama canónica exige escritura en el canónico, que el perfil no concede con seguridad, o un ejecutor que valide el SHA (Git Gateway mínimo, no construido) |
+
+Avanzar la rama canónica es un paso trivial y verificable (`fetch`, comprobar el SHA, `--ff-only`),
+pero sigue dependiendo de un actor con escritura. **Bloqueo técnico documentado y elevado a
+Dirección.** Hasta decidirlo, la contingencia sigue vigente. A4 **no se instala en RP2**: falta su
+revisión independiente.

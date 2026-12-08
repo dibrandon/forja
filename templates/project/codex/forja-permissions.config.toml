@@ -1,4 +1,5 @@
-# Plantilla FORJA v0.3.1 · perfil de permisos de Codex por proyecto (alternativa A3, piloto de
+# NO USAR: A3 sobre worktrees RECHAZADO (almacén de objetos compartido borrable; docs/PILOTO-GIT.md, cierre).
+# Se conserva como historia. Plantilla FORJA v0.3.1 · perfil de permisos de Codex por proyecto (alternativa A3, piloto de
 # fix-unico-0812). Se instala FUERA del repositorio, en el CODEX_HOME del usuario:
 #   %USERPROFILE%\.codex\{{proyecto}}.config.toml
 # y solo se aplica a la invocación que lo pide: `codex exec -p {{proyecto}} -C <ruta> ...`.

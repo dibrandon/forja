@@ -1,6 +1,10 @@
 # Changelog
 
-## v0.3.1 · candidata, sin publicar (08/12/2026)
+## v0.4.0-rc.1 · candidata, sin publicar (08/12/2026)
+
+Reclasificada por Dirección: antes «v0.3.1 candidata». El alcance supera un parche. La v0.4.0
+estable queda reservada hasta completar la validación operativa en el Sprint 3 de RP2. Los commits,
+las referencias y las evidencias de la misión conservan el nombre original (`fix-unico-0812`, «v0.3.1»).
 
 FIX único de los doce puntos de la revisión de Dirección (cambio OpenSpec `fix-unico-0812`).
 Misión coordinada por Claude Code (Opus 5.5). Codex (`gpt-6.2-sol`) hizo seis revisiones
