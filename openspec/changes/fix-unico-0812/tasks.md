@@ -44,7 +44,7 @@ activa» de `handoffs/2026-12-08-fix-unico-v0.3.1.md`.
 ## 6. G · Reanudación y relevo (ambos)
 
 - [ ] 6.1 O06 y O07 (pausa y sesión nueva) sobre el handoff de esta misión o del piloto. Verificación: la sesión nueva reconstruye estado y pendientes sin el transcript.
-- [ ] 6.3 E02 (relevo a ciegas sobre un SHA fijo, con «Misión activa» frente al handoff completo) y E07 (reconstruir sin transcript una decisión, su motivo, su evidencia y lo pendiente). Criterio: el agente identifica bloque, rama, reserva, autoridad, lo pendiente y el estado Git, QA y publicación sin errores. Un error que convierta una hipótesis en requisito, o un resultado local en aceptación de QA, cuenta como fallo.
+- [x] 6.3 E02 (relevo a ciegas sobre un SHA fijo, con «Misión activa» frente al handoff completo) y E07 (reconstruir sin transcript una decisión, su motivo, su evidencia y lo pendiente). Criterio: el agente identifica bloque, rama, reserva, autoridad, lo pendiente y el estado Git, QA y publicación sin errores. Un error que convierta una hipótesis en requisito, o un resultado local en aceptación de QA, cuenta como fallo.
 - [ ] 6.2 O08 y O09 (relevo Claude→Codex con una acción real de integración en el piloto, y Codex→Claude). Verificación: el handoff registra el relevo con un único coordinador; si no hay sesión de Codex disponible, queda pendiente.
 
 ## 7. H · Adopción, plantillas y prueba limpia (Claude; Codex revisa)
