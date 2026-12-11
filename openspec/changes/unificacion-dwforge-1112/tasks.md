@@ -40,8 +40,8 @@ la readmisión.
 **Reserva:** `forja/mission/process.py`, `forja/mission/process_windows.py`,
 `forja/mission/shell.py`, `tests/test_mission_process.py`, `tests/fixtures/mission_process.py`.
 
-- [ ] 3.1 Implementar el adaptador de proceso acotado y shell argv con validación de cwd, ejecutable, timeout y captura limitada. Verificar con `python -X utf8 -m unittest tests.test_mission_process` argumentos literales, denegación de rutas no válidas, rechazo de shims que implican shell y límite de salida.
-- [ ] 3.2 Cualificar el supervisor Windows desde un proceso real controlado. Con las pruebas de `tests.test_mission_process`, verificar muerte del runner antes y después de crear el proceso, timeout con descendiente, imposibilidad de que el descendiente conserve el handle, ausencia del árbol y resultado incierto al denegar la consulta. Probar también el cierre seguro cuando no funcionan los Job Objects anidados.
+- [x] 3.1 Implementar el adaptador de proceso acotado y shell argv con validación de cwd, ejecutable, timeout y captura limitada. Verificar con `python -X utf8 -m unittest tests.test_mission_process` argumentos literales, denegación de rutas no válidas, rechazo de shims que implican shell y límite de salida.
+- [x] 3.2 Cualificar el supervisor Windows desde un proceso real controlado. Con las pruebas de `tests.test_mission_process`, verificar muerte del runner antes y después de crear el proceso, timeout con descendiente, imposibilidad de que el descendiente conserve el handle, ausencia del árbol y resultado incierto al denegar la consulta. Probar también el cierre seguro cuando no funcionan los Job Objects anidados.
 
 **Aceptación:** se obtiene una prueba de cierre apta para C2 sin depender del PID. Sin supervisor
 cualificado el entorno informa bloqueo. La cualificación registra versión, método y fallos.
