@@ -27,8 +27,8 @@ plan o un lote inválido deja intacta la anterior. Las pruebas crean sus bases e
 **Reserva:** `forja/mission/state.py`, `forja/mission/store.py`, `forja/mission/lock.py`,
 `tests/test_mission_state.py`, `tests/test_mission_claim.py`.
 
-- [ ] 2.1 Implementar el contrato único de transiciones, bloqueo por base, exclusión de otro runner, pausa, cancelación y claim transaccional con límite, precedencias y orden. Verificar con `python -X utf8 -m unittest tests.test_mission_state tests.test_mission_claim` dos procesos, rutas alternativas de la misma base, límite, prioridad, empate y atomicidad de eventos.
-- [ ] 2.2 Implementar finalización condicionada a intento/run y recuperación con prueba de fin inyectada. Verificar en esos módulos fallo seguro, reintento agotado, pausa reabierta, proceso incierto, resultado tardío, cierre manual único y evento append-only.
+- [x] 2.1 Implementar el contrato único de transiciones, bloqueo por base, exclusión de otro runner, pausa, cancelación y claim transaccional con límite, precedencias y orden. Verificar con `python -X utf8 -m unittest tests.test_mission_state tests.test_mission_claim` dos procesos, rutas alternativas de la misma base, límite, prioridad, empate y atomicidad de eventos.
+- [x] 2.2 Implementar finalización condicionada a intento/run y recuperación con prueba de fin inyectada. Verificar en esos módulos fallo seguro, reintento agotado, pausa reabierta, proceso incierto, resultado tardío, cierre manual único y evento append-only.
 
 **Aceptación:** un solo claim y un solo final efectivo por intento, con evidencia de exclusión
 entre procesos. Reabrir conserva pausa, secuencia y motivos. Una prueba de fin ausente impide
