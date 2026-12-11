@@ -1,0 +1,125 @@
+{
+  "modo": "instantanea local de preparacion, con esquema de referencias de FORJA; no es una consulta a la cola",
+  "handoff": {
+    "schema": "forja.mission-handoff/1",
+    "mission_id": "c-v2-corpus",
+    "scope_root": ".",
+    "task_id": "lectura-b",
+    "block_id": "C",
+    "base_sha": "31efd084ac1e4535f814c4f5b96b59c027c545b7",
+    "event_seq": 0,
+    "references": [
+      {
+        "id": 1,
+        "task_id": "C-PREP-CORPUS",
+        "block_id": "C",
+        "attempt_id": null,
+        "kind": "fuente",
+        "path": "corpus/AGENTS.md",
+        "sha256": "e29627abfffbd16ab1f02f1307407d65b459780e288e09f3e1cac769e1a300a4",
+        "base_sha": "31efd084ac1e4535f814c4f5b96b59c027c545b7",
+        "authority": "preparacion:C-PREP",
+        "status": "current",
+        "issue": null
+      },
+      {
+        "id": 2,
+        "task_id": "C-PREP-CORPUS",
+        "block_id": "C",
+        "attempt_id": null,
+        "kind": "fuente",
+        "path": "corpus/docs/COLLABORATION.md",
+        "sha256": "4e350df4eff15502b06080042741b6675519606ab032a1d49a1a225fd75f6fae",
+        "base_sha": "31efd084ac1e4535f814c4f5b96b59c027c545b7",
+        "authority": "preparacion:C-PREP",
+        "status": "current",
+        "issue": null
+      },
+      {
+        "id": 3,
+        "task_id": "C-PREP-CORPUS",
+        "block_id": "C",
+        "attempt_id": null,
+        "kind": "fuente",
+        "path": "corpus/docs/MISSIONS.md",
+        "sha256": "f94b73db70a3e10463d1f32fd34253cba2f205241fa5bad91e10401b3c565c56",
+        "base_sha": "31efd084ac1e4535f814c4f5b96b59c027c545b7",
+        "authority": "preparacion:C-PREP",
+        "status": "current",
+        "issue": null
+      },
+      {
+        "id": 4,
+        "task_id": "C-PREP-CORPUS",
+        "block_id": "C",
+        "attempt_id": null,
+        "kind": "fuente",
+        "path": "corpus/handoffs/2026-12-11-estabilizacion-v050.md",
+        "sha256": "963aaef4630aa90ad420084a700a7af85c4e7c26b678f73977a3e8ad9771474c",
+        "base_sha": "31efd084ac1e4535f814c4f5b96b59c027c545b7",
+        "authority": "preparacion:C-PREP",
+        "status": "current",
+        "issue": null
+      }
+    ],
+    "missing_outputs": []
+  },
+  "localizadores": {
+    "corpus/AGENTS.md": [
+      {
+        "inicio": 18,
+        "fin": 24
+      },
+      {
+        "inicio": 40,
+        "fin": 46
+      }
+    ],
+    "corpus/docs/COLLABORATION.md": [
+      {
+        "inicio": 44,
+        "fin": 64
+      },
+      {
+        "inicio": 81,
+        "fin": 90
+      },
+      {
+        "inicio": 117,
+        "fin": 131
+      }
+    ],
+    "corpus/docs/MISSIONS.md": [
+      {
+        "inicio": 9,
+        "fin": 20
+      },
+      {
+        "inicio": 47,
+        "fin": 50
+      },
+      {
+        "inicio": 54,
+        "fin": 70
+      },
+      {
+        "inicio": 82,
+        "fin": 101
+      },
+      {
+        "inicio": 103,
+        "fin": 117
+      }
+    ],
+    "corpus/handoffs/2026-12-11-estabilizacion-v050.md": [
+      {
+        "inicio": 24,
+        "fin": 38
+      },
+      {
+        "inicio": 46,
+        "fin": 53
+      }
+    ]
+  }
+}

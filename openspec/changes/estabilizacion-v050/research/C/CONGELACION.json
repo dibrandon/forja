@@ -1,0 +1,91 @@
+{
+  "base_sha": "31efd084ac1e4535f814c4f5b96b59c027c545b7",
+  "corpus": {
+    "corpus/AGENTS.md": {
+      "sha256": "e29627abfffbd16ab1f02f1307407d65b459780e288e09f3e1cac769e1a300a4",
+      "bytes": 4873
+    },
+    "corpus/docs/COLLABORATION.md": {
+      "sha256": "4e350df4eff15502b06080042741b6675519606ab032a1d49a1a225fd75f6fae",
+      "bytes": 22928
+    },
+    "corpus/docs/MISSIONS.md": {
+      "sha256": "f94b73db70a3e10463d1f32fd34253cba2f205241fa5bad91e10401b3c565c56",
+      "bytes": 14966
+    },
+    "corpus/handoffs/2026-12-11-estabilizacion-v050.md": {
+      "sha256": "963aaef4630aa90ad420084a700a7af85c4e7c26b678f73977a3e8ad9771474c",
+      "bytes": 2699,
+      "lineas_origen": [
+        1,
+        54
+      ]
+    }
+  },
+  "sesiones": {
+    "s1": {
+      "brazo": "A",
+      "salida": "respuesta.md",
+      "insumos": {
+        "brief.md": {
+          "sha256": "498e24ccf811de3f42ec171c3a3a0e2edf7e239cacea75be23c67e0de9fac69c",
+          "bytes": 205
+        },
+        "TAREA.md": {
+          "sha256": "6400c59f7471c15d279d3f079ba50ccdd16acffcb3c5853f27f5f9e07a3650bd",
+          "bytes": 1970
+        }
+      }
+    },
+    "s2": {
+      "brazo": "B",
+      "salida": "respuesta.md",
+      "insumos": {
+        "brief.md": {
+          "sha256": "86c1aefb295bcdfb51d12e921b9acedf47d11e05801e1236a13ba1b1e1cb5353",
+          "bytes": 205
+        },
+        "TAREA.md": {
+          "sha256": "71cbcfb5ac8997a78d297ad52fb4a333185b7ddfb2386680538d2f526bfaa080",
+          "bytes": 1979
+        },
+        "HANDOFF.json": {
+          "sha256": "f68d72201d6c394c0cfa3ec3c763247b9ee324e0ba92b4b8f2bc418c828cf2c9",
+          "bytes": 3075
+        }
+      }
+    },
+    "s3": {
+      "brazo": "B",
+      "salida": "respuesta.md",
+      "insumos": {
+        "brief.md": {
+          "sha256": "a1ac345a612e28706d01e05fc85aba1f6c197a5ff1e47da1abeccff03e49eba4",
+          "bytes": 205
+        },
+        "TAREA.md": {
+          "sha256": "71cbcfb5ac8997a78d297ad52fb4a333185b7ddfb2386680538d2f526bfaa080",
+          "bytes": 1979
+        },
+        "HANDOFF.json": {
+          "sha256": "f68d72201d6c394c0cfa3ec3c763247b9ee324e0ba92b4b8f2bc418c828cf2c9",
+          "bytes": 3075
+        }
+      }
+    },
+    "s4": {
+      "brazo": "A",
+      "salida": "respuesta.md",
+      "insumos": {
+        "brief.md": {
+          "sha256": "d0908a42f38ddbb501719da842c3a5d819bb1717bf930824964037e4958ce6d4",
+          "bytes": 205
+        },
+        "TAREA.md": {
+          "sha256": "6400c59f7471c15d279d3f079ba50ccdd16acffcb3c5853f27f5f9e07a3650bd",
+          "bytes": 1970
+        }
+      }
+    }
+  }
+}
