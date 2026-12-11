@@ -52,8 +52,8 @@ cualificado el entorno informa bloqueo. La cualificación registra versión, mé
 **Reserva:** `forja/mission/evidence.py`, `forja/mission/handoff.py`, `forja/mission/report.py`,
 `tests/test_mission_evidence.py`, `tests/test_mission_report.py`.
 
-- [ ] 4.1 Generar y verificar referencias con alcance, SHA base, digest y autoridad, y formar el handoff versionado. Verificar con `python -X utf8 -m unittest tests.test_mission_evidence` referencia vigente, pérdida, modificación, desvío de ruta, tipo, hash incorrecto e instrucción incrustada que carece de efecto operativo.
-- [ ] 4.2 Generar el informe desde una instantánea con estados mixtos, secuencia, evidencias, intentos, cuota y métricas observadas. Verificar con `python -X utf8 -m unittest tests.test_mission_report` marcas de obsolescencia, redacción y escape, desconocidos, ausencia de consulta a proveedores y salida atómica en ruta aprobada.
+- [x] 4.1 Generar y verificar referencias con alcance, SHA base, digest y autoridad, y formar el handoff versionado. Verificar con `python -X utf8 -m unittest tests.test_mission_evidence` referencia vigente, pérdida, modificación, desvío de ruta, tipo, hash incorrecto e instrucción incrustada que carece de efecto operativo.
+- [x] 4.2 Generar el informe desde una instantánea con estados mixtos, secuencia, evidencias, intentos, cuota y métricas observadas. Verificar con `python -X utf8 -m unittest tests.test_mission_report` marcas de obsolescencia, redacción y escape, desconocidos, ausencia de consulta a proveedores y salida atómica en ruta aprobada.
 
 **Aceptación:** el handoff contiene rutas y procedencia verificable. Una referencia obsoleta
 se distingue de una vigente. El informe reproduce la misma secuencia leída, con metadatos
