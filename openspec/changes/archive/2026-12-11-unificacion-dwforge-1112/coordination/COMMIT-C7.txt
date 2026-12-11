@@ -1,0 +1,24 @@
+feat(mission): expose mission commands through the FORJA CLI
+
+Context:
+Operators need to register, inspect and run a mission through the same
+entry point they use for quota and statusline.
+
+Changes:
+Register the mission subcommands and reuse the existing store, runner,
+evidence checks and reporting. Verify the cause of a block before
+reopening it and validate input and output references for manual
+completion. Add CLI and launcher regression tests.
+
+Validation:
+python -X utf8 -m unittest tests.test_mission_cli tests.test_cli: 25 passed,
+1 skipped. The PowerShell smoke tests passed for bin\forja.cmd and
+python -X utf8 -m forja, including a real local shell task and manual
+closure. openspec.cmd validate --all --strict: 4 passed.
+The full unittest discovery reproduced 3 errors in the 2 known sandbox
+cases. Discovery excluding those 2 methods: 176 passed, 6 skipped.
+
+Notes:
+C7.1 is checked. C7.2 remains open because Git Bash fails to start in
+this sandbox with 0xC0000142. Run the Bash launcher regression and the
+full suite in the integration environment.

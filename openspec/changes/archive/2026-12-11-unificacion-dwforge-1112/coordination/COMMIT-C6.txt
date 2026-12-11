@@ -1,0 +1,22 @@
+feat(mission): compose and drain finite execution cycles
+
+Context:
+Connect the mission store, handoff, quota checks, and supervised executors
+so an authorized invocation can recover and drain a bounded cycle.
+
+Changes:
+Revalidate admissions, persist receipts before dispatch, and close attempts
+with verified outputs, bounded captures, and observed Codex usage.
+Drain admitted work under the mission lock and cover the C6 cases.
+
+Validation:
+python -X utf8 -m unittest tests.test_mission_runner: 20 passed on Windows.
+python -X utf8 -m unittest discover -s tests -t .: 169 tests, three errors
+in the two known sandbox process-cleanup cases, five skips.
+The discovery run excluding those two methods passed 162 tests with five skips.
+openspec.cmd validate --all --strict: four items passed.
+git diff --check: passed.
+
+Notes:
+Re-run the full suite outside the sandbox before integration. Codex launches
+used injected executors and quota decisions. Real inference remains for V.2.

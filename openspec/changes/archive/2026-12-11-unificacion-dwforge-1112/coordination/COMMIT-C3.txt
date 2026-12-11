@@ -1,0 +1,22 @@
+feat(mission): supervise local shell processes on Windows
+
+Context:
+Local mission tasks need bounded execution and durable process-tree proof
+so interrupted attempts can be recovered safely.
+
+Changes:
+Validate literal argv, paths, and deadlines. Bound stdout and stderr
+independently. Create tasks atomically in a non-inheritable Windows Job
+Object. Record confirmed shutdown in a private receipt used by recovery.
+
+Validation:
+python -X utf8 -m unittest -v tests.test_mission_process: 13 passed.
+python -X utf8 -m unittest discover -s tests -t .: 118 tests, 3 errors in
+the two known sandbox process-cleanup cases, and 3 link-test skips.
+Supplemental unittest discovery excluding those two cases: 116 tests,
+3 skips, no errors. openspec.cmd validate --all --strict: 4 passed.
+
+Notes:
+Qualified on Windows 10.0.26200 with Python 3.14.0. Other platforms stay
+blocked. A missing or unconfirmed receipt requires reconciliation.
+Run full discovery outside the sandbox before integration.

@@ -1,0 +1,23 @@
+feat(mission): register SQLite missions and task dependencies
+
+Context:
+Missions need a versioned local registry with durable identity and atomic task
+registration before scheduling and execution can use it.
+
+Changes:
+Add SQLite schema initialization, read-only snapshots, identity and path checks,
+and transactional migrations with backups. Register tasks, dependencies, and
+events atomically after validating the combined graph. Cover both C1 tasks with
+temporary database tests.
+
+Validation:
+python -X utf8 -m unittest tests.test_mission_db: 20 tests, 17 passed, 3 skipped.
+python -X utf8 -m unittest discover -s tests -t .: 83 tests, 3 errors in the same
+two process cleanup cases reproduced on the 63-test baseline, 3 skips. A
+supplemental run excluding those two cases passed (81 tests, 3 skips).
+openspec.cmd validate --all --strict: 4 passed.
+
+Notes:
+The Windows sandbox denied real link creation. Injected path resolution and
+file metadata cover link rejection logic. Verify the three real-link cases
+and full process cleanup outside the sandbox.

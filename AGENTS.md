@@ -5,10 +5,11 @@ conversaciones previas: si algo no está aquí o en `docs/`, no está decidido.
 
 ## Qué es
 
-Caja de herramientas común para el desarrollo asistido por Claude Code y Codex: herramientas
+Sistema común para el desarrollo asistido por Claude Code y Codex. Reúne herramientas
 deterministas, metodología de colaboración y conocimiento transversal, trasladables a cualquier
-proyecto. **No es** un orquestador, un gestor de proyectos ni una nueva IA. Crece solo cuando
-aparece una necesidad real.
+proyecto. Orquesta la ejecución local de cada misión mediante una cola SQLite y ciclos finitos
+iniciados por un operador autorizado. Usa los agentes existentes y crece solo cuando aparece
+una necesidad real. [D-021](docs/DECISIONS.md) · [Guía de misiones](docs/MISSIONS.md)
 
 ## Fuentes de verdad
 
@@ -19,7 +20,8 @@ aparece una necesidad real.
 | Flujo Git (canónico) | [docs/GIT-WORKFLOW.md](docs/GIT-WORKFLOW.md) |
 | Metodología Claude–Codex | [docs/COLLABORATION.md](docs/COLLABORATION.md) |
 | Conocimiento y decisiones | [docs/knowledge/README.md](docs/knowledge/README.md), [docs/DECISIONS.md](docs/DECISIONS.md) |
-| Estado y continuidad | «Misión activa» del archivo de misión en [handoffs/](handoffs/) ([README](handoffs/README.md)) |
+| Alcance, autorizaciones, decisiones, bloques, reservas y continuidad | «Misión activa» del archivo de misión en [handoffs/](handoffs/) ([README](handoffs/README.md)) |
+| Estado operativo de tareas e intentos encolados | SQLite de la misión, consultada mediante [`forja mission`](docs/MISSIONS.md) |
 
 ## Reglas que no se negocian
 
@@ -31,13 +33,17 @@ aparece una necesidad real.
 6. FORJA no modifica otros proyectos. Las mejoras descubiertas en ellos se proponen en `docs/knowledge/`.
 7. Git según [docs/GIT-WORKFLOW.md](docs/GIT-WORKFLOW.md): identidad del responsable, rama propia,
    `merge --no-ff`, commits con Context/Changes/Validation/Notes, sin rebase, squash ni force push.
-8. Fuera de alcance: orquestador, dashboard, router inteligente, colas, mensajería, analítica
-   avanzada, cloud, despliegues, gestión centralizada de proyectos, agentes adicionales.
+8. La orquestación y la cola locales se limitan a una misión por base y a ciclos finitos.
+   Fuera de alcance: gestión centralizada de proyectos, dashboard, router inteligente,
+   mensajería, analítica avanzada, cloud, despliegues, agentes adicionales, ejecución residente
+   y automatización del lanzamiento de Claude (D-009/D-013).
 9. Autoridad ([COLLABORATION](docs/COLLABORATION.md) §1 y §5): un único coordinador vigente por
    misión. Solo se publica con autorización de Dirección; Codex tiene preferencia para ejecutarla.
    Una credencial, una regla persistente o una aprobación de interfaz no son autorización.
-10. Estado y reservas: «Misión activa» es la fuente única. Una reserva solo se libera de forma
-    explícita; la falta de cuota del otro agente no la libera.
+10. «Misión activa» rige alcance, autorizaciones, decisiones, bloques y reservas. SQLite rige
+    los estados de las tareas e intentos de la cola. Una reserva solo se libera con anotación
+    explícita en «Misión activa». La pausa, la falta de cuota y el cierre de una tarea en SQLite
+    mantienen la reserva vigente.
 11. Conocimiento: lo necesario para continuar se guarda en el repositorio cuando se adquiere. Las
     memorias de agente y el chat no son fuente de verdad.
 

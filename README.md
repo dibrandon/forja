@@ -1,17 +1,20 @@
 # FORJA
 
-Caja de herramientas de ingeniería para el desarrollo de software asistido por Claude Code y
-Codex: herramientas deterministas, metodología de colaboración y conocimiento transversal que se
-trasladan a cualquier proyecto.
+Sistema común de ingeniería para el desarrollo asistido por Claude Code y Codex. Reúne
+herramientas deterministas, metodología de colaboración y conocimiento transversal. La
+orquestación local usa una cola SQLite por misión y ciclos finitos iniciados por un operador
+autorizado ([D-021](docs/DECISIONS.md)).
 
-FORJA no es un orquestador, ni un gestor de proyectos, ni una nueva inteligencia artificial.
-Dos agentes, herramientas comunes y proyectos independientes.
+«Misión activa» rige alcance, autorizaciones, decisiones, bloques y reservas. SQLite registra el
+estado de tareas e intentos encolados. Claude participa desde una sesión abierta por el
+responsable, conforme a D-009 y D-013.
 
-## Contenido (v0.3)
+## Contenido
 
 | Pieza | Dónde |
 | --- | --- |
 | Quota Monitor (`forja quota …`): Claude por `/usage`, Codex por App Server | [forja/](forja/), [docs/QUOTA-MONITOR.md](docs/QUOTA-MONITOR.md) |
+| Cola local, ejecución, evidencias e informes (`forja mission …`) | [docs/MISSIONS.md](docs/MISSIONS.md) |
 | Flujo Git canónico | [docs/GIT-WORKFLOW.md](docs/GIT-WORKFLOW.md) |
 | Metodología Claude–Codex | [docs/COLLABORATION.md](docs/COLLABORATION.md) |
 | Prácticas OpenSpec recuperadas | [docs/OPENSPEC-PRACTICES.md](docs/OPENSPEC-PRACTICES.md) |
@@ -38,7 +41,10 @@ D:\dev\forja\bin\forja.cmd quota doctor
 
 Pruebas: `python -X utf8 -m unittest discover -s tests -t .`
 
+En una versión que incluya `mission`, consulta `forja mission --help` y sigue el
+[ejemplo de alta, ejecución e informe](docs/MISSIONS.md#ejemplo-en-powershell).
+
 ## Estado
 
-v0.3 del 06/12/2026. Limitaciones abiertas y siguientes pasos: [CHANGELOG.md](CHANGELOG.md) y el
-handoff más reciente en [handoffs/](handoffs/).
+Consulta [CHANGELOG.md](CHANGELOG.md) para el historial de versiones y
+[handoffs/](handoffs/) para el estado y la validación de la misión en curso.

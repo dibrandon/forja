@@ -1,0 +1,23 @@
+test(mission): validate the workflow and prepare live trial kits
+
+Context:
+Direction requires reproducible evidence for the unified mission runner
+and a frozen comparison of full reading and structured handoffs.
+
+Changes:
+Cover the sixteen acceptance points with an isolated fixture and synthetic
+executors. Add a Windows runbook and setup for the V.2 mission, and freeze
+the E corpus, ABBA plan, handoff construction and private scoring key.
+Mark OpenSpec tasks 10.1 and 9.1 complete.
+
+Validation:
+The V.1 unittest module passed all eight tests. The full unittest discovery
+ran 192 tests with six skips and three errors across two pre-existing
+subprocess timeout cases in this sandbox. Strict OpenSpec validation passed
+all four items. Discovery excluding those two cases passed with six skips.
+The V.2 kit passed real shell recovery and manual closure in the local trial.
+The E kit passed the synthetic ABBA run and blind export.
+
+Notes:
+The coordinator retains live execution, quota verification, native I/O
+tracing and empirical scoring. No real Codex sessions were started.

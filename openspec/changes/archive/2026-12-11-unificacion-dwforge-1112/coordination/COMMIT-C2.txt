@@ -1,0 +1,24 @@
+feat(mission): claim and recover attempts transactionally
+
+Context:
+Missions need exclusive, resumable execution over the SQLite registry.
+Each attempt must keep its identity, inputs, outcome, and recovery history.
+
+Changes:
+Lock each canonical database for the duration of a run. Recheck task order,
+prerequisites, pause, scope, slots, and grants at claim time. Persist attempt
+transitions, input links, and events atomically. Add conditional completion,
+proof-based recovery, reconciliation, and manual completion.
+
+Validation:
+python -X utf8 -m unittest tests.test_mission_state tests.test_mission_claim:
+22 passed, including two real runner processes sharing one database.
+python -X utf8 -m unittest discover -s tests -t .: 105 tests, 3 errors in
+the two known sandbox process-cleanup cases, and 3 link-test skips. A
+supplemental discovery run excluding those two cases passed (103 tests,
+3 skips). openspec.cmd validate --all --strict: 4 passed.
+
+Notes:
+Recovery uses injected process-end proof pending supervisor qualification
+in C3. C4 through C7 supply evidence verification, quota checks, runner
+composition, and CLI wiring. Run the full suite outside the sandbox.

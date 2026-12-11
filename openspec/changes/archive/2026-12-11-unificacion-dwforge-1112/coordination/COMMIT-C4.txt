@@ -1,0 +1,28 @@
+feat(mission): verify evidence and export mission reports
+
+Context:
+Mission handoffs need verifiable input references and a dated view of
+operational state for the coordinator and Dirección.
+
+Changes:
+Hash declared outputs within their approved scope and build versioned
+handoffs with provenance and current or obsolete references. Recheck
+bound inputs before completion. Render redacted Markdown from a single
+SQLite snapshot and export it atomically under the private directory.
+Add synthetic tests and mark OpenSpec tasks 4.1 and 4.2 complete.
+
+Validation:
+python -X utf8 -m unittest -v tests.test_mission_evidence tests.test_mission_report:
+14 tests, 12 passed and 2 skipped due to link permissions.
+python -X utf8 -m unittest discover -s tests -t .:
+132 tests, 3 errors in two known subprocess cases and 5 skips.
+Filtered unittest discovery excluding only those cases:
+130 tests, no errors and 5 skips.
+openspec.cmd validate --all --strict: 4 passed.
+git diff --check: passed.
+
+Notes:
+Evidence files are capped at 16 MiB. File freshness is checked at the
+point of use. Quota observations describe past admissions. The runner
+and CLI wiring are assigned to C6 and C7. Repeat full validation and
+the real link checks outside the sandbox.

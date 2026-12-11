@@ -43,8 +43,9 @@ práctica indica su estado:
 
 ### 2.1 Estado de misión, continuación y relevo
 
-**Fuente única.** «Misión activa» es la única fuente de estado vigente y el punto de entrada para
-iniciar, continuar o relevar. [N punto 01] Debe permitir encontrar:
+**Autoridad de coordinación.** «Misión activa» es la fuente única de alcance, autorizaciones,
+decisiones, bloques y reservas, y el punto de entrada para iniciar, continuar o relevar.
+[N punto 01, D-021] Debe permitir encontrar:
 
 - objetivo, alcance y autorización de publicación;
 - coordinador, base o SHA, rama o worktree;
@@ -52,8 +53,15 @@ iniciar, continuar o relevar. [N punto 01] Debe permitir encontrar:
 - estado de validación, QA y publicación;
 - siguiente acción útil.
 
-Puede remitir a fuentes detalladas en lugar de copiarlas. Al cerrar un bloque se actualiza lo que
-ha cambiado en su sitio: no se añade al final una narración que contradiga el estado.
+**Estado operativo.** La orquestación local usa una cola SQLite por misión. SQLite rige las
+tareas, intentos y eventos. Al retomar, consulta `forja mission status` con el ID y la base
+registrados. Enlaza desde «Misión activa» la base o un informe fechado con secuencia de evento.
+Mantén allí la aceptación de bloques y la liberación explícita de reservas. Un cierre en SQLite
+conserva las reservas y autorizaciones de la misión.
+[D-021](DECISIONS.md) · [Guía de misiones](MISSIONS.md)
+
+Al cerrar un bloque, el coordinador actualiza «Misión activa» en su sitio y remite a las
+fuentes detalladas.
 
 **Histórico aparte.** El histórico se conserva íntegro y fechado, separado del estado o
 claramente delimitado. Una sesión no lo lee entero: lo consulta cuando falta una razón o hay una
@@ -78,6 +86,7 @@ Cualquiera de los dos agentes las ejecuta así:
    cambios sin confirmar. Si no coinciden, prevalece Git: conserva lo que haya y corrige o anota
    la discrepancia.
 3. Comprueba la autorización de publicación, las reservas, los permisos efectivos y los bloqueos.
+   Si hay cola, concilia los estados e intentos de SQLite con lo registrado en «Misión activa».
 4. Toma los bloques asignados a él o los elegibles (§3.1). Respeta las reservas de otros (§3).
 5. Si asume la coordinación, cambia «Coordinador vigente» y lo anota en el historial. Nunca puede
    haber dos coordinadores a la vez.
@@ -94,8 +103,10 @@ actualiza en su sitio ([handoffs/README.md](../handoffs/README.md)).
 
 **Relevo entre agentes.** Codex coordina a Claude solo por archivos: brief y «Misión activa»
 actualizada. El responsable abre la sesión del otro agente con la orden corta (D-009, D-013).
-FORJA no reactiva agentes automáticamente ni crea canales entre ellos. Si hace falta que
-Dirección abra una sesión, se le pide solo esa acción.
+En la cola local, Claude participa con el ejecutor `manual` y cierra con `complete` tras
+comprobar dependencias y evidencias. Los ciclos finitos de FORJA se abren mediante una orden
+del operador autorizado. Cada intento automático de Codex exige una concesión explícita en
+esa invocación y cuota vigente. [Guía de misiones](MISSIONS.md)
 
 ## 3. División del trabajo, reservas y delegación
 
