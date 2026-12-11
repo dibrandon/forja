@@ -2,7 +2,7 @@
 
 **Veredicto 2 · no concluyente**
 
-HEAD exportado `082ef699c3b8d13f7af5611d5261199b46ecdc21` · 2026-12-11T20:15:23.666301+00:00
+HEAD exportado `1fb1bbe00018de4c2b27f53ebe71509745b0a041` · 2026-12-11T21:07:41.574748+00:00
 Entorno `Windows 10.0.26200 / Python 3.14.0`
 
 ## Ejecuciones
@@ -21,9 +21,11 @@ Entorno `Windows 10.0.26200 / Python 3.14.0`
   - Indicios en misión Python 0 · coincidencias nativas 0.
 - **lpac** · misión sin completar · 0 eventos Python · 0 procesos · 0/0 arranques Python trazados · cobertura completa False
   - Incidencias de instrumentación `[{'stage': 'native capture', 'type': 'FileNotFoundError', 'winerror': 2, 'operation': 'CreateProcessW', 'returncode': None}]`.
+  - Diagnóstico de arranque `{'profile_folder_hresult': '0x80070002', 'sid_allow_ace': {'.': True, 'a1_workload.py': True, 'python': True, 'python/python.exe': True, 'python/python3.dll': True, 'python/python314.dll': True, 'python/vcruntime140.dll': True, 'python/vcruntime140_1.dll': True}, 'same_runtime_without_container': {'exit_code': 3221225781, 'timed_out': False}}`.
   - Indicios en misión Python 0 · coincidencias nativas 0.
 - **appcontainer** · misión sin completar · 0 eventos Python · 0 procesos · 0/0 arranques Python trazados · cobertura completa False
   - Incidencias de instrumentación `[{'stage': 'native capture', 'type': 'FileNotFoundError', 'winerror': 2, 'operation': 'CreateProcessW', 'returncode': None}]`.
+  - Diagnóstico de arranque `{'profile_folder_hresult': '0x80070002', 'sid_allow_ace': {'.': True, 'a1_workload.py': True, 'python': True, 'python/python.exe': True, 'python/python3.dll': True, 'python/python314.dll': True, 'python/vcruntime140.dll': True, 'python/vcruntime140_1.dll': True}, 'same_runtime_without_container': {'exit_code': 3221225781, 'timed_out': False}}`.
   - Indicios en misión Python 0 · coincidencias nativas 0.
 
 ## Entorno, tareas y servicios
