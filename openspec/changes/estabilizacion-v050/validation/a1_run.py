@@ -199,6 +199,34 @@ def error_data(exc):
             "returncode": getattr(exc, "returncode", None)}
 
 
+def diagnose_launch(root, python, env, host_env, win, sid_string):
+    diagnostics = {"profile_folder_hresult": win.container_folder_status(sid_string)}
+    paths = [root, root / "a1_workload.py", python.parent, python, *sorted(python.parent.glob("*.dll"))]
+    acl = diagnostics["sid_allow_ace"] = {}
+    icacls = Path(host_env["SystemRoot"]) / "System32" / "icacls.exe"
+    with tempfile.TemporaryDirectory(dir=root, prefix="acl-") as directory:
+        for index, path in enumerate(paths):
+            key = path.relative_to(root).as_posix()
+            snapshot = Path(directory) / f"dacl-{index}.txt"
+            try:
+                command([str(icacls), str(path), "/save", str(snapshot)], host_env, cwd=root)
+                sddl = snapshot.read_text(encoding="utf-16-le")
+                acl[key] = any(ace.startswith("A;") and ace.endswith(f";;;{sid_string}")
+                               for ace in (part.partition(")")[0] for part in sddl.split("(")))
+            except (OSError, ValueError, subprocess.SubprocessError) as exc:
+                acl[key] = error_data(exc)
+    trace = {}
+    try:
+        win.trace_tree([str(python), "-I", "-B", "-S", "-c", "pass"], root, env, trace, timeout=5)
+        process = next(row for row in trace["processes"] if row["pid"] == trace["root_pid"])
+        diagnostics["same_runtime_without_container"] = {
+            "exit_code": process["exit_code"], "timed_out": trace["timed_out"],
+        }
+    except (OSError, StopIteration, subprocess.SubprocessError) as exc:
+        diagnostics["same_runtime_without_container"] = error_data(exc)
+    return diagnostics
+
+
 def run_case(root, archive, inputs, host_env, win, mode):
     root.mkdir()
     run = {"mode": mode, "native": {"processes": [], "timed_out": False, "rip_events": 0},
@@ -230,8 +258,17 @@ def run_case(root, archive, inputs, host_env, win, mode):
             (root / "config.json").write_text(json.dumps(inputs | {"isolated": sid is not None}),
                                                encoding="ascii")
             stage = "native capture"
-            win.trace_tree([str(python), "-I", "-B", "-X", "utf8", str(root / "a1_workload.py"),
-                            "driver", str(root)], root, env, run["native"], sid=sid, lpac=mode == "lpac")
+            try:
+                win.trace_tree([str(python), "-I", "-B", "-X", "utf8", str(root / "a1_workload.py"),
+                                "driver", str(root)], root, env, run["native"],
+                               sid=sid, lpac=mode == "lpac")
+            except OSError as exc:
+                if sid is not None and getattr(exc, "a1_operation", None) == "CreateProcessW":
+                    run["errors"].append({"stage": stage, **error_data(exc)})
+                    stage = "launch diagnostics"
+                    run["launch_diagnostics"] = diagnose_launch(root, python, env, host_env, win, sid_string)
+                else:
+                    raise
     except (OSError, ValueError, subprocess.SubprocessError) as exc:
         run["errors"].append({"stage": stage, **error_data(exc)})
     try:
@@ -321,6 +358,8 @@ def markdown(report):
             summary.append(f"  - Último resultado de la misión `{observed['error']}`.")
         if run["errors"]:
             summary.append(f"  - Incidencias de instrumentación `{run['errors']}`.")
+        if "launch_diagnostics" in run:
+            summary.append(f"  - Diagnóstico de arranque `{run['launch_diagnostics']}`.")
         summary.append(f"  - Indicios en misión Python "
                        f"{sum(row['phase'] == 'mission' for row in run['audit_matches'])} · "
                        f"coincidencias nativas {len(run['native_matches'])}.")

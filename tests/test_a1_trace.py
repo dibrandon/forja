@@ -1,3 +1,5 @@
+from contextlib import nullcontext
+import ctypes
 import importlib.util
 import io
 import json
@@ -6,8 +8,10 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
+from uuid import uuid4
 
 
 SOURCE = Path(__file__).resolve().parents[1] / "openspec" / "changes" / "estabilizacion-v050" / "validation"
@@ -18,6 +22,59 @@ RUN_SPEC = importlib.util.spec_from_file_location("a1_run", SOURCE / "a1_run.py"
 kit = importlib.util.module_from_spec(RUN_SPEC)
 with patch.dict(sys.modules, {"a1_trace": trace}), patch.object(sys, "dont_write_bytecode"):
     RUN_SPEC.loader.exec_module(kit)
+
+
+@unittest.skipUnless(os.name == "nt", "Diagnóstico nativo de Windows")
+class LaunchDiagnosticsTest(unittest.TestCase):
+    def test_token_check_closes_real_handle(self):
+        import _winapi
+        spec = importlib.util.spec_from_file_location("a1_windows", SOURCE / "a1_windows.py")
+        native = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(native)
+
+        with native.temporary_sid("forja.a1.test." + uuid4().hex) as (sid, _):
+            self.assertFalse(native.has_expected_token(_winapi.GetCurrentProcess(), sid))
+
+    def test_failed_launch_keeps_error_and_reports_same_runtime_control(self):
+        sid = "S-1-15-2-1"
+        original_error = ctypes.WinError(2)
+        original_error.a1_operation = "CreateProcessW"
+
+        def capture(argv, cwd, env, native, **options):
+            if options.get("sid") is not None:
+                raise original_error
+            self.assertEqual(argv, [str(cwd / "python" / "python.exe"), "-I", "-B", "-S", "-c", "pass"])
+            self.assertEqual(env["A1_WRITE_ROOT"], str(cwd))
+            native.update(root_pid=1, processes=[{"pid": 1, "exit_code": 0}], timed_out=False)
+
+        def command(argv, env, *, cwd):
+            if argv[2] == "/save":
+                entry = sid if Path(argv[1]).name != "python.exe" else sid + "1"
+                Path(argv[3]).write_text(f"fixture\nD:(A;OICIID;0x1301bf;;;{entry})", encoding="utf-16-le")
+
+        def stage_runtime(runtime):
+            runtime.mkdir()
+            (runtime / "python314.dll").touch()
+
+        win = SimpleNamespace(temporary_sid=lambda _: nullcontext((object(), sid)), trace_tree=capture,
+                              container_folder_status=lambda _: "0x80070002")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "lpac"
+            env = {"SystemRoot": os.environ["SystemRoot"]}
+            with patch.object(kit, "command", command), patch.object(kit, "extract"), \
+                    patch.object(kit, "stage_runtime", stage_runtime):
+                run = kit.run_case(root, None, {"roots": []}, env, win, "lpac")
+            self.assertEqual(list(root.glob("acl-*")), [])
+        self.assertEqual(run["errors"], [{"stage": "native capture", "type": "FileNotFoundError",
+                                         "winerror": 2, "operation": "CreateProcessW", "returncode": None}])
+        self.assertEqual(run["native"]["processes"], [])
+        self.assertFalse(kit.passed(run, isolated=True))
+        self.assertEqual(run["launch_diagnostics"], {
+            "profile_folder_hresult": "0x80070002",
+            "sid_allow_ace": {".": True, "a1_workload.py": True, "python": True,
+                              "python/python.exe": False, "python/python314.dll": True},
+            "same_runtime_without_container": {"exit_code": 0, "timed_out": False},
+        })
 
 
 class AuditTest(unittest.TestCase):

@@ -80,17 +80,21 @@ def check(result, operation):
 
 
 advapi = ct.WinDLL("advapi32", use_last_error=True)
+userenv = ct.WinDLL("userenv", use_last_error=True)
 open_token = bind(advapi, "OpenProcessToken", wt.BOOL, wt.HANDLE, wt.DWORD, ct.POINTER(wt.HANDLE))
 token_information = bind(advapi, "GetTokenInformation", wt.BOOL,
                          wt.HANDLE, ct.c_int, ct.c_void_p, wt.DWORD, ct.POINTER(wt.DWORD))
 equal_sid = bind(advapi, "EqualSid", wt.BOOL, ct.c_void_p, ct.c_void_p)
 sid_to_string = bind(advapi, "ConvertSidToStringSidW", wt.BOOL, ct.c_void_p, ct.POINTER(wt.LPWSTR))
 free_sid = bind(advapi, "FreeSid", ct.c_void_p, ct.c_void_p)
+get_container_folder = bind(userenv, "GetAppContainerFolderPath", ct.c_long,
+                            wt.LPCWSTR, ct.POINTER(wt.LPWSTR))
+free_container_folder = bind(ct.WinDLL("ole32"), "CoTaskMemFree", None, ct.c_void_p)
 
 
 @contextmanager
 def temporary_sid(name):
-    derive = bind(ct.WinDLL("userenv", use_last_error=True), "DeriveAppContainerSidFromAppContainerName",
+    derive = bind(userenv, "DeriveAppContainerSidFromAppContainerName",
                   ct.c_long, wt.LPCWSTR, ct.POINTER(ct.c_void_p))
     sid = ct.c_void_p()
     result = derive(name, ct.byref(sid))
@@ -109,6 +113,14 @@ def temporary_sid(name):
         free_sid(sid)
 
 
+def container_folder_status(sid_string):
+    path = wt.LPWSTR()
+    result = get_container_folder(sid_string, ct.byref(path))
+    if path:
+        free_container_folder(ct.cast(path, ct.c_void_p))
+    return f"0x{result & 0xFFFFFFFF:08X}"
+
+
 def has_expected_token(process, sid):
     if sid is None:
         return None
@@ -124,7 +136,7 @@ def has_expected_token(process, sid):
         actual = ct.cast(buffer, ct.POINTER(ct.c_void_p)).contents
         return bool(actual.value and equal_sid(actual, sid))
     finally:
-        _winapi.CloseHandle(token)
+        _winapi.CloseHandle(token.value)
 
 
 def launch(argv, cwd, env, job, sid, lpac):

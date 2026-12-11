@@ -1,0 +1,25 @@
+test(mission): diagnose restricted A1 startup failures
+
+Context:
+- The real clean A1 run finished with no observed DW Forge indicators.
+  Both restricted launches failed in CreateProcessW with WinError 2.
+
+Changes:
+- Preserve the launch error and report the AppContainer folder lookup,
+  temporary ACL observations and a no-op control with the staged Python.
+- Close the queried process token with the integer handle required by
+  _winapi and test that path with a real Windows token.
+- Document the per-user storage required by the supported profile setup.
+
+Validation:
+- All 10 targeted A1 tests and all six strict OpenSpec items passed.
+- The A1 CLI emitted both reports and exit 2. Clean completed with 19 of
+  19 Python starts audited. Restricted launches returned WinError 87 in
+  the Codex sandbox, while both staged Python controls exited 0.
+- Full suite: 203 tests, six skipped and three errors from the two
+  subprocess cases already documented in A1.
+
+Notes:
+- Restricted startup on the standard-user host remains unverified with
+  this diagnosis. A1 retains the clean evidence and the inconclusive verdict.
+- Runtime staging and ACL work stay inside the test temporary directory.
