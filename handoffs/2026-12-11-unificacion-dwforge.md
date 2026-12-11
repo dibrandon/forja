@@ -6,10 +6,23 @@
 <!-- forja:start mision-activa -->
 ## Misión activa
 
+**Ninguna.** La misión de unificación FORJA ← DW Forge se cerró el 11/12/2026 a las 18:45.
+Coordinó Claude Code. Integrada en `main` local con `--no-ff` y sin push.
+
+- Resultado para Dirección:
+  `openspec/changes/archive/2026-12-11-unificacion-dwforge-1112/coordination/HANDOFF-DIRECCION.md`.
+- Todas las reservas están liberadas.
+- Decisiones pendientes de Dirección: retirada de DW Forge, push y versión, `claude -p`,
+  capacidades de categoría 6 y repetición de E (ver el handoff).
+- Rollback: tag `pre-unificacion-20261211` (`02993fc`) y `docs/MISSIONS.md`.
+- Cuota al cierre (18:31): Claude 7 d 11 %, 5 h 91 %; Codex 7 d 59 %, 5 h 17 %.
+
+<details><summary>Estado de trabajo al cierre (histórico)</summary>
+
 - **Misión:** descongelación, consolidación y evolución de FORJA como sistema único.
   - Origen: «ORDEN DE DIRECCIÓN — Descongelación, consolidación y evolución de FORJA»
     (11/12/2026), adjunta en la conversación. Copia íntegra en
-    `openspec/changes/unificacion-dwforge-1112/coordination/ORDEN-DIRECCION.md`.
+    `openspec/changes/archive/2026-12-11-unificacion-dwforge-1112/coordination/ORDEN-DIRECCION.md`.
   - Antecedentes: I09 (expediente 05/09) e I10G
     (`D:\dev\forja-investigaciones\FORJA-INV-GRAFOS-MEMORIA-2026-12-11-i10g\`).
 - **Objetivo:** FORJA será el único sistema de orquestación, coordinación, continuidad y
@@ -45,8 +58,8 @@
 | Bloque | Responsable | Estado | Depende de | Rama · worktree | Archivos reservados | Base SHA | Liberación |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | P · preflight | Claude | hecho | — | feat/unificacion-dwforge · worktrees/forja-unificacion | este archivo | 02993fc | Liberado 11/12 13:25 |
-| A · auditoría comparativa | Codex | hecho | P | idem | `openspec/changes/unificacion-dwforge-1112/coordination/A-*` | 02993fc | Liberado 11/12 13:32 (`cb408fe`) |
-| B · diseño + OpenSpec | Codex (Claude aprueba) | hecho | A | idem | `openspec/changes/unificacion-dwforge-1112/**` | cb408fe | Liberado 11/12 13:44 (`08e9d2c`); aprobado por Claude con 2 ajustes (BRIEF-C-COMUN) |
+| A · auditoría comparativa | Codex | hecho | P | idem | `openspec/changes/archive/2026-12-11-unificacion-dwforge-1112/coordination/A-*` | 02993fc | Liberado 11/12 13:32 (`cb408fe`) |
+| B · diseño + OpenSpec | Codex (Claude aprueba) | hecho | A | idem | `openspec/changes/archive/2026-12-11-unificacion-dwforge-1112/**` | cb408fe | Liberado 11/12 13:44 (`08e9d2c`); aprobado por Claude con 2 ajustes (BRIEF-C-COMUN) |
 | C1…C8 · implementación | Codex (Claude integra) | hecho | B | idem | módulos `forja/mission/*`, `tests/test_mission_*`, docs | db7cc8e | Liberado 11/12 17:45 (`c67e6db`…`00e6747`, 184 pruebas OK) |
 | V1P · V.1 + kits | Codex | hecho | C | idem | `tests/test_mission_workflow.py`, `coordination/validation/*`, `E-PROTOCOLO.md` | 0a29d9d | Liberado 11/12 18:05 (`8312736`, 192 pruebas OK) |
 | V.2 + E · ejecución real | Claude (operador, tarea manual M) | hecho | V1P | runner `8312736`; zona privada `D:\dev\forja-misiones\unificacion-dwforge-1112\` | `coordination/V2-EJECUCION.md`, `E-EJECUCION.md` | 8312736 | Liberado 11/12 18:20 (`91324d4`) |
@@ -73,9 +86,13 @@
   en verde, hace el commit con `Review: pending`; si salen en rojo, se detiene sin commit.
 - **Cuota observada (11/12 13:15):** Claude 7 d 14 %, 5 h 93 %; Codex 7 d 80 %, 5 h 58 %
   (reinicio a las 16:49).
+
+</details>
 <!-- forja:end mision-activa -->
 
 ## Historial
+
+- 11/12/2026 18:45 · CLOSE integrado (`118658d`, 193 pruebas OK). Handoff para Dirección. Cambio OpenSpec archivado. Merge local en `main`. Misión cerrada.
 
 - 11/12/2026 18:20 · V.2 real completada (7/7 tareas, 3 Codex, M manual por Claude). E con una pareja válida y la segunda incompleta (timeout de E3 → defecto que se corrige en CLOSE).
 - 11/12/2026 17:45 · C1–C8 integrados; prueba de humo de MISSIONS.md OK.
