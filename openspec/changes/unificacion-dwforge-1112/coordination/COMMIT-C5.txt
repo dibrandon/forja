@@ -1,0 +1,28 @@
+feat(mission): gate Codex runs on observed quota and CLI profile
+
+Context:
+Codex tasks need a current quota decision and a qualified native CLI
+profile before the runner can claim an attempt.
+
+Changes:
+Apply mission freshness and per-window minimums to the Quota Monitor
+verdict and retain a normalized observation. Qualify native Codex with
+local version, help and feature probes. Prepare fixed argv and UTF-8
+stdin and extract token counters from bounded JSONL. Add synthetic tests
+and complete OpenSpec tasks 5.1 and 5.2.
+
+Validation:
+python -X utf8 -m unittest tests.test_mission_quota tests.test_mission_codex:
+17 passed, including bounded capture with the Windows supervisor.
+Native codex-cli 0.166.0 qualified with version, help and feature probes.
+python -X utf8 -m unittest discover -s tests -t .:
+149 tests, 3 errors in the same 2 subprocess tests as the base, 5 skips.
+Filtered unittest discovery excluding only those cases:
+147 tests, 142 passed and 5 skipped.
+openspec.cmd validate --all --strict: 4 passed.
+git diff --check: passed.
+
+Notes:
+The qualified usage schema covers Codex CLI 0.166.0. No inference was
+started by qualification. C6 owns launch grants and the capture lifecycle.
+Repeat full discovery outside the restricted sandbox before integrating.

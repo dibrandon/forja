@@ -66,8 +66,8 @@ autorizados y sin copiar las salidas privadas.
 `tests/test_mission_quota.py`, `tests/test_mission_codex.py`,
 `tests/fixtures/mission_codex.py`.
 
-- [ ] 5.1 Reusar Quota Monitor y aplicar umbrales de misión adicionales. Verificar con `python -X utf8 -m unittest tests.test_mission_quota` códigos 0/1/2, reserva, dato vencido, ventana exigida ausente y error de observación, con reportes sintéticos que distingan los motivos.
-- [ ] 5.2 Preparar el perfil obligatorio Codex, la invocación por argv/stdin y el parser JSONL de uso. Verificar con `python -X utf8 -m unittest tests.test_mission_codex` argumentos exactos del binario simulado, modelo/esfuerzo requeridos, desactivación de multiagente, límites de captura y contadores válidos, truncados o desconocidos. Cualificar sintaxis y versión del binario nativo autorizado con ayuda local, sin iniciar inferencia.
+- [x] 5.1 Reusar Quota Monitor y aplicar umbrales de misión adicionales. Verificar con `python -X utf8 -m unittest tests.test_mission_quota` códigos 0/1/2, reserva, dato vencido, ventana exigida ausente y error de observación, con reportes sintéticos que distingan los motivos.
+- [x] 5.2 Preparar el perfil obligatorio Codex, la invocación por argv/stdin y el parser JSONL de uso. Verificar con `python -X utf8 -m unittest tests.test_mission_codex` argumentos exactos del binario simulado, modelo/esfuerzo requeridos, desactivación de multiagente, límites de captura y contadores válidos, truncados o desconocidos. Cualificar sintaxis y versión del binario nativo autorizado con ayuda local, sin iniciar inferencia.
 
 **Aceptación:** el perfil falla cerrado con cuota inválida o ejecutable no cualificado. Los
 contadores conservan su fuente, la entrada cacheada es un subconjunto de entrada y los
