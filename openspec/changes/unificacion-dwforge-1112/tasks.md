@@ -15,8 +15,8 @@ se toca OpenSpec, `openspec validate --all --strict`. En PowerShell se puede usa
 **Reserva:** `forja/mission/__init__.py`, `forja/mission/db.py`, `forja/mission/plan.py`,
 `tests/test_mission_db.py`.
 
-- [ ] 1.1 Implementar inicialización, identidad, rutas, apertura de lectura y migraciones transaccionales. Verificar con `python -X utf8 -m unittest tests.test_mission_db` la reapertura, los formatos ajenos o futuros, el rollback de una migración inyectada, la segunda apertura idempotente y que consultar una base ausente no crea archivos.
-- [ ] 1.2 Registrar lotes de tareas y precedencias usando el grafo combinado. Verificar en `tests.test_mission_db` lote válido, prioridad persistente, referencia ausente, duplicado, ciclo, enlace fuera del alcance y rollback sin filas parciales.
+- [x] 1.1 Implementar inicialización, identidad, rutas, apertura de lectura y migraciones transaccionales. Verificar con `python -X utf8 -m unittest tests.test_mission_db` la reapertura, los formatos ajenos o futuros, el rollback de una migración inyectada, la segunda apertura idempotente y que consultar una base ausente no crea archivos.
+- [x] 1.2 Registrar lotes de tareas y precedencias usando el grafo combinado. Verificar en `tests.test_mission_db` lote válido, prioridad persistente, referencia ausente, duplicado, ciclo, enlace fuera del alcance y rollback sin filas parciales.
 
 **Aceptación:** la base reabre con la identidad y los datos originales. La escritura de otro
 plan o un lote inválido deja intacta la anterior. Las pruebas crean sus bases en `tempfile`.
