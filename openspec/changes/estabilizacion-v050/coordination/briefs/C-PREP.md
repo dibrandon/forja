@@ -11,7 +11,7 @@ Lee primero `openspec/changes/estabilizacion-v050/coordination/REGLAS-CODEX.md` 
 2. **Protocolo v2** comparable: misma tarea real pequeña, brazos A (lectura completa) y B
    (handoff estructurado FORJA), orden A,B,B,A, modelo gpt-6.2-sol esfuerzo medium, timeout
    600 s (el de 180 s causó el fallo de E3), sesiones nuevas. Prepara **ya** los cuatro
-   directorios de sesión `research/C/s1`…`s4` (corpus congelado + `brief.md` de cada brazo;
-   s1=A, s2=B, s3=B, s4=A) con salida declarada `respuesta.md`, y la rúbrica en
+   directorios de sesión `research/C/s1`…`s4` (corpus congelado + `TAREA.md` de cada brazo; s1=A, s2=B, s3=B,
+   s4=A; **no modifiques** el `brief.md` fijo que ya existe en cada uno: remite a `TAREA.md`) con salida declarada `respuesta.md`, y la rúbrica en
    `research/C/_sellado/rubrica.json` (la tarea C-SEAL la moverá fuera del alcance antes de
    lanzar). Documenta todo en `research/C/PROTOCOLO-V2.md`. Entrega `research/C/RESULT.md`.
