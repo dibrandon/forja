@@ -90,7 +90,7 @@ inyectados y sin proveedor real.
 **Responsable propuesto:** Codex. **Depende de:** C6.
 **Reserva:** `forja/cli.py`, `forja/mission/cli.py`, `tests/test_mission_cli.py`.
 
-- [ ] 7.1 Exponer todos los subcomandos y rutas del diseño, y conectar resolución y cierre manual con comprobación de evidencias. Verificar con `python -X utf8 -m unittest tests.test_mission_cli tests.test_cli` las rutas predeterminada y explícita, los códigos de salida, la salida de ayuda, los comandos que solo consultan y la compatibilidad con cuota y statusline.
+- [x] 7.1 Exponer todos los subcomandos y rutas del diseño, y conectar resolución y cierre manual con comprobación de evidencias. Verificar con `python -X utf8 -m unittest tests.test_mission_cli tests.test_cli` las rutas predeterminada y explícita, los códigos de salida, la salida de ayuda, los comandos que solo consultan y la compatibilidad con cuota y statusline.
 - [ ] 7.2 Ejecutar el caso mínimo desde `bin/forja`, `bin\forja.cmd` y `python -X utf8 -m forja`. Verificar salida y código del mismo contrato de CLI en Git Bash y PowerShell con misión temporal y pruebas de regresión.
 
 **Aceptación:** los usuarios pueden registrar, inspeccionar, ejecutar, pausar, reanudar,

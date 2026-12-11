@@ -1,4 +1,4 @@
-"""Command line interface: `forja quota ...` and `forja statusline ...`."""
+"""Command line interface for quota, statusline and mission."""
 
 from __future__ import annotations
 
@@ -9,6 +9,7 @@ import time
 from datetime import datetime
 
 from forja import __version__
+from forja.mission.cli import register_mission
 from forja.quota import claude_statusline, doctor, service
 from forja.quota.config import ConfigError, claude_settings_path, forja_home
 from forja.quota.model import EXIT_UNKNOWN, check
@@ -146,6 +147,7 @@ def build_parser() -> argparse.ArgumentParser:
     sl.add_argument("action", nargs="?", choices=["run", "install", "uninstall", "status", "command"],
                     help="run (por defecto, lo invoca Claude Code), install, uninstall, status, command")
     sl.set_defaults(func=cmd_statusline)
+    register_mission(sub)
     return parser
 
 
