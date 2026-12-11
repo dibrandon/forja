@@ -78,8 +78,8 @@ ausentes quedan desconocidos.
 **Responsable propuesto:** Codex. **Depende de:** C2–C5.
 **Reserva:** `forja/mission/runner.py`, `tests/test_mission_runner.py`.
 
-- [ ] 6.1 Componer lock, selección, handoff, cuota, permisos de un solo uso, proceso y cierre del intento. Verificar con `python -X utf8 -m unittest tests.test_mission_runner` que 1/2 de cuota impiden lanzar y consumir intento, una segunda admisión Codex requiere nueva concesión, una referencia obsoleta bloquea y se descarta un cierre tardío.
-- [ ] 6.2 Integrar recuperación y drenado con slots acotados, pausa, error terminal y espera manual. Verificar en `tests.test_mission_runner` límites 1 y 2, intervalos concurrentes con raíces disjuntas, espera por solapamiento, tareas registradas durante el ciclo reservadas al siguiente, reintentos y paro sin dejar un proceso propio sin control.
+- [x] 6.1 Componer lock, selección, handoff, cuota, permisos de un solo uso, proceso y cierre del intento. Verificar con `python -X utf8 -m unittest tests.test_mission_runner` que 1/2 de cuota impiden lanzar y consumir intento, una segunda admisión Codex requiere nueva concesión, una referencia obsoleta bloquea y se descarta un cierre tardío.
+- [x] 6.2 Integrar recuperación y drenado con slots acotados, pausa, error terminal y espera manual. Verificar en `tests.test_mission_runner` límites 1 y 2, intervalos concurrentes con raíces disjuntas, espera por solapamiento, tareas registradas durante el ciclo reservadas al siguiente, reintentos y paro sin dejar un proceso propio sin control.
 
 **Aceptación:** el circuito sintético sigue el orden transaccional, conserva entradas y
 resultados, y permite reabrir sin reclamos duplicados. Se puede ejercer con ejecutores
