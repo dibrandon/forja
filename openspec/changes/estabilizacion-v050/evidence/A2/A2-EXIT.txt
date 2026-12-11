@@ -1,0 +1,1 @@
+2026-12-11T22:16:55 openspec/changes/estabilizacion-v050/validation/a2_run.py exit=1 (0 PASS, 1 FAIL, 2 no concluyente)

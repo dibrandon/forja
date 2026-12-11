@@ -1,0 +1,162 @@
+{
+  "schema": "forja.a2/1",
+  "timestamp": "2026-12-11T21:16:54.541488+00:00",
+  "mission_id": "a2-referencia-obsoleta",
+  "commands": [
+    {
+      "name": "SHA de FORJA",
+      "argv": [
+        "git",
+        "--no-optional-locks",
+        "rev-parse",
+        "--verify",
+        "HEAD"
+      ],
+      "cwd": "D:\\dev\\worktrees\\forja-estabilizacion",
+      "exit": 0,
+      "stdout": "1b766f9ca9b52cb7efa8a3fa5aade91553c9b4f4\n",
+      "stderr": ""
+    },
+    {
+      "name": "Git temporal",
+      "argv": [
+        "git",
+        "--no-optional-locks",
+        "init",
+        "--template=",
+        "."
+      ],
+      "cwd": "D:\\dev\\worktrees\\forja-estabilizacion\\openspec\\changes\\estabilizacion-v050\\evidence\\A2\\a2-odsv3y8a\\git",
+      "exit": 0,
+      "stdout": "Initialized empty Git repository in D:/dev/worktrees/forja-estabilizacion/openspec/changes/estabilizacion-v050/evidence/A2/a2-odsv3y8a/git/.git/\n",
+      "stderr": "hint: Using 'master' as the name for the initial branch. This default branch name\nhint: is subject to change. To configure the initial branch name to use in all\nhint: of your new repositories, which will suppress this warning, call:\nhint: \nhint: \tgit config --global init.defaultBranch <name>\nhint: \nhint: Names commonly chosen instead of 'master' are 'main', 'trunk' and\nhint: 'development'. The just-created branch can be renamed via this command:\nhint: \nhint: \tgit branch -m <name>\n"
+    },
+    {
+      "name": "Commit sintético",
+      "argv": [
+        "git",
+        "--no-optional-locks",
+        "-c",
+        "user.name=FORJA A2",
+        "-c",
+        "user.email=a2@example.invalid",
+        "-c",
+        "commit.gpgsign=false",
+        "commit",
+        "--allow-empty",
+        "-m",
+        "Base sintética de A2"
+      ],
+      "cwd": "D:\\dev\\worktrees\\forja-estabilizacion\\openspec\\changes\\estabilizacion-v050\\evidence\\A2\\a2-odsv3y8a\\git",
+      "exit": 0,
+      "stdout": "[master (root-commit) 02e6d9d] Base sintética de A2\n",
+      "stderr": ""
+    },
+    {
+      "name": "SHA de la misión",
+      "argv": [
+        "git",
+        "--no-optional-locks",
+        "rev-parse",
+        "--verify",
+        "HEAD"
+      ],
+      "cwd": "D:\\dev\\worktrees\\forja-estabilizacion\\openspec\\changes\\estabilizacion-v050\\evidence\\A2\\a2-odsv3y8a\\git",
+      "exit": 0,
+      "stdout": "02e6d9dad73360afe1377ed91ccfc09f449b0e55\n",
+      "stderr": ""
+    },
+    {
+      "name": "Inicialización",
+      "argv": [
+        "C:\\Python314\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\dev\\worktrees\\forja-estabilizacion\\bin\\forja.py",
+        "mission",
+        "--db",
+        "D:\\dev\\worktrees\\forja-estabilizacion\\openspec\\changes\\estabilizacion-v050\\evidence\\A2\\a2-odsv3y8a\\mission.sqlite3",
+        "init",
+        "a2-referencia-obsoleta",
+        "--manifest",
+        "D:\\dev\\worktrees\\forja-estabilizacion\\openspec\\changes\\estabilizacion-v050\\evidence\\A2\\a2-odsv3y8a\\manifest.json"
+      ],
+      "cwd": "D:\\dev\\worktrees\\forja-estabilizacion\\openspec\\changes\\estabilizacion-v050\\evidence\\A2\\a2-odsv3y8a",
+      "exit": 2,
+      "stdout": "",
+      "stderr": "forja mission init: La base debe quedar fuera de un árbol de Git\r\n"
+    }
+  ],
+  "points": [
+    {
+      "id": 1,
+      "title": "Detecta el cambio",
+      "verdict": "FAIL",
+      "steps": [],
+      "observed": {
+        "motivo": "Comprobación no alcanzada"
+      }
+    },
+    {
+      "id": 2,
+      "title": "Identifica la referencia obsoleta",
+      "verdict": "FAIL",
+      "steps": [],
+      "observed": {
+        "motivo": "Comprobación no alcanzada"
+      }
+    },
+    {
+      "id": 3,
+      "title": "Bloquea X antes de ejecutarla",
+      "verdict": "FAIL",
+      "steps": [],
+      "observed": {
+        "motivo": "Comprobación no alcanzada"
+      }
+    },
+    {
+      "id": 4,
+      "title": "Mantiene Y sin ejecutar",
+      "verdict": "FAIL",
+      "steps": [],
+      "observed": {
+        "motivo": "Comprobación no alcanzada"
+      }
+    },
+    {
+      "id": 5,
+      "title": "Informa del motivo del bloqueo",
+      "verdict": "FAIL",
+      "steps": [],
+      "observed": {
+        "motivo": "Comprobación no alcanzada"
+      }
+    },
+    {
+      "id": 6,
+      "title": "Resuelve el bloqueo por el procedimiento autorizado",
+      "verdict": "FAIL",
+      "steps": [],
+      "observed": {
+        "motivo": "Comprobación no alcanzada"
+      }
+    },
+    {
+      "id": 7,
+      "title": "Continúa hasta completar la misión",
+      "verdict": "FAIL",
+      "steps": [],
+      "observed": {
+        "motivo": "Comprobación no alcanzada"
+      }
+    }
+  ],
+  "run_dir": "a2-odsv3y8a",
+  "forja_sha": "1b766f9ca9b52cb7efa8a3fa5aade91553c9b4f4",
+  "mission_base_sha": "02e6d9dad73360afe1377ed91ccfc09f449b0e55",
+  "error": "ValueError: Inicialización: salida 2, se esperaba 0",
+  "verdict": "FAIL"
+}
