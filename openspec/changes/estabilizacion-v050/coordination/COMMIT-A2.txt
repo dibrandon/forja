@@ -1,0 +1,22 @@
+test(mission): add the A2 stale reference validation kit
+
+Context:
+- Direction requires live evidence that a changed handoff reference
+  blocks the consumer and its dependents until the reference is restored.
+
+Changes:
+- Run a temporary Git repository and a P, X, Y mission through the branch CLI.
+- Check the registered digest, blocked admission, dependent wait, operator
+  diagnosis, rejection before restoration and successful resolution afterward.
+- Emit seven verdicts and command transcripts in JSON and Markdown.
+
+Validation:
+- Three A2 tests passed with the real CLI and SQLite and a substituted supervisor.
+- Six OpenSpec items passed strict validation.
+- The sandbox suite ran 206 tests with six skips and three errors in two known
+  subprocess cases. The native run and outside-sandbox suite are pending.
+
+Notes:
+- A2-RUN supplies a local output directory outside Git for the mission database.
+- The validation kit uses synthetic task content and a synthetic Git identity
+  confined to the temporary commit.
