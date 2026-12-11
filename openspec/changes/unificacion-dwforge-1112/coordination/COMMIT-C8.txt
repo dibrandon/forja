@@ -1,0 +1,24 @@
+docs(mission): record the unification decision and operating guide
+
+Context:
+Direction approved local mission orchestration in FORJA under D-021.
+Operators need to locate current authority, run a cycle and preserve data on rollback.
+
+Changes:
+Preserve D-001 as history and record D-021 across the coordination documents.
+Document SQLite state, reservations, quota, manual work, commands and backup.
+Mark OpenSpec tasks 8.1 and 8.2 complete.
+
+Validation:
+Ran the documented PowerShell blocks against a temporary Git working tree
+using read-only metadata. Verified run exits 3/3/0, evidence hash, report,
+and reopening a paused SQLite backup at the same event sequence.
+Checked all 11 subcommand help pages, the rollback tag and git diff --check.
+openspec.cmd validate --all --strict: four valid items.
+python -X utf8 -m unittest discover -s tests -t .: 184 run, six skipped,
+three errors in the two known sandbox process-cleanup tests. The same
+discovery excluding those two methods passed with six skips out of 182.
+
+Notes:
+The full suite outside the sandbox and the stable-version rollback rehearsal
+remain for integration. The worked example used no agent inference.

@@ -102,8 +102,8 @@ conciliar, completar manualmente y reportar desde la entrada habitual.
 **Reserva:** `AGENTS.md`, `README.md`, `docs/DECISIONS.md`, `docs/MISSIONS.md`,
 `docs/COLLABORATION.md`, `handoffs/README.md`, `openspec/config.yaml`.
 
-- [ ] 8.1 Registrar D-021, anotar la sustitución en D-001 conservando su texto y actualizar la descripción y reglas 8 y 10 de AGENTS.md con menciones concordantes en README, COLLABORATION, handoffs y contexto OpenSpec. Verificar por diff que orquestación y cola entran en alcance, las demás exclusiones se conservan y D-009/D-013 mantienen su vigencia.
-- [ ] 8.2 Documentar configuración y comandos, reserva de cuota, coordinación manual, dos ámbitos de autoridad, pausa y rollback con respaldo. Verificar los ejemplos de `docs/MISSIONS.md` del alta al informe en un repositorio temporal y revisar las referencias contra la CLI.
+- [x] 8.1 Registrar D-021, anotar la sustitución en D-001 conservando su texto y actualizar la descripción y reglas 8 y 10 de AGENTS.md con menciones concordantes en README, COLLABORATION, handoffs y contexto OpenSpec. Verificar por diff que orquestación y cola entran en alcance, las demás exclusiones se conservan y D-009/D-013 mantienen su vigencia.
+- [x] 8.2 Documentar configuración y comandos, reserva de cuota, coordinación manual, dos ámbitos de autoridad, pausa y rollback con respaldo. Verificar los ejemplos de `docs/MISSIONS.md` del alta al informe en un repositorio temporal y revisar las referencias contra la CLI.
 
 **Aceptación:** una persona puede retomar una misión consultando los estados vigentes, la
 autoridad y reservas correctas, y volver a la versión estable sin perder SQLite ni evidencias.
