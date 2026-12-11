@@ -47,7 +47,10 @@
 | P · preflight | Claude | hecho | — | feat/unificacion-dwforge · worktrees/forja-unificacion | este archivo | 02993fc | Liberado 11/12 13:25 |
 | A · auditoría comparativa | Codex | hecho | P | idem | `openspec/changes/unificacion-dwforge-1112/coordination/A-*` | 02993fc | Liberado 11/12 13:32 (`cb408fe`) |
 | B · diseño + OpenSpec | Codex (Claude aprueba) | hecho | A | idem | `openspec/changes/unificacion-dwforge-1112/**` | cb408fe | Liberado 11/12 13:44 (`08e9d2c`); aprobado por Claude con 2 ajustes (BRIEF-C-COMUN) |
-| C1…C8 · implementación | Codex (Claude integra) | en curso | B | idem | los de cada bloque en `tasks.md` + `coordination/RESULT-C*`, `COMMIT-C*` | db7cc8e | — |
+| C1…C8 · implementación | Codex (Claude integra) | hecho | B | idem | módulos `forja/mission/*`, `tests/test_mission_*`, docs | db7cc8e | Liberado 11/12 17:45 (`c67e6db`…`00e6747`, 184 pruebas OK) |
+| V1P · V.1 + kits | Codex | hecho | C | idem | `tests/test_mission_workflow.py`, `coordination/validation/*`, `E-PROTOCOLO.md` | 0a29d9d | Liberado 11/12 18:05 (`8312736`, 192 pruebas OK) |
+| V.2 + E · ejecución real | Claude (operador, tarea manual M) | hecho | V1P | runner `8312736`; zona privada `D:\dev\forja-misiones\unificacion-dwforge-1112\` | `coordination/V2-EJECUCION.md`, `E-EJECUCION.md` | 8312736 | Liberado 11/12 18:20 (`91324d4`) |
+| CLOSE · fix de timeout, E 9.3, V.3, V.4 | Codex | en curso | V.2, E | idem | según BRIEF-CLOSE | 91324d4 | — |
 
 ### Estado
 
@@ -63,10 +66,9 @@
   decisión nueva sin reescribir D-001.
 - **Pendiente de decisión:** ninguna.
 - **Bloqueos:** ninguno.
-- **Punto exacto de continuación:** cadena C1→C8 en marcha
-  (`D:\dev\forja-misiones\unificacion-dwforge-1112\run-blocks.sh`, con `COMMIT=1`; registro en
-  `logs/chain.log`). Si se interrumpe: revisar el último `RESULT-C<n>.md`, `git status` y relanzar
-  `COMMIT=1 bash run-blocks.sh C<n> … C8`. Después vienen la revisión de Claude, E y V.
+- **Punto exacto de continuación:** bloque CLOSE en marcha (`COMMIT=1 bash run-blocks.sh CLOSE`).
+  Después, la revisión final de Claude, la actualización de este archivo, el merge `--no-ff` en
+  `main` (local) y HANDOFF-DIRECCION.
 - **Integración por bloque:** el script ejecuta la suite y OpenSpec fuera del sandbox. Si salen
   en verde, hace el commit con `Review: pending`; si salen en rojo, se detiene sin commit.
 - **Cuota observada (11/12 13:15):** Claude 7 d 14 %, 5 h 93 %; Codex 7 d 80 %, 5 h 58 %
@@ -74,6 +76,9 @@
 <!-- forja:end mision-activa -->
 
 ## Historial
+
+- 11/12/2026 18:20 · V.2 real completada (7/7 tareas, 3 Codex, M manual por Claude). E con una pareja válida y la segunda incompleta (timeout de E3 → defecto que se corrige en CLOSE).
+- 11/12/2026 17:45 · C1–C8 integrados; prueba de humo de MISSIONS.md OK.
 
 - 11/12/2026 13:50 · A y B entregados e integrados; diseño aprobado; arranca la implementación.
 - 11/12/2026 13:15 · Claude Code asume la coordinación. Preflight hecho; worktree y tag de
