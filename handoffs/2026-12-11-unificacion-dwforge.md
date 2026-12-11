@@ -45,12 +45,13 @@
 | Bloque | Responsable | Estado | Depende de | Rama · worktree | Archivos reservados | Base SHA | Liberación |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | P · preflight | Claude | hecho | — | feat/unificacion-dwforge · worktrees/forja-unificacion | este archivo | 02993fc | Liberado 11/12 13:25 |
-| A · auditoría comparativa | Codex | pendiente | P | idem | `openspec/changes/unificacion-dwforge-1112/coordination/A-*` | 02993fc | — |
-| B · diseño + OpenSpec | Codex (Claude aprueba) | pendiente | A | idem | `openspec/changes/unificacion-dwforge-1112/**` | — | — |
+| A · auditoría comparativa | Codex | hecho | P | idem | `openspec/changes/unificacion-dwforge-1112/coordination/A-*` | 02993fc | Liberado 11/12 13:32 (`cb408fe`) |
+| B · diseño + OpenSpec | Codex (Claude aprueba) | hecho | A | idem | `openspec/changes/unificacion-dwforge-1112/**` | cb408fe | Liberado 11/12 13:44 (`08e9d2c`); aprobado por Claude con 2 ajustes (BRIEF-C-COMUN) |
+| C1…C8 · implementación | Codex (Claude integra) | en curso | B | idem | los de cada bloque en `tasks.md` + `coordination/RESULT-C*`, `COMMIT-C*` | db7cc8e | — |
 
 ### Estado
 
-- **Hecho:** preflight (11/12 13:15–13:25).
+- **Hecho:** preflight (11/12 13:15–13:18); auditoría A y diseño B integrados (`cb408fe`, `08e9d2c`).
   - FORJA `main` = `origin/main` = `02993fc`, limpio; 63/63 pruebas OK.
   - DW Forge `088d77b` limpio; ningún proceso ni tarea programada de DW Forge.
   - Procesos ajenos activos: piloto reparto-ia (no se toca).
@@ -62,13 +63,18 @@
   decisión nueva sin reescribir D-001.
 - **Pendiente de decisión:** ninguna.
 - **Bloqueos:** ninguno.
-- **Punto exacto de continuación:** lanzar el bloque A
-  (`openspec/changes/unificacion-dwforge-1112/coordination/BRIEF-A.md`).
+- **Punto exacto de continuación:** cadena C1→C8 en marcha
+  (`D:\dev\forja-misiones\unificacion-dwforge-1112\run-blocks.sh`, con `COMMIT=1`; registro en
+  `logs/chain.log`). Si se interrumpe: revisar el último `RESULT-C<n>.md`, `git status` y relanzar
+  `COMMIT=1 bash run-blocks.sh C<n> … C8`. Después vienen la revisión de Claude, E y V.
+- **Integración por bloque:** el script ejecuta la suite y OpenSpec fuera del sandbox. Si salen
+  en verde, hace el commit con `Review: pending`; si salen en rojo, se detiene sin commit.
 - **Cuota observada (11/12 13:15):** Claude 7 d 14 %, 5 h 93 %; Codex 7 d 80 %, 5 h 58 %
   (reinicio a las 16:49).
 <!-- forja:end mision-activa -->
 
 ## Historial
 
-- 11/12/2026 13:25 · Claude Code asume la coordinación. Preflight hecho; worktree y tag de
+- 11/12/2026 13:50 · A y B entregados e integrados; diseño aprobado; arranca la implementación.
+- 11/12/2026 13:15 · Claude Code asume la coordinación. Preflight hecho; worktree y tag de
   rollback creados.
