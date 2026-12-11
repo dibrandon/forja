@@ -1,0 +1,74 @@
+# Misión · Unificación FORJA ← DW Forge (11/12/2026)
+
+<!-- Archivo de misión que se actualiza en su sitio (handoffs/README.md). «Misión activa» es el
+     punto de entrada para «Continúa la misión» y «Asume la coordinación». -->
+
+<!-- forja:start mision-activa -->
+## Misión activa
+
+- **Misión:** descongelación, consolidación y evolución de FORJA como sistema único.
+  - Origen: «ORDEN DE DIRECCIÓN — Descongelación, consolidación y evolución de FORJA»
+    (11/12/2026), adjunta en la conversación. Copia íntegra en
+    `openspec/changes/unificacion-dwforge-1112/coordination/ORDEN-DIRECCION.md`.
+  - Antecedentes: I09 (expediente 05/09) e I10G
+    (`D:\dev\forja-investigaciones\FORJA-INV-GRAFOS-MEMORIA-2026-12-11-i10g\`).
+- **Objetivo:** FORJA será el único sistema de orquestación, coordinación, continuidad y
+  ejecución de agentes. Integrar, sustituir o declarar obsoletas, con justificación, las
+  capacidades útiles de DW Forge (`D:\dev\central-agentes-lab`). Incorporar las mejoras de I09 e
+  I10G. Validar con una misión representativa de principio a fin, sin DW Forge.
+- **Fuera de alcance:**
+  - borrar o modificar DW Forge, ni su repositorio, bases de datos, backups o recursos (la
+    retirada es exclusiva de Dirección);
+  - cambios funcionales en RP2 o interferir con su QA;
+  - LangGraph, Neo4j o GraphRAG;
+  - inventar requisitos del Sprint 4.
+- **Autorización de publicación:** NO. Sin push ni release. La integración en `main` se hace en
+  local con `--no-ff` tras la validación.
+- **Cuota (Dirección):** la autorización extraordinaria de Claude sigue vigente hoy, 11/12, con
+  una reserva semanal mínima del 3 % y reinicio el 12/12 a las 03:00. Codex mantiene sus límites
+  vigentes: reserva QA del 10 %, y por prudencia no se lanzan ejecuciones nuevas por debajo del
+  30 % semanal.
+- **OpenSpec:** `unificacion-dwforge-1112` (lo crea el bloque B).
+- **Coordinador vigente:** Claude Code (Opus 5.5) desde el 11/12/2026 13:15.
+- **Base:** `main` en `02993fc` (v0.4.0-rc.1). Punto de rollback: tag local
+  `pre-unificacion-20261211`.
+- **Topología:**
+  - `D:\dev\forja` se queda en `main` como versión estable y supervisora (cuota, lanzador);
+  - el desarrollo va en el worktree `D:\dev\worktrees\forja-unificacion`, rama
+    `feat/unificacion-dwforge`;
+  - Codex escribe sin commits y Claude los materializa (contingencia de GIT-WORKFLOW §8).
+  - Desviación anotada: el handoff canónico vive en este worktree y no en el principal, porque
+    la orden exige que la versión estable no se modifique a sí misma (§11).
+
+### Bloques y reservas
+
+| Bloque | Responsable | Estado | Depende de | Rama · worktree | Archivos reservados | Base SHA | Liberación |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| P · preflight | Claude | hecho | — | feat/unificacion-dwforge · worktrees/forja-unificacion | este archivo | 02993fc | Liberado 11/12 13:25 |
+| A · auditoría comparativa | Codex | pendiente | P | idem | `openspec/changes/unificacion-dwforge-1112/coordination/A-*` | 02993fc | — |
+| B · diseño + OpenSpec | Codex (Claude aprueba) | pendiente | A | idem | `openspec/changes/unificacion-dwforge-1112/**` | — | — |
+
+### Estado
+
+- **Hecho:** preflight (11/12 13:15–13:25).
+  - FORJA `main` = `origin/main` = `02993fc`, limpio; 63/63 pruebas OK.
+  - DW Forge `088d77b` limpio; ningún proceso ni tarea programada de DW Forge.
+  - Procesos ajenos activos: piloto reparto-ia (no se toca).
+  - Identidad `dibrandon` verificada (`git var`, `gh auth status`).
+- **Pendiente:** A → B → revisión de Claude → implementación (C…) → validación integral → I09 e
+  I10G → inventario de retirada, rollback y handoff final.
+- **Evidencias:** línea base de pruebas: 63 OK en `02993fc`, 11/12 13:15.
+- **Decisiones:** la unificación sustituye a D-001 (Dirección, 11/12/2026); se registrará como
+  decisión nueva sin reescribir D-001.
+- **Pendiente de decisión:** ninguna.
+- **Bloqueos:** ninguno.
+- **Punto exacto de continuación:** lanzar el bloque A
+  (`openspec/changes/unificacion-dwforge-1112/coordination/BRIEF-A.md`).
+- **Cuota observada (11/12 13:15):** Claude 7 d 14 %, 5 h 93 %; Codex 7 d 80 %, 5 h 58 %
+  (reinicio a las 16:49).
+<!-- forja:end mision-activa -->
+
+## Historial
+
+- 11/12/2026 13:25 · Claude Code asume la coordinación. Preflight hecho; worktree y tag de
+  rollback creados.
