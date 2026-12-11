@@ -159,6 +159,59 @@ class WindowsProcessTests(unittest.TestCase):
             self.assertEqual(_winapi.WaitForSingleObject(handle, 0), _winapi.WAIT_OBJECT_0)
         self.assertIs(process.prove_end(self.attempt), True)
 
+    def test_shell_timeout_is_certain_when_job_empties_before_root_signal(self):
+        import _winapi
+
+        from forja.mission import process_windows
+        from forja.mission.db import init_mission
+        from forja.mission.plan import add_tasks
+        from forja.mission.runner import run_mission
+        from forja.mission.store import MissionStore
+
+        mission = "timeout-test"
+        db = self.root / "mission.sqlite3"
+        (self.root / "handoff.md").touch()
+        base = "1" * 40
+        init_mission(db, mission, {
+            "project_root": str(self.root), "scope_root": ".", "handoff_path": "handoff.md",
+            "base_sha": base,
+        })
+        marker = self.root / "child"
+        add_tasks(db, mission, [{
+            "id": "A", "block_id": "CLOSE", "base_sha": base, "executor": "shell",
+            "agent": "shell", "idempotent": True, "max_attempts": 1,
+            "config": {"argv": fixture.command("stay", marker), "cwd": ".",
+                       "write_root": ".", "timeout": 1},
+        }])
+        wait = process_windows._wait
+        finished = process_windows._finished
+
+        def delay_root_signal(job, child, parent, captures, timeout):
+            # El Job y su contabilidad son reales. Solo se retrasa la señal observada.
+            with patch.object(process_windows, "_finished",
+                              side_effect=lambda handle: handle != child and finished(handle)):
+                result = wait(job, child, parent, captures, timeout)
+            self.assertEqual(process_windows._active_processes(job), 0)
+            return result
+
+        def execute(command, receipt, qualification):
+            self.assertTrue(qualification.qualified, qualification)
+            request = fixture.request(command.cwd, receipt, command.argv)
+            request["timeout"] = command.timeout
+            with patch.object(process_windows, "_wait", side_effect=delay_root_signal):
+                return process_windows._supervise(request, _winapi.GetCurrentProcess())
+
+        store = MissionStore(db, mission)
+        code = run_mission(store, execute=execute)
+        self.assertTrue(marker.exists())
+        with store.read() as conn:
+            state = conn.execute("SELECT state, block_reason FROM task").fetchone()
+            attempt = conn.execute("SELECT state, reason, process_receipt FROM attempt").fetchone()
+        self.assertEqual(tuple(state), ("failed", None))
+        self.assertEqual(tuple(attempt)[:2], ("failed", "Timeout y árbol cerrado"))
+        self.assertEqual(process._read_receipt(attempt["process_receipt"]), process._ENDED)
+        self.assertEqual(code, 1)
+
     def test_runner_dies_after_create_and_tree_is_confirmed_closed(self):
         import _winapi
 

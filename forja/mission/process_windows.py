@@ -293,13 +293,15 @@ def _wait(job, child, parent, captures, timeout):
     # Los únicos escritores viven dentro del Job, ya vacío. Se drena el remanente.
     while sum(stream.read() for stream in captures):
         pass
-    if not _finished(child):
-        return process.ProcessResult("error", None, "El proceso raíz aún no está señalado")
-    exit_code = _winapi.GetExitCodeProcess(child)
+    # La contabilidad del Job acredita el cierre del árbol. La señal del proceso
+    # raíz puede llegar después y solo se usa para consultar su código de salida.
+    exit_code = _winapi.GetExitCodeProcess(child) if _finished(child) else None
     if stopped == "timed_out":
         return process.ProcessResult(stopped, True, "Timeout y árbol cerrado", exit_code)
     if stopped == "interrupted":
         return process.ProcessResult(stopped, True, "Runner terminado y árbol cerrado", exit_code)
+    if exit_code is None:
+        return process.ProcessResult("error", True, "Árbol cerrado sin código de salida confirmado")
     return process.ProcessResult("exited", True, f"Proceso terminado con código {exit_code}", exit_code)
 
 

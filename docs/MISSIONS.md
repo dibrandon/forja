@@ -197,6 +197,10 @@ if ($referencia.status -ne 'current' -or
 El último ciclo devuelve 0. El informe queda en `$db.private\informe.md`, con ambas
 tareas completadas y sus evidencias.
 
+```powershell
+Get-Content -Encoding UTF8 -LiteralPath (Join-Path "$db.private" 'informe.md')
+```
+
 ## Pausa y vuelta a la versión estable
 
 1. El coordinador registra el motivo y el punto de continuación en «Misión activa».

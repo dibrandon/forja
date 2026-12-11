@@ -52,11 +52,15 @@ Usa el runner validado, el mismo binario nativo autorizado para todo E y un dire
 privado nuevo. `--review-out` permite preparar la rúbrica en un destino privado distinto
 del entorno usado para las cuatro sesiones.
 
+El ejemplo resuelve el binario del paquete npm global en Windows x64 con prefijo
+predeterminado. Si cambia la instalación, ajusta la ruta al binario nativo autorizado.
+
 ```powershell
 $kit = 'openspec/changes/unificacion-dwforge-1112/coordination/validation/e_setup.py'
 $out = Join-Path ([IO.Path]::GetTempPath()) "forja-e-$([guid]::NewGuid())"
 $review = Join-Path ([IO.Path]::GetTempPath()) "forja-e-review-$([guid]::NewGuid())"
-$codex = (Get-Command codex.exe -CommandType Application -ErrorAction Stop).Source
+$native = '@openai\codex\node_modules\@openai\codex-win32-x64\vendor\x86_64-pc-windows-msvc\bin\codex.exe'
+$codex = (Resolve-Path -LiteralPath (Join-Path $env:APPDATA "npm\node_modules\$native") -ErrorAction Stop).Path
 python -B -X utf8 $kit --out $out --review-out $review --codex $codex
 if ($LASTEXITCODE -ne 0) { throw 'Falló la preparación de E' }
 Get-FileHash -LiteralPath (Join-Path $review 'rubrica.json') -Algorithm SHA256

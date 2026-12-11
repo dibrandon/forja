@@ -1,0 +1,27 @@
+fix(mission): confirm Windows timeout with an empty Job Object
+
+Context:
+The E3 timeout emptied the Windows Job before the root process handle
+was signaled. FORJA blocked the task even though the tree had ended.
+CLOSE also records the E and V findings for the unification review.
+
+Changes:
+Use the Job's accounting to confirm termination and read the root exit
+code only when available. Add a shell timeout regression. Document the
+native npm Codex binary and UTF-8 report reading on Windows. Score the
+blind E outputs, rehearse rollback and consolidate V and the inventory.
+
+Validation:
+Reproduced blocked/process_uncertain with the new regression before the
+fix. The process and workflow suites passed all 22 tests after the fix.
+Full discovery ran 193 tests, with 6 skips and 3 errors in the 2 known
+quota subprocess tests in the sandbox. The same discovery excluding
+those 2 test IDs ran 191 tests, with 6 skips and no errors.
+OpenSpec strict validation passed 4 items. Git diff --check passed.
+A local clone restored the stable tag. Offline quota read a synthetic
+cache and the paused SQLite backup preserved evidence, handoff and report.
+
+Notes:
+E remained inconclusive with one valid pair. V has three partial criteria.
+The full suite outside the sandbox, final review and handoff remain pending.
+Direction owns the retention and retirement decision.

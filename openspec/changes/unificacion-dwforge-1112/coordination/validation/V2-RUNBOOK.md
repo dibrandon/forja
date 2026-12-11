@@ -7,10 +7,15 @@ cuota vigentes. Conserva bases, salidas, capturas y observaciones de cuota en pr
 
 ## Preparar el caso
 
+Con la instalación global npm en Windows x64, usa el binario del paquete de plataforma
+bajo el prefijo global de npm. El ejemplo usa el prefijo predeterminado. Si cambian el
+prefijo, la arquitectura o la distribución, ajusta la ruta al binario nativo autorizado.
+
 ```powershell
 $kit = 'openspec/changes/unificacion-dwforge-1112/coordination/validation/v2_setup.py'
 $out = Join-Path ([IO.Path]::GetTempPath()) "forja-v2-$([guid]::NewGuid())"
-$codex = (Get-Command codex.exe -CommandType Application -ErrorAction Stop).Source
+$native = '@openai\codex\node_modules\@openai\codex-win32-x64\vendor\x86_64-pc-windows-msvc\bin\codex.exe'
+$codex = (Resolve-Path -LiteralPath (Join-Path $env:APPDATA "npm\node_modules\$native") -ErrorAction Stop).Path
 python -B -X utf8 $kit --out $out --codex $codex
 if ($LASTEXITCODE -ne 0) { throw 'Falló la preparación de V.2' }
 $python = python -X utf8 -c "import sys; print(sys.executable)"
