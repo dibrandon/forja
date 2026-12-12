@@ -114,13 +114,29 @@ Si una tarea no idempotente agota su timeout y el supervisor acredita el cierre 
 árbol, queda bloqueada por `effect_uncertain`. En ese caso el ciclo devuelve 2
 (antes devolvía 1).
 
-Al aparecer un bloqueo, el ciclo cierra la admisión y drena lo que ya admitió.
-Comprueba el motivo antes de resolver. Si se perdió o modificó una referencia, restaura
-el archivo cuyo hash se registró o acuerda un plan nuevo. Tras una caída, el siguiente
-ciclo concilia primero los intentos huérfanos. FORJA reintenta automáticamente solo
-cuando el árbol ha terminado, el efecto admite repetición y quedan intentos. Para un
-efecto incierto, adjunta la evidencia de reconciliación dentro del alcance de escritura
-de la tarea. Si se desconoce el fin del árbol, conserva el bloqueo hasta acreditarlo.
+## Abrir y continuar un ciclo
+
+1. Coteja «Misión activa» con Git y `status` sobre la base de esa misión. Comprueba
+   la versión y el SHA del lanzador autorizado, las raíces, la cuota y las reservas
+   vigentes. Apunta cada comando a la misma base mediante `--db` si usas una ruta
+   explícita. Si hay tareas Codex, concede solo los IDs autorizados para el ciclo.
+2. Ejecuta `run` y revisa su código y `status`. Al aparecer un bloqueo, el ciclo
+   cierra la admisión y drena lo ya admitido. Si espera una tarea manual, consulta
+   `handoff`, coteja las referencias y cierra con `complete` cuando estén listas
+   las salidas. Para el relevo, exporta `report` y registra el punto de continuación
+   en «Misión activa».
+3. Resuelve según la causa antes de abrir otro ciclo. Si está pausada, `resume` abre
+   la admisión y un `run` posterior inicia el ciclo.
+
+| Causa | Acción del operador |
+| --- | --- |
+| `evidence` | Consulta `handoff` y `report` para localizar la referencia y el motivo. Recupera el archivo en la ruta registrada y coteja su SHA-256. Si el ejecutor llegó a arrancar, revisa sus efectos y salidas antes de resolver. `resolve ID TASK --reason TEXT` vuelve a cotejar los insumos y, en ese caso, las salidas declaradas. Si cambió el insumo legítimo, acuerda un plan revisado con el coordinador. |
+| `quota` | Si se recuperan las ventanas exigidas, ejecuta `resolve` para reevaluar la admisión y concede el intento en un ciclo nuevo. Si una base antigua quedó registrada con una política inválida, conserva su historial y prepara una base nueva con el plan y la política corregidos, con autorización del coordinador. |
+| `effect_uncertain` / `process_uncertain` | Tras una caída, el siguiente ciclo concilia primero los intentos huérfanos. Los reintentos automáticos requieren árbol cerrado, efecto idempotente e intentos disponibles. Para resolver un efecto incierto, documenta la reconciliación dentro de la raíz de escritura y adjúntala con `resolve --evidence`. Si el cierre del árbol sigue incierto, mantén el bloqueo hasta acreditarlo. |
+
+El cotejo de un insumo se repite antes de iniciar el ejecutor y tras recoger salidas.
+Si el motor ya reclamó un intento cuando detecta la obsolescencia, conserva ese
+intento y el límite configurado. [Evidencia de la candidata](RELEASE-v0.5.0-rc.1.md)
 
 ## Ejemplo en PowerShell
 
@@ -221,18 +237,22 @@ Get-Content -Encoding UTF8 -LiteralPath (Join-Path "$db.private" 'informe.md')
    secuencia de evento, versión de FORJA y raíces originales. Conserva las rutas
    relativas y coteja los SHA-256 de las copias con los originales y, para evidencias
    registradas, con los digests de la misión. Registra cualquier discrepancia.
-3. Antes de integrar la unificación, usa el FORJA estable separado. En esta misión
-   es `D:\dev\forja` en la base `02993fc`. Tras la integración, el integrador
-   autorizado puede preparar un checkout separado del tag local
-   `pre-unificacion-20261211` o revertir el merge con `git revert -m 1 <merge>`,
-   según el [flujo Git](GIT-WORKFLOW.md). Mantén cerrada la base nueva en la versión
-   estable. Concilia «Misión activa» con el informe y sigue por cuota y coordinación
-   manual. Ni el rollback ni una pausa liberan reservas.
-4. Para volver a la versión con cola, consulta una copia compatible con `status`,
-   verifica pausa, identidad, secuencia y raíces registradas y contrasta handoff,
-   hashes y efectos inciertos con «Misión activa». Si cambiaron las raíces, concílialas
-   antes de operar. Usa una sola base como instancia de ejecución. Cuando haya
-   autorización, `resume` levanta la pausa y un `run` separado inicia el ciclo.
+3. Para volver desde `v0.5.0-rc.1`, el integrador autorizado prepara un checkout
+   separado de `pre-estabilizacion-20261211` y comprueba que apunta a
+   `15fcfd6731494165f7648782d03fedf2fcb155d0`. Ese SHA incluye `mission`.
+   Si el objetivo es volver también antes de la unificación, usa
+   `pre-unificacion-20261211` (`02993fc`) para cuota y coordinación manual.
+   Si corresponde revertir una integración en Git, sigue el
+   [flujo Git](GIT-WORKFLOW.md) con el integrador. Conserva el checkout candidato
+   y la base original pausada mientras compruebas el retorno.
+4. Comprueba una copia del respaldo con `status --json` del lector compatible.
+   Coteja pausa, identidad, secuencia, raíces, handoff, hashes y efectos inciertos con
+   «Misión activa». Ante una incompatibilidad, conserva el original y coordina por
+   archivos hasta recuperar un lector compatible. Si se restaura la cola, conserva
+   su área privada y concilia cualquier cambio de rutas antes de operar. Mantén una
+   sola base operativa. El coordinador registra el ejecutable aprobado y el punto
+   de continuación, conservando las reservas vigentes. Solo tras la autorización,
+   ejecuta `resume` y después `run` por separado.
 
 Este ejemplo respalda una base ya pausada y drenada a un archivo nuevo junto al original.
 Comprueba integridad y claves foráneas antes de consultar la copia en solo lectura.

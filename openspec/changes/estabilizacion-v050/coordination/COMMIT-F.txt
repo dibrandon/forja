@@ -1,0 +1,26 @@
+docs(release): prepare FORJA v0.5.0-rc.1
+
+Context:
+- The previous local candidate and the unification retained the 0.3.0
+  runtime identifier. Phase F prepares the stabilization candidate.
+
+Changes:
+- Set the runtime version to the PEP 440 value 0.5.0rc1 and record its
+  lineage in the changelog.
+- Document checkout installation, controlled updates, cycle operation
+  and rollback to the verified pre-stabilization reference.
+- Summarize the verification matrix, test status, remaining work and
+  the legacy retirement inventory using the integrated evidence.
+
+Validation:
+- The Python import and PowerShell launcher report 0.5.0rc1.
+- Mission help, offline quota and strict OpenSpec validation passed.
+- The focused mission and validation kit suite ran 93 cases with
+  five skips. The full sandbox suite ran 218 cases with six skips
+  and reproduced three errors across two known subprocess tests.
+  The A2-RUN3 integration passed with three skips before Phase F.
+
+Notes:
+- A1 establishes functional independence for the audited Python
+  path. OS isolation and native Codex I/O remain unverified.
+- Acceptance, the final integration run and publication are pending.
