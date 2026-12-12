@@ -9,6 +9,7 @@ import time
 from datetime import datetime
 
 from forja import __version__
+from forja.change.cli import register_change
 from forja.mission.cli import register_mission
 from forja.quota import claude_statusline, doctor, service
 from forja.quota.config import ConfigError, claude_settings_path, forja_home
@@ -148,6 +149,7 @@ def build_parser() -> argparse.ArgumentParser:
                     help="run (por defecto, lo invoca Claude Code), install, uninstall, status, command")
     sl.set_defaults(func=cmd_statusline)
     register_mission(sub)
+    register_change(sub)
     return parser
 
 

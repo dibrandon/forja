@@ -1,0 +1,331 @@
+"""Comandos de especificaciones y sincronización de FORJA."""
+
+from __future__ import annotations
+
+import argparse
+from collections import Counter
+import json
+from pathlib import Path
+import sys
+
+from forja.mission import MissionError
+from forja.mission.db import mission_path, validate_id, validate_sha
+
+from . import openspec, tasks
+
+
+def _json(value) -> str:
+    return json.dumps(value, indent=2, ensure_ascii=False) + "\n"
+
+
+def _emit(result) -> int:
+    print(result.stdout, end="")
+    print(result.stderr, end="", file=sys.stderr)
+    return result.returncode
+
+
+def _setup(args) -> int:
+    pin = openspec.read_pin()
+    errors = []
+    node = None
+    try:
+        node = openspec.probe_node()
+        openspec.check_node(node, pin)
+    except openspec.OpenSpecError as exc:
+        errors.append(str(exc))
+
+    installed = False
+    if not args.check and not errors:
+        try:
+            installed = openspec.install_managed(pin, node)
+        except (openspec.OpenSpecError, OSError) as exc:
+            errors.append(str(exc))
+    installation, rejected = openspec.resolve_installation(pin)
+    if installation is None:
+        errors.append(f"OpenSpec {pin.version} no está disponible. Ejecuta forja setup")
+    if args.json:
+        print(_json({
+            "version": pin.version,
+            "node": {"path": str(node.path), "version": node.version} if node else None,
+            "node_engine": pin.node_engine,
+            "installation": {"path": str(installation.path), "source": installation.source}
+            if installation else None,
+            "managed_path": str(pin.install_dir),
+            "installed": installed,
+            "rejected": rejected,
+            "errors": errors,
+        }), end="")
+    else:
+        print(f"Node {node.version} · {node.path}" if node else "Node no disponible")
+        print(f"OpenSpec fijado {pin.version} · Node {pin.node_engine}")
+        if installation:
+            print(f"OpenSpec disponible · {installation.source} · {installation.path}")
+        if installed:
+            print(f"Instalación gestionada creada en {pin.install_dir}")
+        for line in rejected + errors:
+            print(line, file=sys.stderr)
+    return int(bool(errors))
+
+
+def _root(value: str | None) -> Path:
+    if value is not None:
+        root = Path(value).resolve(strict=True)
+        if not root.is_dir():
+            raise ValueError(f"La raíz de proyecto no es un directorio: {root}")
+        return root
+    cwd = Path.cwd()
+    return next((path for path in (cwd, *cwd.parents) if (path / ".git").exists()), cwd)
+
+
+def _change_name(value: str) -> str:
+    if value.lower() == "archive":
+        raise ValueError("archive es un directorio reservado de OpenSpec")
+    return validate_id(value, "nombre de cambio")
+
+
+def _task_file(root: Path, name: str) -> Path:
+    path = root / "openspec" / "changes" / _change_name(name) / "tasks.md"
+    if not path.resolve().is_relative_to(root):
+        raise tasks.TaskInputError(f"El archivo de tareas queda fuera del proyecto: {path}")
+    return path
+
+
+def _states(args, name: str) -> dict[str, str] | None:
+    path = mission_path(args.mission or name, args.db)
+    return tasks.task_states(path) if path.exists() else None
+
+
+def _line_numbers(boxes) -> str:
+    return ", ".join(str(box.line) for box in boxes)
+
+
+def _sync(root, args) -> int:
+    document = tasks.TaskFile.read(_task_file(root, args.name))
+    states = _states(args, args.name) if any(box.ids for box in document.checkboxes) else None
+    projection = tasks.project(document, states)
+    if projection.conflicts:
+        print(f"Conflictos en tasks.md, líneas {_line_numbers(projection.conflicts)}", file=sys.stderr)
+        return 2
+    if args.write:
+        projection.apply(document)
+        print(f"Casillas sincronizadas: {len(projection.pending)}")
+        return 0
+    print(f"Casillas pendientes de sincronizar: {len(projection.pending)}")
+    return projection.code
+
+
+def _plan(root, args) -> int:
+    base = validate_sha(args.base_sha)
+    document = tasks.TaskFile.read(_task_file(root, args.name))
+    batch, edits = tasks.plan(document, base)
+    data = _json(batch)
+    if args.output is None:
+        print(data, end="", flush=True)
+    else:
+        output = Path(args.output).resolve()
+        if output == document.path.resolve() or (
+            output.exists() and output.samefile(document.path)
+        ):
+            raise tasks.TaskInputError("--output debe ser distinto de tasks.md")
+        tasks.atomic_write(output, data.encode("utf-8"))
+    if args.write:
+        document.write(edits)
+    return 0
+
+
+def _archive(root, args) -> int:
+    name = _change_name(args.name)
+    runtime = openspec.resolve_openspec()
+    validated = _emit(runtime.run(
+        ["validate", name, "--strict", "--type", "change", "--no-interactive"], cwd=root,
+    ))
+    if validated:
+        return validated
+    document = tasks.TaskFile.read(_task_file(root, name))
+    states = _states(args, name) if any(box.ids for box in document.checkboxes) else None
+    projection = tasks.project(document, states)
+    if projection.incomplete:
+        ids = sorted({task_id for box in projection.incomplete for task_id in box.ids
+                      if states[task_id] != "completed"})
+        print(f"Tareas enlazadas sin completar: {', '.join(ids)}", file=sys.stderr)
+        return 2
+    open_boxes = [box for box in document.checkboxes if not box.ids and not box.checked]
+    if open_boxes:
+        print(f"Casillas abiertas en tasks.md, líneas {_line_numbers(open_boxes)}", file=sys.stderr)
+        return 2
+    projection.apply(document)
+    return _emit(runtime.run(["archive", name, "-y"], cwd=root))
+
+
+def _local_status(root: Path, args, name: str) -> dict:
+    path = _task_file(root, name)
+    document = tasks.TaskFile.read(path) if path.exists() else None
+    states = _states(args, name)
+    boxes = document.checkboxes if document else ()
+    linked = sum(bool(box.ids) for box in boxes)
+    drift = {"available": document is not None, "pending": [], "conflicts": [], "error": None}
+    if document:
+        try:
+            projection = tasks.project(document, states)
+        except tasks.TaskInputError as exc:
+            drift["error"] = str(exc)
+        else:
+            drift["pending"] = [box.line for box in projection.pending]
+            drift["conflicts"] = [box.line for box in projection.conflicts]
+    return {
+        "level": "misión" if states is not None or linked else "cambio",
+        "mission_id": (args.mission or name) if states is not None or linked else None,
+        "queue": dict(sorted(Counter(states.values()).items())) if states is not None else None,
+        "tasks": {"total": len(boxes), "checked": sum(box.checked for box in boxes), "linked": linked,
+                  "drift": drift},
+    }
+
+
+def _status(root, args) -> int:
+    runtime = openspec.resolve_openspec()
+    target = ["--change", _change_name(args.name)] if args.name else ["--all"]
+    result = runtime.run(["status", *target, "--json"], cwd=root)
+    if result.returncode:
+        return _emit(result)
+    print(result.stderr, end="", file=sys.stderr)
+    try:
+        payload = json.loads(result.stdout)
+        changes = [payload] if args.name else payload["changes"]
+        names = [entry["changeName"] for entry in changes]
+        if not isinstance(changes, list) or not all(isinstance(name, str) for name in names):
+            raise TypeError("lista de cambios inválida")
+        if args.name and names != [args.name]:
+            raise ValueError("el cambio devuelto no coincide con el solicitado")
+    except (ValueError, KeyError, TypeError) as exc:
+        raise openspec.OpenSpecError(f"OpenSpec devolvió un estado JSON inesperado: {exc}") from exc
+    if len(changes) > 1 and (args.mission or args.db):
+        raise ValueError("Indica el nombre del cambio para consultar estado con --mission o --db")
+    for entry, name in zip(changes, names):
+        entry["forja"] = _local_status(root, args, name)
+    if args.json:
+        print(_json(payload), end="")
+        return 0
+    if not changes:
+        print("No hay cambios activos")
+    for entry in changes:
+        local = entry["forja"]
+        print(f"{entry['changeName']} · nivel {local['level']}")
+        for artifact in entry.get("artifacts", []):
+            print(f"  {artifact['id']}: {artifact['status']}")
+        if local["queue"] is not None:
+            counts = ", ".join(f"{state} {count}" for state, count in local["queue"].items())
+            print(f"  Cola {local['mission_id']} · {counts or 'sin tareas'}")
+        info = local["tasks"]
+        drift = info["drift"]
+        if drift["available"]:
+            print(f"  Casillas marcadas: {info['checked']}/{info['total']} · enlazadas {info['linked']}")
+            print(f"  Deriva: {len(drift['pending'])} pendientes · {len(drift['conflicts'])} conflictos")
+        else:
+            print("  tasks.md todavía no está disponible")
+        if drift["error"]:
+            print(f"  {drift['error']}")
+    return 0
+
+
+def _delegate(root, args) -> int:
+    command = args.change_command
+    flags = ["--json"] if args.json else []
+    if command == "new":
+        flags = [*(["--description", args.description] if args.description is not None else []), *flags]
+        argv = ["new", "change", _change_name(args.name), *flags]
+    elif command == "list":
+        argv = ["list", *(["--specs"] if args.specs else []), *flags]
+    elif command == "instructions":
+        argv = ["instructions", args.artifact, "--change", _change_name(args.name), *flags]
+    elif command == "show":
+        argv = ["show", validate_id(args.name, "nombre de cambio o spec"), "--no-interactive", *flags]
+        if args.type:
+            argv.extend(["--type", args.type])
+    else:
+        target = ["--all"] if args.all else [validate_id(args.name, "nombre de cambio o spec")]
+        argv = ["validate", *target, "--strict", "--no-interactive", *flags]
+    return _emit(openspec.resolve_openspec().run(argv, cwd=root))
+
+
+def _change(args) -> int:
+    try:
+        return args.handler(_root(args.root), args)
+    except (MissionError, OSError, ValueError, RuntimeError) as exc:
+        print(f"forja change {args.change_command}: {exc}", file=sys.stderr)
+        return 3
+
+
+def _setup_command(args) -> int:
+    try:
+        return _setup(args)
+    except (OSError, ValueError, RuntimeError) as exc:
+        if args.json:
+            print(_json({"errors": [str(exc)]}), end="")
+        else:
+            print(f"forja setup: {exc}", file=sys.stderr)
+        return 1
+
+
+def _passthrough(args) -> int:
+    argv = args.argv[1:] if args.argv[:1] == ["--"] else args.argv
+    try:
+        return _emit(openspec.resolve_openspec().run(argv, cwd=Path.cwd()))
+    except (OSError, ValueError, RuntimeError) as exc:
+        print(f"forja openspec: {exc}", file=sys.stderr)
+        return 3
+
+
+def _common(parser, *, defaults=None):
+    parser.add_argument("--root", metavar="PATH", default=defaults, help="raíz del proyecto")
+    parser.add_argument("--mission", metavar="ID", default=defaults, help="ID de misión (por defecto, el cambio)")
+    parser.add_argument("--db", metavar="PATH", default=defaults, help="ruta de la base SQLite local")
+
+
+def register_change(subparsers):
+    setup = subparsers.add_parser("setup", help="instalar el OpenSpec fijado en FORJA_HOME")
+    setup.add_argument("--check", action="store_true", help="comprobar Node y OpenSpec sin escribir")
+    setup.add_argument("--json", action="store_true", help="mostrar el diagnóstico en JSON")
+    setup.set_defaults(func=_setup_command)
+
+    change = subparsers.add_parser("change", help="operar cambios y especificaciones con FORJA")
+    _common(change)
+    commands = change.add_subparsers(dest="change_command", required=True)
+
+    def command(name, help_text, *, handler=_delegate, named=False, json_flag=False):
+        parser = commands.add_parser(name, help=help_text, description=help_text)
+        _common(parser, defaults=argparse.SUPPRESS)
+        if named:
+            parser.add_argument("name", metavar="NOMBRE")
+        if json_flag:
+            parser.add_argument("--json", action="store_true", help="mostrar la salida en JSON")
+        parser.set_defaults(func=_change, handler=handler)
+        return parser
+
+    command("new", "crear un cambio", named=True, json_flag=True).add_argument("--description", metavar="TEXTO")
+    command("list", "listar cambios o specs", json_flag=True).add_argument("--specs", action="store_true")
+    command("show", "mostrar un cambio o una spec", named=True, json_flag=True).add_argument(
+        "--type", choices=("change", "spec"), help="tipo de artefacto cuando el nombre es ambiguo",
+    )
+    instructions = command("instructions", "obtener la guía de un artefacto", json_flag=True)
+    instructions.add_argument("artifact", metavar="ARTEFACTO")
+    instructions.add_argument("--change", dest="name", metavar="NOMBRE", required=True)
+    command("status", "consultar artefactos, cola y deriva de casillas", handler=_status, json_flag=True).add_argument(
+        "name", nargs="?", metavar="NOMBRE",
+    )
+    validate = command("validate", "validar en modo estricto", json_flag=True)
+    target = validate.add_mutually_exclusive_group(required=True)
+    target.add_argument("name", nargs="?", metavar="NOMBRE")
+    target.add_argument("--all", action="store_true", help="validar todos los cambios y specs")
+    plan = command("plan", "generar un lote de misión desde tasks.md", handler=_plan, named=True)
+    plan.add_argument("--base-sha", required=True, metavar="SHA")
+    plan.add_argument("--output", metavar="PATH", help="guardar el lote JSON (por defecto, salida estándar)")
+    plan.add_argument("--write", action="store_true", help="añadir los enlaces a tasks.md")
+    command("sync", "proyectar el avance de SQLite en tasks.md", handler=_sync, named=True).add_argument(
+        "--write", action="store_true", help="marcar casillas sincronizables",
+    )
+    command("archive", "archivar un cambio validado con todas sus casillas hechas", handler=_archive, named=True)
+
+    diagnostic = subparsers.add_parser("openspec", help="ejecutar el OpenSpec fijado para diagnóstico",
+                                      usage="forja openspec -- ARGS")
+    diagnostic.add_argument("argv", nargs=argparse.REMAINDER, metavar="ARGS")
+    diagnostic.set_defaults(func=_passthrough)
