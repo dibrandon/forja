@@ -1,8 +1,9 @@
 # Colaboración entre Claude Code y Codex
 
 Metodología común. Recupera lo que ya funcionó en Reparto Bike 2 (RP2) y CallejeroCAT antes de
-añadir nada. Desde v0.3.1 incorpora el FIX único (cambio OpenSpec `fix-unico-0812`). Cada
-práctica indica su estado:
+añadir nada. Desde v0.3.1 incorpora el FIX único (cambio `fix-unico-0812`). El ciclo de
+ingeniería (artefactos, niveles y comandos) está en [ENGINEERING.md](ENGINEERING.md); este
+documento trata la coordinación. Cada práctica indica su estado:
 
 - **[V] Verificada**: usada con éxito y con evidencia (commits, informes, pruebas).
 - **[P] Propuesta**: documentada o recomendada, sin uso comprobado.
@@ -32,12 +33,14 @@ práctica indica su estado:
 
 **Proporcionalidad.** [N orden final 12/12, §§11 y 17] La invocación de FORJA por Dirección
 autoriza usarlo dentro del encargo, sin pilotos. Una tarea sencilla se hace directamente, con
-Git y pruebas; la cola, los bloques y los briefs se reservan para el trabajo que los necesite.
+Git y pruebas; la cola, los bloques y los briefs se reservan para el trabajo que los necesite
+([niveles](ENGINEERING.md#proporcionalidad)).
 
 1. Leer AGENTS.md del proyecto y su «Misión activa» (§2.1).
 2. Consultar cuotas: `forja quota status` (detalle en [QUOTA-MONITOR.md](QUOTA-MONITOR.md)). Una
    cifra de cuota anotada en el handoff nunca autoriza lanzar trabajo. [V]
-3. Si el cambio altera comportamiento, proponerlo en OpenSpec (`openspec-propose`). [V]
+3. Si el cambio altera comportamiento, crear el cambio con `forja change new` y redactarlo con la
+   skill `forja` ([ENGINEERING.md](ENGINEERING.md)). [N D-032]
 4. Dividir en bloques con archivos reservados (§3) y decidir quién hace cada uno según
    dependencias y cuota. [V]
 5. Rama propia por bloque; worktree propio si trabajan los dos a la vez (§5). [V]
@@ -332,7 +335,7 @@ el impedimento y se usa una vía legítima; no se buscan rodeos. [V; N punto 05]
 | --- | --- | --- | --- |
 | L0 · normativa esencial | Autoridad, seguridad, prohibiciones, Git, órdenes cortas | AGENTS.md (CLAUDE.md lo importa) | Siempre, al arrancar. Concisa y completa |
 | L1 · estado operativo | Misión, coordinador, reservas, SHA, bloqueos, próximo paso | «Misión activa» | Al iniciar, continuar o relevar; se contrasta con Git |
-| L2 · conocimiento vigente | Requisitos, OpenSpec, arquitectura, decisiones | `openspec/`, `design.md`, DECISIONS, docs del proyecto | Según el bloque |
+| L2 · conocimiento vigente | Requisitos, especificaciones, arquitectura, decisiones | `openspec/`, `design.md`, DECISIONS, docs del proyecto | Según el bloque |
 | L3 · histórico | Historial, informes, auditorías, evidencias, debates, decisiones sustituidas | Historial del handoff, `docs/knowledge`, informes | Bajo demanda |
 
 - **L0 tiene que caber.** Las instrucciones L0 deben caber en el límite efectivo de carga de cada
@@ -349,8 +352,8 @@ el impedimento y se usa una vía legítima; no se buscan rodeos. [V; N punto 05]
 | Normativa, permisos y autoridad | Documentación operativa de FORJA más la autorización de misión de Dirección |
 | Configuración técnica efectiva | Versiones, políticas y registros observados, no solo plantillas |
 | Requisitos de Producto | Fuentes de Producto del proyecto (en RP2, Jira y Confluence) |
-| Diseño técnico | OpenSpec y decisiones técnicas vigentes |
-| Estado operativo | «Misión activa», contrastada con Git |
+| Diseño técnico | `design.md` del cambio y decisiones técnicas vigentes |
+| Estado operativo | «Misión activa», contrastada con Git; tareas e intentos, SQLite ([ENGINEERING](ENGINEERING.md#autoridad-por-tipo-de-información)) |
 | Código, ramas y commits | Git (SHA, local o remoto) |
 | Validación de Desarrollo | Pruebas y evidencias asociadas a su base |
 | Aceptación | Registros de QA y Producto, no resultados de tests |

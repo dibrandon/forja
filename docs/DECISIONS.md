@@ -35,6 +35,10 @@ Una fila por decisión, con fecha y quién la tomó. Las decisiones del responsa
 | D-029 | 12/12/2026 | ETA determinista en `status` y `report` a partir de SQLite (histórico comparable, camino crítico, plazas, esperas de cuota e intervenciones humanas), expresado como intervalo con confianza y motivos, sin modelos ni servicios | Dirección (adenda ETA) | Visibilidad proporcionada del avance |
 | D-030 | 12/12/2026 | Dirección encarga a Codex la recuperación de A1 y la retirada definitiva de DW Forge. Codex ejecuta la eliminación de los recursos de pertenencia exclusiva demostrada tras comprobar la recuperación de permisos y restaurar el respaldo privado. Claude puede colaborar en análisis, documentación y revisión. La orden autoriza el cierre de OpenSpec y la publicación de FORJA | Dirección (orden de retirada del 12/12) | Completar el cierre fundacional y conservar el conocimiento técnico reutilizable |
 | D-031 | 12/12/2026 | Dirección acepta el cierre de la retirada de DW Forge y autoriza formalizar y publicar FORJA v0.5.1 estable. El cierre de DEF-09 conserva la evidencia y los límites de la recuperación de A1. La medición del trabajo directo del coordinador y la mejora del ETA inicial quedan en el backlog | Dirección (aceptación del cierre del 12/12) | Versionar el cierre aceptado y registrar las mejoras observadas |
+| D-032 | 12/12/2026 | FORJA es el único sistema de ingeniería autorizado y puede usar componentes externos internamente. OpenSpec pasa a componente interno gestionado por FORJA (`forja change`, `forja setup`, `forja adopt`). **Sustituye** la regla «OpenSpec no se modifica ni se sustituye» ([prácticas](OPENSPEC-PRACTICES.md)) y matiza D-011 y D-012 donde OpenSpec figure como sistema aparte. Detalle: [ENGINEERING.md](ENGINEERING.md) | Dirección (orden v0.6.0) | Una metodología, una interfaz, una adopción y un ciclo por proyecto |
+| D-033 | 12/12/2026 | Excepción acotada a D-002: Node ≥ 22.20 y el paquete npm `@fission-ai/openspec` 2.2.0, fijado con lockfile e instalado por `forja setup` en `FORJA_HOME`. El código de FORJA sigue en Python estándar | Claude (diseño D2; ámbito autorizado por la orden v0.6.0, §16) | Reutilizar validación, guía de artefactos y fusión de specs sin mantener un fork |
+| D-034 | 12/12/2026 | Proporcionalidad en tres niveles (directo, cambio, misión) y autoridad única del avance: las casillas enlazadas `(forja: ID)` se derivan de SQLite con `forja change sync`; sin enlace rige `tasks.md` | Claude (diseño D1 y D4) | Evitar dos registros del mismo estado |
+| D-035 | 12/12/2026 | El trabajo se mide por clase (motor, ejecutores automáticos, coordinador directo, intervención humana, espera de cuota) y `forja mission start` registra el inicio de una tarea manual | Dirección (orden v0.6.0, §14); diseño D6: Claude | El trabajo directo quedaba fuera del cómputo basado en intentos |
 
 **Vigencia de D-001.** D-021 sustituye la separación estratégica de D-001 desde el 11/12/2026.
 La fila original se conserva como antecedente. DW Forge y sus datos se preservan hasta que
@@ -51,5 +55,8 @@ Dirección decida su retirada.
 | D-028 | D-030 transfiere a Codex la ejecución de la retirada definitiva de DW Forge y fija las comprobaciones previas |
 | D-015 | Vigente. La preferencia de Codex para publicar no bloquea: si no está disponible, publica Claude con la autorización existente |
 | D-016 | Vigente (protección de seguridad): sin permisos globales nuevos |
-| D-002 a D-008, D-010 a D-012, D-014, D-017 a D-020 | Vigentes |
+| D-002 | **Matizada por D-033**: excepción acotada para Node y el paquete fijado de OpenSpec |
+| D-011, D-012 | **Matizadas por D-032**: la adopción la apoya `forja adopt` y OpenSpec no es un sistema aparte |
+| D-003 a D-008, D-010, D-014, D-017 a D-020 | Vigentes |
+| D-032 a D-035 | Vigentes desde v0.6.0 |
 

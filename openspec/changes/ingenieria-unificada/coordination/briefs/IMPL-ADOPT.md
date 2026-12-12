@@ -41,7 +41,7 @@ audit/MATRIZ.md` (C1–C9, R7).
    `templates/project/docs/FORJA.md` gana un bloque `<!-- forja:start version -->` …
    `<!-- forja:end version -->` con versión, SHA y fecha que gestiona `adopt`.
    `templates/project/openspec/config.yaml`: `context` sin decisiones desfasadas (A1 C9), corto,
-   remitiendo a AGENTS.md. Actualiza `templates/README.md`. El texto fuera de los bloques de la
+   remitiendo a AGENTS.md. Actualiza `templates/README.md`. Quita la referencia obsoleta «ADOPTION.md §6» de esa plantilla (el protocolo ya no tiene ese paso; DOC lo reescribió). El texto fuera de los bloques de la
    plantilla de AGENTS.md puede conservar `{{…}}` (lo rellena el agente en la adopción inicial).
 3. **`forja adopt [RUTA] [--apply] [--json] [--allow-protected]`** según D5: modos `nuevo`,
    `openspec`, `actualizacion`, `al-dia`; precondiciones (Git, árbol limpio para `--apply`,
@@ -52,6 +52,12 @@ audit/MATRIZ.md` (C1–C9, R7).
    **solo si** son idénticas byte a byte a las que genera la versión fijada en un directorio
    temporal (`init --tools claude,codex`), bloques `agents`/`claude` insertados al final o
    sustituidos completos (aceptando texto extra tras el identificador en la marca de inicio),
+   **preservación de bloques anteriores:** si un bloque `agents` o `claude` existente difiere del
+   de la plantilla vigente (por ejemplo, los de v0.3.0 con datos del proyecto rellenados), antes
+   de sustituirlo copia su contenido literal a `docs/FORJA.md`, en una sección
+   «## Bloques anteriores preservados por forja adopt» (fecha, archivo, versión registrada y el
+   texto en un bloque de código), y añade a pendientes «trasladar los datos del proyecto del
+   bloque anterior a FORJA.md»; nada se pierde y una segunda ejecución no vuelve a copiarlo;
    `docs/FORJA.md` creado desde la plantilla con los campos que se conocen y `PENDIENTE: …` en el
    resto, o actualizado en su bloque `version` con fila de historial solo si cambia la versión,
    `docs/HANDOFF.md` y `docs/coordination/` de plantilla solo si no existe ningún bloque

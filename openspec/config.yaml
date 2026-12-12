@@ -5,19 +5,14 @@ context: |
   All artifacts must be written in es.
   Keep OpenSpec structural headings and SHALL/MUST keywords in English.
 
-  Proyecto: FORJA, sistema común para el desarrollo asistido por Claude Code y Codex con
-  herramientas deterministas, metodología de colaboración y conocimiento transversal.
-  D-021 incorpora orquestación local con cola SQLite por misión y ciclos finitos iniciados
-  por un operador autorizado. El alcance y las exclusiones se rigen por AGENTS.md.
-  Fuentes de verdad: OpenSpec (cambios y especificaciones de FORJA), Git en `main`
-  (implementación), docs/ (metodología y conocimiento), handoffs/ (continuidad).
-  «Misión activa» rige alcance, autorizaciones, decisiones, bloques y reservas.
-  SQLite rige estados de tareas e intentos encolados. D-009 y D-013 siguen vigentes.
-  Claude Code y Codex tienen la misma responsabilidad; cualquiera puede iniciar una misión.
+  Proyecto: FORJA, sistema común de ingeniería para el desarrollo asistido por Claude Code y Codex.
+  Lee AGENTS.md antes de proponer cambios: rige reglas, autoridad y alcance.
+  Fuentes de verdad: openspec/ (especificaciones y cambios), Git en `main` (implementación),
+  «Misión activa» en handoffs/ (alcance, autorizaciones y reservas), SQLite (tareas encoladas),
+  docs/ (metodología: docs/ENGINEERING.md; decisiones: docs/DECISIONS.md).
   Herramientas: Python y biblioteca estándar; Windows, PowerShell y Git Bash.
   Un dato desconocido se representa como desconocido, nunca con un valor por defecto que
   parezca real. No se declara validado nada que no se haya comprobado.
-  Git: docs/GIT-WORKFLOW.md (ramas, merges --no-ff, commits con Context/Changes/Validation/Notes).
 
 rules:
   proposal:
@@ -30,6 +25,8 @@ rules:
     - No introducir dependencias externas sin justificarlas frente a la biblioteca estándar.
   tasks:
     - Cada tarea termina con la prueba o la comprobación que la verifica.
+    - "En una misión con cola, cada casilla termina en (forja: ID) y no se marca a mano: la marca forja change sync."
+    - Sin cola, tasks.md es la autoridad y el agente marca las casillas al verificarlas.
     - Nunca usar datos privados, registros reales de cuentas ni credenciales como fixtures.
     - Cerrar el cambio con la evidencia en el apartado Validation de los commits y en el handoff.
 
@@ -37,7 +34,8 @@ operations:
   apply:
     guidance:
       - Trabajar en una rama propia (docs/GIT-WORKFLOW.md); dos agentes nunca editan a la vez los mismos archivos.
+      - "No marcar a mano las casillas enlazadas con (forja: ID), aunque la guía genérica lo pida."
       - Si un criterio depende de un dato, una prueba real o una decisión ausente, dejarlo pendiente y nombrarlo.
   archive:
     guidance:
-      - Antes de archivar, comprobar que las tareas marcadas tienen evidencia real y que las limitaciones están documentadas.
+      - Archivar con forja change archive, tras comprobar que las tareas marcadas tienen evidencia real y que las limitaciones están documentadas.
