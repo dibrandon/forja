@@ -4,6 +4,10 @@ Misión `cierre-fundacional`, 12/12/2026. Orden de Dirección §5. Motor en la r
 `feat/cierre-fundacional` (commits `9b224b7`, `d3107d0` y `ab4d65d`). Registros privados en
 `D:\dev\forja-misiones\cierre-fundacional\a1*` (fuera de Git).
 
+La misión posterior `retirada-dwforge` reparó la incidencia de permisos. La
+[auditoría de recuperación](AUDITORIA-RECUPERACION.md) conserva el cotejo y las limitaciones.
+Este informe registra la comprobación de independencia y el estado de A1 en su primera entrega.
+
 ## Veredicto (actualizado tras la pasada elevada del 12/12/2026, 12:05–12:09)
 
 **Independencia de DW Forge demostrada con traza nativa del árbol completo.** Durante la carga
@@ -60,7 +64,7 @@ Registros privados en `D:\dev\forja-misiones\cierre-fundacional\a1\`.
 | Restauración | [HECHO] Tras las tres pasadas, 0 ACE Deny residuales en 87.978 elementos de DW Forge y acceso restablecido. Copia previa de ACL con `icacls /save`. | `a1/deny-user.log`, recorrido de ACL de las 11:31 |
 | Inventario: repositorios, worktrees, bases, MCP, servicios, tareas, accesos, PATH, referencias | [HECHO] Bloque C2 (Codex): sin destinos MCP ni accesos, PATH o procesos que apunten a DW Forge. Servicios y tareas con visibilidad limitada sin elevar. | [retirada/INVENTARIO-FINAL.md](../retirada/INVENTARIO-FINAL.md) |
 | Variables de entorno y ejecutables | [HECHO] Ninguna variable `FORJA_*`, `CLAUDE*` o `ANTHROPIC*` apunta a DW Forge. FORJA resuelve `claude.exe` y `codex.exe` desde sus instalaciones oficiales (extensión de VS Code y npm). | Preflight de la misión |
-| Recorridos previos | [HECHO] A1-RUN3 (estabilización): hook de CPython en todos los Python del árbol, 19/19 arranques trazados y 0 accesos a DW Forge durante la misión. | [A1-EVIDENCIA](../../archive/2026-12-12-estabilizacion-v050/evidence/A1/A1-EVIDENCIA.md) |
+| Recorridos previos | [HECHO] A1-RUN3 (estabilización): hook de CPython en todos los Python del árbol, 19/19 arranques trazados y 0 accesos a DW Forge durante la misión. | [A1-EVIDENCIA](../../2026-12-12-estabilizacion-v050/evidence/A1/A1-EVIDENCIA.md) |
 
 ## Límites, con su causa
 

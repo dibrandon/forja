@@ -1,6 +1,6 @@
 # Matriz de los 16 requisitos de la unificación · actualización del cierre fundacional
 
-Base: [matriz A3 de la estabilización](../../archive/2026-12-12-estabilizacion-v050/validation/MATRIZ-VALIDACION.md).
+Base: [matriz A3 de la estabilización](../../2026-12-12-estabilizacion-v050/validation/MATRIZ-VALIDACION.md).
 Solo se reescriben las filas con evidencia nueva del 12/12/2026; las demás conservan su estado y
 evidencia anteriores.
 

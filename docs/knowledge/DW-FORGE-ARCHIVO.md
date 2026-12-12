@@ -1,0 +1,22 @@
+# DW Forge · Experimentos de ejecución local
+
+**Estado: VALIDADA como evidencia histórica.** Verificación documental del 12/12/2026 sobre DW Forge
+`088d77b89808a763be3d874a330ff079ef1e2c00` y los informes de las versiones v1.1–v1.3. FORJA mantiene
+el índice de recuperación; los árboles, repositorios, colas y expedientes de laboratorio se custodian
+en el respaldo privado de `retirada-dwforge` una vez comprobada su restauración.
+
+| Experimento | Resultado y lección | Código e informe recuperables |
+| --- | --- | --- |
+| Ollama y modelos locales | El transporte nativo `/api/chat` usó Qwen 3.5 4B en la demostración OpenCode, 9B para el worker y Director, y Qwen 2.5 Coder 7B en el ensayo autónomo. Las reservas de memoria y el estado de inferencia incierto controlaban la admisión. Un timeout del cliente no confirma el fin de la generación | `job_executors.py`, `scheduler.py`, `workday.py`, `REPORT_0.3.1.md`, `REPORT_AUTONOMY_02.md`, `DIRECTOR_QWEN_REPORT.md` |
+| Worker v1.1 | Una ejecución real aceptada produjo un parche TypeScript y una verificación independiente. El OpenCode privado recibió un MCP reducido. OpenCode 2.2.5 seguía anunciando `skill` aun denegada; la pasarela quitaba el descriptor y rechazaba llamadas fuera del catálogo | `local_worker.py`, `local_worker_transport.py`, `local_worker_mcp.py`, `local_worker_runner.mjs`, `qualify_local_worker.py`, `REPORT_LOCAL_WORKER_11.md` |
+| Worker de proyecto v1.2 | `bounded_development.v1` fijaba pruebas, snapshots y alcance de edición antes de autorizar. La admisión observada devolvió `ram_wait` al quedar por debajo de 8.192 MiB. Pasaron 320 pruebas y 11 comprobaciones de contención sin modelo. v1.3 documentó una aceptación posterior sobre otra ejecución real | `project_worker.py`, `project_worker_mcp.py`, `qualify_project_worker.py`, `REPORT_PROJECT_WORKER_12.md`, `REPORT_PROJECT_INTEGRATION_13.md` |
+| Integración v1.3 | El ensayo A → integración → B → integración combinó un resultado real ya aceptado y un resultado B simulado. La cola de ensayo y su Git privado se mantuvieron separados de los de uso. La integración usa preimagen y blobs verificados, conserva bytes y actualiza una ref `forge-work`. El diff de presentación había fallado con archivos sin salto final; las regresiones incluyeron cambios de salto final y CRLF/LF | `project_diff.py`, `project_history.py`, `project_integration.py`, `validate_project_integration_13.py`, `REPORT_PROJECT_INTEGRATION_13.md`; colas `worker13-real.sqlite3` e `integration13.TEST.sqlite3` y sus respectivos repositorios |
+| Director Qwen | Dos propuestas reales sobre un perímetro de lectura acotado. La primera quedó en revisión por citas inválidas y la segunda pasó 17 controles mecánicos. La revisión semántica y la ejecución del plan siguieron pendientes. El JSON Schema y la procedencia permiten verificar forma y citas por separado | `director.py`, `director_planning_audit.py`, `director_planning_probe.py`, `DIRECTOR_QWEN_REPORT.md` |
+| Autonomía y Workday | Dos microtareas dependientes de Qwen 2.5 Coder 7B se completaron en un ciclo con verificación Python nueva y artefacto con procedencia y hashes. Workday ensayó la planificación sellada y la recuperación cuando no se conoce el estado de una inferencia | `local_coder.py`, `local_coder_policy.py`, `workday.py`, `workday_resources.py`, `REPORT_AUTONOMY_02.md`, `REPORT_WORKDAY_05.md` |
+| OpenCode administrativo | La prueba histórica creó, autorizó y consultó una tarea real con MCP stdio, herramienta y ciclo acotados, sobre una SQLite de aceptación. Una respuesta extensa agotó el presupuesto del modelo aunque las operaciones ya habían terminado; la evidencia estructurada y SQLite conservaron los resultados | `central_mcp.py`, `opencode_central.py`, `opencode.json`, `OPENCODE_GUIDE.md`, `REPORT_0.3.1.md` |
+
+Para recuperar el código, partir de la ref respaldada y del informe de la misma versión. Para reproducir
+el resultado de una cola histórica, reunir SQLite, ref de su repositorio, snapshots, recibos y verificador
+del mismo expediente. El [inventario de estabilización](../../openspec/changes/archive/2026-12-12-estabilizacion-v050/research/CAP/INVENTARIO-RETIRADA-ACTUALIZADO.md)
+y la [revisión de capacidades](../../openspec/changes/archive/2026-12-12-estabilizacion-v050/research/CAP/CAPACIDADES.md)
+describen la procedencia y los límites de los ensayos, incluida la delegación de laboratorio que quedó sin intentos.

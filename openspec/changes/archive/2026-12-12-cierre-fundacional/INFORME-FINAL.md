@@ -24,13 +24,13 @@ el que Dirección lo invoque.
 | --- | --- |
 | **Implementado y verificado** | Ejecutor `claude`, coordinador con compare-and-swap, `drive`, política de recursos por misión, ETA, esquema v2, guarda de recursión, aislamiento de la sesión padre y caché de cuota de solo lectura. Suite de 235 pruebas OK y pruebas reales (ver Resultados). |
 | **Operativo** | Todo lo anterior, más Quota Monitor, la cola, el ejecutor Codex, la adopción universal y la publicación. |
-| **Limitado** | A1 integral (traza nativa, denegación completa, enlaces simbólicos), pendiente de UAC. Defectos conocidos DEF-01 a DEF-10 ([BACKLOG](../../../docs/BACKLOG.md)), ninguno crítico. |
+| **Limitado** | A1 integral (traza nativa, denegación completa, enlaces simbólicos), pendiente de UAC. Defectos conocidos DEF-01 a DEF-10 ([BACKLOG](../../../../docs/BACKLOG.md)), ninguno crítico. |
 | **Pendiente de Dirección** | Ejecutar `a1_admin.ps1` (una UAC) y, después, la retirada de DW Forge. |
-| **Descartado** | Router inteligente, director avanzado, paneles, servicios residentes, grafos, GraphRAG, Neo4j, LangGraph, nuevos motores y analítica o predicción avanzadas ([BACKLOG](../../../docs/BACKLOG.md)). |
+| **Descartado** | Router inteligente, director avanzado, paneles, servicios residentes, grafos, GraphRAG, Neo4j, LangGraph, nuevos motores y analítica o predicción avanzadas ([BACKLOG](../../../../docs/BACKLOG.md)). |
 
 ## Decisiones ejecutadas
 
-D-022 a D-029 en [DECISIONS](../../../docs/DECISIONS.md), con la tabla de vigencia:
+D-022 a D-029 en [DECISIONS](../../../../docs/DECISIONS.md), con la tabla de vigencia:
 
 - D-022: liberación operativa; la invocación de Dirección autoriza.
 - D-023: Claude es ejecutor automático. **Sustituye a D-009.**
@@ -81,7 +81,7 @@ No hay un motor nuevo. El perfil `claude` se suma a `codex` y `shell` sobre el m
 supervisor, SQLite, evidencias, reintentos y recuperación. El esquema v2 amplía el CHECK de
 ejecutores con el procedimiento documentado de SQLite y deja una copia v1. La coordinación es un
 evento append-only. `drive` es un bucle finito sobre `run`. El ETA es un cálculo de lectura.
-Detalle: [notas de v0.5.0](../../../docs/RELEASE-v0.5.0.md) y [MISSIONS](../../../docs/MISSIONS.md).
+Detalle: [notas de v0.5.0](../../../../docs/RELEASE-v0.5.0.md) y [MISSIONS](../../../../docs/MISSIONS.md).
 
 ## Resultados de pruebas
 
@@ -107,7 +107,7 @@ muestra aleatoria 139 de 300 archivos quedaron ilegibles. No apareció ninguna d
 
 ## Inventario definitivo de retirada
 
-[retirada/](retirada/), preparado por Codex y revisado por Claude:
+[retirada/](retirada), preparado por Codex y revisado por Claude:
 
 - 47 capacidades, cada una con un único destino;
 - inventario de 24 repositorios y 69 archivos SQLite;
@@ -119,7 +119,7 @@ Requisito previo: A1 integral.
 
 ## Coordinación bidireccional y cuotas
 
-Reglas sencillas, sin router ([COLLABORATION §2.1](../../../docs/COLLABORATION.md)):
+Reglas sencillas, sin router ([COLLABORATION §2.1](../../../../docs/COLLABORATION.md)):
 
 1. Coordina quien ya coordina mientras tenga cuota.
 2. Si se interrumpe o se queda sin cuota, el otro agente asume tras comprobar que no hay runner
@@ -165,7 +165,7 @@ costes adicionales ni APIs de pago.
 
 ## Limitaciones y backlog
 
-[BACKLOG](../../../docs/BACKLOG.md):
+[BACKLOG](../../../../docs/BACKLOG.md):
 
 - defectos DEF-01 a DEF-10, ninguno crítico;
 - mejoras de eficiencia del cierre de I09 e I10G;
