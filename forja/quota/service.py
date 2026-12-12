@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+import tempfile
 import time
 import tomllib
 from dataclasses import asdict
@@ -29,8 +31,32 @@ def _codex_config_model(home: Path) -> dict:
             "configured_effort": data.get("model_reasoning_effort")}
 
 
+def _writable(home: Path) -> bool:
+    """True si se puede persistir la caché (falso, p. ej., en un sandbox de solo lectura)."""
+    probe = None
+    try:
+        home.mkdir(parents=True, exist_ok=True)
+        fd, probe = tempfile.mkstemp(prefix=".forja-probe-", dir=home)
+        os.close(fd)
+        target = probe + ".replaced"
+        os.replace(probe, target)  # el sandbox de Codex permite crear pero no reemplazar
+        probe = target
+    except OSError:
+        return False
+    finally:
+        if probe:
+            try:
+                os.unlink(probe)
+            except OSError:
+                pass
+    return True
+
+
 def _cache_observation(home: Path, obs: Observation) -> None:
-    write_json_atomic(home / APPSERVER_CACHE, {"schema": "forja.codex-appserver/1", **asdict(obs)})
+    try:
+        write_json_atomic(home / APPSERVER_CACHE, {"schema": "forja.codex-appserver/1", **asdict(obs)})
+    except OSError:
+        pass  # la observación en vivo sigue siendo válida; solo se pierde la copia de respaldo
 
 
 def _cached_observation(home: Path) -> Observation | None:
@@ -120,6 +146,12 @@ def _query_claude_usage(home: Path, cfg: dict, now: int, command: list[str] | No
             errors.append(f"último intento de /usage fallido ({iso(last_attempt)}): {state['last_error']}")
         notes.append("no se relanzó /usage: intervalo mínimo entre consultas "
                      f"({cfg['claude_usage_min_interval_seconds']:g} s)")
+        return cached, notes, errors
+
+    if not _writable(home):
+        # Sin persistencia no se puede respetar el intervalo mínimo ni la desactivación por
+        # inferencia (D-010): se usa la última observación guardada y no se lanza /usage.
+        notes.append(f"caché de solo lectura ({home}): no se lanzó /usage; se usa la última observación")
         return cached, notes, errors
 
     state["last_attempt_at"] = now
