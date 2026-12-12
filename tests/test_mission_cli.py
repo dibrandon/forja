@@ -195,12 +195,13 @@ class MissionCliTest(unittest.TestCase):
             admit.assert_not_called()
             admit.return_value = {"code": 1, "reason": "reserva"}
             self.assertIn("bloqueo persistente", self.call("run", "demo", "--allow-codex", "all", code=2)[0])
-            self.assertEqual(self.status()["tasks"][0]["block_reason"], "quota")
+            # Un bloqueo por cuota no cierra la admisión: B también se evalúa y se bloquea.
+            self.assertEqual([t["block_reason"] for t in self.status()["tasks"]], ["quota", "quota"])
             self.assertIn("reserva", self.call("resolve", "demo", "A", "--reason", "revisada", code=2)[1])
             admit.return_value = {"code": 0}
             self.call("resolve", "demo", "A", "--reason", "revisada")
-            self.call("run", "demo", code=3)
-            self.assertEqual(admit.call_count, 3)
+            self.call("run", "demo", code=2)
+            self.assertEqual(admit.call_count, 4)
         with self.store.read() as conn:
             self.assertEqual(conn.execute("SELECT COUNT(*) FROM attempt").fetchone()[0], 0)
 

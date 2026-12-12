@@ -114,9 +114,42 @@ def _create_schema(conn: sqlite3.Connection) -> None:
         conn.execute(statement)
 
 
+_EXECUTORS_V1 = "executor IN ('codex', 'shell', 'manual')"
+_EXECUTORS_V2 = "executor IN ('codex', 'claude', 'shell', 'manual')"
+_PAIRS_V1 = "OR (executor = 'manual' AND agent IN ('claude', 'manual')))"
+_PAIRS_V2 = ("OR (executor = 'claude' AND agent = 'claude')\n"
+             "            OR (executor = 'manual' AND agent IN ('claude', 'manual')))")
+
+
+def _claude_executor(conn: sqlite3.Connection) -> None:
+    """v2: admite el ejecutor automático de Claude.
+
+    Solo amplía dos CHECK de la tabla task, sin cambiar el formato en disco. Sigue el
+    procedimiento documentado por SQLite para cambios de esquema que no alteran los datos
+    (writable_schema y schema_version dentro de la transacción de migración); la
+    reconstrucción de la tabla no es posible con claves foráneas activas.
+    """
+    sql = conn.execute("SELECT sql FROM sqlite_schema WHERE type = 'table' AND name = 'task'").fetchone()[0]
+    if sql.count(_EXECUTORS_V1) != 1 or sql.count(_PAIRS_V1) != 1:
+        raise MissionError("El esquema de task no coincide con la versión 1")
+    updated = sql.replace(_EXECUTORS_V1, _EXECUTORS_V2).replace(_PAIRS_V1, _PAIRS_V2)
+    version = conn.execute("PRAGMA schema_version").fetchone()[0]
+    conn.execute("PRAGMA writable_schema = ON")
+    try:
+        conn.execute(
+            "UPDATE sqlite_schema SET sql = ? WHERE type = 'table' AND name = 'task'", (updated,)
+        )
+        conn.execute(f"PRAGMA schema_version = {version + 1}")
+    finally:
+        conn.execute("PRAGMA writable_schema = OFF")
+    issues = [row[0] for row in conn.execute("PRAGMA integrity_check").fetchall()]
+    if issues != ["ok"]:
+        raise MissionError(f"La migración v2 no superó integrity_check: {issues[:3]}")
+
+
 # Una función por versión, en orden. Cada función usa execute para no
 # confirmar implícitamente la transacción que contiene la migración.
-MIGRATIONS = (_create_schema,)
+MIGRATIONS = (_create_schema, _claude_executor)
 IDENTITY_FIELDS = (
     "id", "project_root", "scope_root", "handoff_path", "base_sha", "max_parallel", "quota_policy_json"
 )

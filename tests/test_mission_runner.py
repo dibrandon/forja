@@ -63,7 +63,7 @@ class MissionAdmissionTest(RunnerFixture):
             }
             observe = Mock(return_value=decision)
             self.assertEqual(self.run_cycle(execute, allow_codex=[task_id], observe_quota=observe), 2)
-            observe.assert_called_once_with("codex", {"codex": {"weekly": 30}})
+            observe.assert_called_once_with("codex", {"codex": {"weekly": 30}}, priority=0)
             self.store.resolve(task_id, "caso siguiente", verify=lambda blocked: True)
         self.assertEqual(self.rows("SELECT id FROM attempt"), [])
         self.assertEqual(
@@ -381,18 +381,20 @@ class MissionDrainTest(RunnerFixture):
             self.assertEqual(self.run_cycle(execute), 1)
         self.assertEqual(self.states(), [("A", "failed", None), ("B", "completed", None), ("C", "pending", None)])
 
-    def test_quota_block_drains_an_already_admitted_task(self):
+    def test_quota_block_drains_admitted_work_and_keeps_admitting_others(self):
         self.add(self.task("A", priority=3), self.task("B", agent="codex", root="b", priority=2),
                  self.task("C", root="c", priority=1))
         started = Event()
         blocked = Event()
         real_block = MissionRun.block_candidate
 
-        def observe(provider, policy):
+        def observe(provider, policy, **_):
             self.await_event(started)
             return _QUOTA_OK | {"code": 1, "reason": "reserva protegida"}
 
         def execute(command, receipt, qualification):
+            if command.cwd.name == "c":
+                return _OK
             self.assertEqual(command.cwd.name, "a")
             started.set()
             self.await_event(blocked)
@@ -407,7 +409,8 @@ class MissionDrainTest(RunnerFixture):
 
         with patch.object(MissionRun, "block_candidate", new=block):
             self.assertEqual(self.run_cycle(execute, allow_codex="all", observe_quota=observe), 2)
-        self.assertEqual(self.states(), [("A", "completed", None), ("B", "blocked", "quota"), ("C", "pending", None)])
+        # La cuota de B es una espera de recursos de B: C sigue siendo admisible en el mismo ciclo.
+        self.assertEqual(self.states(), [("A", "completed", None), ("B", "blocked", "quota"), ("C", "completed", None)])
 
     def test_interrupted_admission_drains_worker_before_releasing_lock(self):
         self.add(self.task("A", priority=2), self.task("B", root="b"))

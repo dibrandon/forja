@@ -11,7 +11,7 @@ import string
 import tempfile
 import unicodedata
 
-from . import MissionError
+from . import MissionError, eta
 from .db import _outside_git, local_path, private_directory, read_mission
 from .evidence import evidence_issue
 
@@ -72,6 +72,19 @@ def _count(value):
 
 def _tokens(raw):
     usage = _object(raw)
+    if usage.get("source") == "claude-print-json":
+        fields = {
+            "entrada": "input_tokens",
+            "creación de caché": "cache_creation_input_tokens",
+            "lectura de caché": "cache_read_input_tokens",
+            "salida": "output_tokens",
+        }
+        values = ", ".join(f"{label} {_literal(_count(usage.get(key)))}" for label, key in fields.items())
+        cost = usage.get("estimated_cost_usd")
+        cost = f"{cost:.4f}" if type(cost) in (int, float) else _UNKNOWN
+        return (f"Tokens · {values} · coste estimado de lista {cost} USD (no es un cargo con"
+                f" suscripción) · OAuth {_literal(usage.get('oauth_credential'))}"
+                f" · fuente {_code(usage.get('source'))}")
     fields = {
         "entrada": "input_tokens",
         "entrada en caché": "cached_input_tokens",
@@ -153,12 +166,12 @@ def _snapshot(conn):
            ORDER BY p.seq"""
     ):
         dependencies[row["task_id"]].append(f"{_literal(row['id'])} ({_code(row['state'])})")
-    return mission, tasks, events, attempts, evidence, inputs, dependencies
+    return mission, tasks, events, attempts, evidence, inputs, dependencies, eta.estimate(conn)
 
 
 def render_report(snapshot, *, now=None):
     """Renderiza la instantánea con comprobaciones de archivos posteriores."""
-    mission, tasks, events, attempts, evidence, inputs, dependencies = snapshot
+    mission, tasks, events, attempts, evidence, inputs, dependencies, estimate = snapshot
     sequence = events[-1]["seq"] if events else 0
     date = (now or datetime.now(timezone.utc)).astimezone(timezone.utc).isoformat()
     handoff = Path(mission["handoff_path"]).relative_to(mission["project_root"]).as_posix()
@@ -168,6 +181,8 @@ def render_report(snapshot, *, now=None):
         f"- SHA base · {_code(mission['base_sha'])}",
         f"- Admisión · {'en pausa' if mission['paused'] else 'sin pausa'}",
         f"- Autoridad de alcance, autorizaciones, decisiones y reservas · «Misión activa» en {_literal(handoff)}",
+        "", "## Progreso y ETA", "",
+        *(f"- {line.strip().lstrip('· ')}" for line in eta.lines(estimate)),
         "", "## Tareas", "",
     ]
     for task in tasks:

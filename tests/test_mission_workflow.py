@@ -13,7 +13,7 @@ from tempfile import TemporaryDirectory
 from threading import Barrier, Event
 from time import monotonic
 import unittest
-from unittest.mock import patch
+from unittest.mock import ANY, patch
 
 from forja.cli import main
 from forja.mission import codex, process
@@ -245,7 +245,10 @@ class MissionWorkflowTest(unittest.TestCase):
         bad = [case.task("X", self.base, "manual", {}, depends=("Y",)),
                case.task("Y", self.base, "manual", {}, depends=("X",))]
         self.assertIn("Ciclo", self.add(bad, code=2)[1])
-        self.assertEqual(self.status(), status)
+        # El ETA incluye el tiempo transcurrido; el resto del estado no cambia.
+        after = self.status()
+        self.assertEqual(after.pop("eta")["total"], status.pop("eta")["total"])
+        self.assertEqual(after, status)
         self.cli("complete", "M", code=2)
         self.cli("run", code=3)
         self.assertEqual(self.launches, ["T", "T", "R"])
@@ -334,7 +337,7 @@ class MissionWorkflowTest(unittest.TestCase):
             self.assertEqual(json.loads(event["data_json"])["details"]["code"], code)
             self.qualify.assert_not_called()
             self.execute.assert_not_called()
-            self.observe.assert_called_with("codex", case.POLICY)
+            self.observe.assert_called_with("codex", case.POLICY, priority=ANY)
             self.observe.return_value = QUOTA
             self.cli("resolve", task_id, "--reason", "Cuota sintética restablecida")
 

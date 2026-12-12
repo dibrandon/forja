@@ -48,6 +48,7 @@ def _policy(policy, provider):
     rules = policy.get(provider, {})
     if not isinstance(rules, dict) or set(rules).difference({
         "stale_after_minutes", "min_remaining_by_window", "min_remaining_by_duration", "weekly",
+        "reserve_percent", "reserve_priority",
     }):
         raise ValueError("política de cuota del proveedor inválida")
     age = rules.get("stale_after_minutes")
@@ -68,7 +69,13 @@ def _policy(policy, provider):
         if not _percent(weekly):
             raise ValueError("el mínimo semanal de cuota es inválido")
         by_duration = by_duration | {"10080": max(weekly, by_duration.get("10080", 0))}
-    return age, by_id, by_duration
+    reserve = rules.get("reserve_percent")
+    if "reserve_percent" in rules and not _percent(reserve):
+        raise ValueError("reserve_percent debe ser un porcentaje entre 0 y 100")
+    priority = rules.get("reserve_priority")
+    if "reserve_priority" in rules and type(priority) is not int:
+        raise ValueError("reserve_priority debe ser un entero")
+    return age, by_id, by_duration, reserve, priority
 
 
 def validate_policy(policy):
@@ -112,10 +119,22 @@ def _minimums(windows, by_id, by_duration):
     return None
 
 
-def _decide(report, entry, rules, now):
+def _reserve_check(entry, windows, reserve, may_use_reserve):
+    """Aplica la reserva de la misión en lugar de la general de Quota Monitor."""
+    if entry.get("availability") == model.EXHAUSTED:
+        return model.EXIT_INSUFFICIENT, "cuota agotada"
+    if may_use_reserve or not reserve:
+        return model.EXIT_OK, "cuota suficiente con datos recientes"
+    for key, window in windows.items():
+        if window["remaining_percent"] <= reserve:
+            return model.EXIT_INSUFFICIENT, f"{key}: solo queda la reserva de la misión ({reserve:g} %)"
+    return model.EXIT_OK, "cuota suficiente con datos recientes"
+
+
+def _decide(report, entry, rules, now, priority=0):
     if entry.get("errors"):
         return model.EXIT_UNKNOWN, "error al observar la cuota"
-    max_age, by_id, by_duration = rules
+    max_age, by_id, by_duration, reserve, reserve_priority = rules
     monitor_age = report.get("stale_after_minutes")
     source = entry.get("source")
     if (not _number(monitor_age) or monitor_age <= 0
@@ -146,15 +165,20 @@ def _decide(report, entry, rules, now):
             return model.EXIT_UNKNOWN, f"{key}: {issue}"
         windows[key] = window
 
-    base = model.check(entry, allow_reserve=False)
-    if base[0] != model.EXIT_OK:
-        return base
     if not windows:
         return model.EXIT_UNKNOWN, "no hay ventanas de cuota observadas"
+    # La prioridad autorizada en la política de la misión puede usar la reserva.
+    may_use_reserve = reserve_priority is not None and priority >= reserve_priority
+    if reserve is None and not may_use_reserve:
+        base = model.check(entry, allow_reserve=False)
+    else:
+        base = _reserve_check(entry, windows, reserve, may_use_reserve)
+    if base[0] != model.EXIT_OK:
+        return base
     return _minimums(windows, by_id, by_duration) or base
 
 
-def admit(provider, policy, *, offline=False, now=None):
+def admit(provider, policy, *, offline=False, now=None, priority=0):
     """Devuelve code, reason y observation aptos para persistir antes del claim.
 
     La política se agrupa por proveedor. Los mínimos de porcentaje restante se
@@ -186,5 +210,5 @@ def admit(provider, policy, *, offline=False, now=None):
             _metadata(window, _WINDOW_FIELDS)
             for window in windows if isinstance(window, dict)
         ]
-    code, reason = _decide(report, entry, rules, time.time() if now is None else now)
+    code, reason = _decide(report, entry, rules, time.time() if now is None else now, priority)
     return decision | {"code": code, "reason": reason}

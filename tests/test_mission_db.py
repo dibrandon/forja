@@ -205,6 +205,7 @@ class MissionDatabaseTest(MissionFixture):
 
     def test_migration_backs_up_versions_and_rolls_back_ddl_and_data(self):
         self.init()
+        current = len(MIGRATIONS)
         before = self.db.read_bytes()
 
         def migrate(conn):
@@ -212,7 +213,7 @@ class MissionDatabaseTest(MissionFixture):
             conn.execute("INSERT INTO extra VALUES (9)")
 
         def fail(conn):
-            self.assertEqual(conn.execute("PRAGMA user_version").fetchone()[0], 2)
+            self.assertEqual(conn.execute("PRAGMA user_version").fetchone()[0], current + 1)
             conn.execute("UPDATE mission SET paused = 1")
             raise RuntimeError("migración inyectada")
 
@@ -226,21 +227,54 @@ class MissionDatabaseTest(MissionFixture):
                     self.fail("La migración fallida abrió la base")
         self.assertEqual(self.db.read_bytes(), before)
         with open_mission(self.db, "mision-1") as conn:
-            self.assertEqual(conn.execute("PRAGMA user_version").fetchone()[0], 1)
+            self.assertEqual(conn.execute("PRAGMA user_version").fetchone()[0], current)
             self.assertEqual(read_mission(conn)["paused"], 0)
             self.assertIsNone(conn.execute("SELECT 1 FROM sqlite_schema WHERE name='extra'").fetchone())
         with patch("forja.mission.db.MIGRATIONS", (*MIGRATIONS, migrate)):
             for _ in range(2):
                 with open_mission(self.db, "mision-1", write=True) as conn:
-                    self.assertEqual(conn.execute("PRAGMA user_version").fetchone()[0], 2)
+                    self.assertEqual(conn.execute("PRAGMA user_version").fetchone()[0], current + 1)
                     self.assertEqual([row[0] for row in conn.execute("SELECT value FROM extra")], [9])
                     self.assertEqual(read_mission(conn)["base_sha"], BASE_SHA)
-        backups = list(self.db.parent.glob("mision.sqlite3.v1-*.sqlite3"))
+        backups = list(self.db.parent.glob(f"mision.sqlite3.v{current}-*.sqlite3"))
         self.assertEqual(len(backups), 2)
         for backup in backups:
             with open_mission(backup, "mision-1") as conn:
-                self.assertEqual(conn.execute("PRAGMA user_version").fetchone()[0], 1)
+                self.assertEqual(conn.execute("PRAGMA user_version").fetchone()[0], current)
                 self.assertEqual(read_mission(conn)["base_sha"], BASE_SHA)
+
+
+    def test_v1_base_migrates_to_claude_executor_and_keeps_its_data(self):
+        with patch("forja.mission.db.MIGRATIONS", MIGRATIONS[:1]):
+            self.init()
+            with open_mission(self.db, "mision-1", write=True) as conn:
+                conn.execute(
+                    """INSERT INTO task (id, block_id, base_sha, agent, executor, state, idempotent,
+                       max_attempts, config_json) VALUES ('T', 'B', ?, 'claude', 'manual', 'pending', 0, 1, '{}')""",
+                    (BASE_SHA,),
+                )
+                with self.assertRaises(sqlite3.IntegrityError):
+                    conn.execute(
+                        """INSERT INTO task (id, block_id, base_sha, agent, executor, state, idempotent,
+                           max_attempts, config_json) VALUES ('C', 'B', ?, 'claude', 'claude', 'pending', 0, 1, '{}')""",
+                        (BASE_SHA,),
+                    )
+        with open_mission(self.db, "mision-1", write=True) as conn:
+            self.assertEqual(conn.execute("PRAGMA user_version").fetchone()[0], 2)
+            self.assertEqual([row[0] for row in conn.execute("PRAGMA integrity_check")], ["ok"])
+            self.assertEqual(conn.execute("SELECT agent, executor FROM task").fetchone()[:], ("claude", "manual"))
+            conn.execute(
+                """INSERT INTO task (id, block_id, base_sha, agent, executor, state, idempotent,
+                   max_attempts, config_json) VALUES ('C', 'B', ?, 'claude', 'claude', 'pending', 0, 1, '{}')""",
+                (BASE_SHA,),
+            )
+            with self.assertRaises(sqlite3.IntegrityError):
+                conn.execute(
+                    """INSERT INTO task (id, block_id, base_sha, agent, executor, state, idempotent,
+                       max_attempts, config_json) VALUES ('X', 'B', ?, 'codex', 'claude', 'pending', 0, 1, '{}')""",
+                    (BASE_SHA,),
+                )
+        self.assertEqual(len(list(self.db.parent.glob("mision.sqlite3.v1-*.sqlite3"))), 1)
 
 
 class MissionPlanTest(MissionFixture):

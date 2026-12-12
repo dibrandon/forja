@@ -28,6 +28,11 @@ _UNMET = """FROM dependency d JOIN task p ON p.id = d.prerequisite_id
             WHERE p.state <> 'completed'"""
 _CYCLE_STOP = ("mission_paused", "task_blocked", "task_failed")
 _UNCERTAIN = {"process_uncertain", "effect_uncertain"}
+AGENT_EXECUTORS = ("codex", "claude")
+COORDINATORS = ("claude", "codex", "direccion")
+# Un bloqueo por cuota es una espera de recursos de una tarea: no cierra la admisión de las
+# demás. Cualquier otro bloqueo sí la cierra hasta que el operador lo resuelva.
+_ADMISSION_BLOCK = "state = 'blocked' AND block_reason <> 'quota'"
 
 
 def unmet_dependencies(conn, task_id=None):
@@ -120,7 +125,7 @@ def _proof(prove_end, attempt):
 
 
 def _has_block(conn):
-    return conn.execute("SELECT 1 FROM task WHERE state = 'blocked' LIMIT 1").fetchone() is not None
+    return conn.execute(f"SELECT 1 FROM task WHERE {_ADMISSION_BLOCK} LIMIT 1").fetchone() is not None
 
 
 @dataclass(frozen=True)
@@ -154,12 +159,12 @@ class MissionStore:
         return mission_transaction(self.path, self.mission_id)
 
     @contextmanager
-    def runner(self, *, allow_codex=()):
+    def runner(self, *, allow_codex=(), allow_claude=()):
         """Adquiere el lock, fija las altas visibles y limita las concesiones a este run."""
         with runner_lock(self.path, self.mission_id):
             # La apertura de escritura aplica las migraciones antes de recuperar o consultar.
             with self._write() as conn:
-                run = MissionRun(self, conn, allow_codex)
+                run = MissionRun(self, conn, {"codex": allow_codex, "claude": allow_claude})
             try:
                 yield run
             finally:
@@ -173,6 +178,32 @@ class MissionStore:
             conn.execute("UPDATE mission SET paused = ?", (int(paused),))
             kind = "mission_paused" if paused else "mission_resumed"
             append_event(conn, kind, {"reason": reason})
+
+    def coordinator(self, conn=None):
+        """Coordinador vigente según el último evento de coordinación, o None."""
+        if conn is None:
+            with self.read() as conn:
+                return self.coordinator(conn)
+        row = conn.execute(
+            "SELECT data_json FROM event WHERE kind = 'coordinator_set' ORDER BY seq DESC LIMIT 1"
+        ).fetchone()
+        return None if row is None else json.loads(row[0]).get("agent")
+
+    def set_coordinator(self, agent, reason, *, expected=None):
+        """Asume o transfiere la coordinación. Compare-and-swap: nunca dos coordinadores."""
+        required_text(reason, "motivo")
+        if agent not in COORDINATORS:
+            raise MissionError("El coordinador debe ser " + ", ".join(COORDINATORS))
+        with self._write() as conn:
+            current = self.coordinator(conn)
+            if current != expected:
+                holder = current or "nadie"
+                raise MissionError(
+                    f"La coordinación la tiene {holder}: indica --from {current or 'none'} para transferirla"
+                )
+            if current == agent:
+                raise MissionError(f"{agent} ya es el coordinador vigente")
+            append_event(conn, "coordinator_set", {"agent": agent, "previous": current, "reason": reason})
 
     def cancel(self, task_id, reason, *, verify=None, evidence=(), prove_end=None):
         self._operator_transition(task_id, "cancelled", reason, verify, evidence, prove_end)
@@ -290,17 +321,21 @@ class LaunchPermit:
 class MissionRun:
     """Ciclo bajo lock. Solo el dueño reclama y recupera intentos."""
 
-    def __init__(self, store, conn, allow_codex):
+    def __init__(self, store, conn, allow):
         self.store = store
         self.id = str(uuid4())
         self._open = True
         self._last_task = conn.execute("SELECT COALESCE(MAX(seq), 0) FROM task").fetchone()[0]
         self._last_event = conn.execute("SELECT COALESCE(MAX(seq), 0) FROM event").fetchone()[0]
         self._started_closed = bool(read_mission(conn)["paused"]) or _has_block(conn)
-        codex_ids = {row[0] for row in conn.execute("SELECT id FROM task WHERE executor = 'codex'")}
-        self._grants = codex_ids if allow_codex == "all" else set(allow_codex)
-        if not self._grants <= codex_ids:
-            raise MissionError("La concesión se refiere a una tarea desconocida o ajena a Codex")
+        self._grants = set()
+        for executor in AGENT_EXECUTORS:
+            ids = {row[0] for row in conn.execute("SELECT id FROM task WHERE executor = ?", (executor,))}
+            requested = allow.get(executor, ())
+            granted = ids if requested == "all" else set(requested)
+            if not granted <= ids:
+                raise MissionError(f"La concesión se refiere a una tarea desconocida o ajena a {executor}")
+            self._grants |= granted
 
     def _require_open(self):
         if not self._open:
@@ -311,7 +346,9 @@ class MissionRun:
         if self._started_closed or mission["paused"] or _has_block(conn):
             return None
         if conn.execute(
-            "SELECT 1 FROM event WHERE seq > ? AND kind IN (?, ?, ?) LIMIT 1",
+            """SELECT 1 FROM event WHERE seq > ? AND kind IN (?, ?, ?)
+               AND NOT (kind = 'task_blocked'
+                        AND json_extract(data_json, '$.block_reason') = 'quota') LIMIT 1""",
             (self._last_event, *_CYCLE_STOP),
         ).fetchone():
             return None
@@ -327,6 +364,9 @@ class MissionRun:
         except (MissionError, OSError):
             return None  # El ámbito de un intento en curso ya no se puede acreditar.
         used_grants = {row[0] for row in conn.execute("SELECT task_id FROM attempt WHERE run_id = ?", (self.id,))}
+        # Una tarea bloqueada durante este ciclo solo vuelve a admitirse en un ciclo nuevo.
+        blocked_here = {row[0] for row in conn.execute(
+            "SELECT task_id FROM event WHERE seq > ? AND kind = 'task_blocked'", (self._last_event,))}
         candidates = conn.execute(
             """SELECT t.* FROM task t WHERE t.seq <= ? AND t.executor <> 'manual'
                AND t.state IN ('pending', 'ready')
@@ -335,7 +375,10 @@ class MissionRun:
                ORDER BY t.priority DESC, t.seq""", (self._last_task,),
         )
         for task in candidates:
-            if task["executor"] == "codex" and (task["id"] not in self._grants or task["id"] in used_grants):
+            if task["id"] in blocked_here:
+                continue
+            if task["executor"] in AGENT_EXECUTORS and (
+                    task["id"] not in self._grants or task["id"] in used_grants):
                 continue
             try:
                 root = _write_root(task, scope)
@@ -365,7 +408,8 @@ class MissionRun:
                 transition(conn, task, "blocked", block="scope", reason="El ámbito de ejecución dejó de ser válido")
                 return None
             codex = task["executor"] == "codex"
-            if codex and (not isinstance(quota, dict) or type(quota.get("code")) is not int or quota["code"] != 0):
+            agent = task["executor"] in AGENT_EXECUTORS
+            if agent and (not isinstance(quota, dict) or type(quota.get("code")) is not int or quota["code"] != 0):
                 transition(conn, task, "blocked", block="quota", reason="Cuota sin veredicto favorable", quota=quota)
                 return None
             verified = _check_inputs(conn, task_id, input_ids)
@@ -375,7 +419,7 @@ class MissionRun:
             _bind_inputs(conn, attempt, verified)
             transition(
                 conn, task, "running", attempt=attempt, run_id=self.id, number=attempt.number,
-                codex_grant_consumed=codex,
+                codex_grant_consumed=codex, grant_consumed=agent,
             )
         return LaunchPermit(self, attempt)
 
