@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.5.1 · estable (12/12/2026)
+
+- Dirección acepta el cierre de la retirada de DW Forge. Se cierra **DEF-09** con la
+  recuperación de A1 verificada. El expediente conserva el historial y los límites del
+  cotejo de las ACL anteriores al incidente.
+- El ejecutable declara `forja 0.5.1`. El backlog registra como mejoras futuras la medición
+  del trabajo directo del coordinador y el ETA inicial sin histórico comparable.
+
+[Notas de versión](docs/RELEASE-v0.5.1.md) · [DEF-09](docs/BACKLOG.md#defectos-cerrados)
+
 ## v0.5.0 · estable (12/12/2026)
 
 Fin de la construcción fundacional (orden de Dirección del 12/12/2026). FORJA queda liberado

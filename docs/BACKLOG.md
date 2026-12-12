@@ -5,7 +5,9 @@ lista es requisito para usar FORJA. Una entrada se recupera cuando una necesidad
 un defecto observado o una decisión de Dirección lo justifica. Se registra el origen y, al
 cerrarla, el commit o la decisión.
 
-## Defectos y limitaciones conocidas (v0.5.0)
+<a id="defectos-y-limitaciones-conocidas-v050"></a>
+
+## Defectos y limitaciones conocidas
 
 | Id | Descripción | Impacto | Procedimiento mientras tanto | Origen |
 | --- | --- | --- | --- | --- |
@@ -17,8 +19,22 @@ cerrarla, el commit o la decisión.
 | DEF-06 | El ETA supone plazas intercambiables; las raíces de escritura solapadas se ejecutan en serie | Bajo: el intervalo puede ser optimista | Leer la confianza y los motivos | Revisión Codex, hallazgo 13 |
 | DEF-07 | En el sandbox de Codex, `LOCALAPPDATA` se redirige y la caché de cuota es de solo lectura. Sin `FORJA_HOME` explícito la cuota de Claude es desconocida | Bajo (documentado) | `-c 'shell_environment_policy.set.FORJA_HOME="…"'` y `network_access=true` | Relevo real 12/12 |
 | DEF-08 | `codex exec` espera stdin si no está cerrado y exige `--skip-git-repo-check` fuera de un repositorio | Bajo | `< /dev/null` y la opción indicada | Misión de cierre 12/12 |
-| DEF-09 | A1 integral completado (12/12). Su restauración dejó ACE Deny residuales en unos 76.000 objetos de DW Forge de otro propietario: `icacls` no puede reescribirlos con el token elevado del mismo usuario. Corregido en `a1_admin.ps1`, que ahora repara objeto a objeto | DW Forge ilegible para el usuario hasta repararlo; bloquea el respaldo de la retirada | `a1/a1_acl_repair_admin.ps1` con una UAC (paso 0a de la retirada) | Misión de cierre |
 | DEF-10 | La integridad del handoff mantiene una ventana entre el cotejo y la acción. Un timeout no idempotente queda en `effect_uncertain` hasta que el operador reconcilia | Bajo | `resolve`/`cancel` con evidencia de reconciliación | Estabilización (B) |
+
+## Defectos cerrados
+
+### DEF-09 · Recuperación de permisos tras A1
+
+La restauración de la pasada elevada de A1 dejó ACE Deny residuales en objetos de otro propietario.
+El token elevado de la propia cuenta seguía sujeto a las denegaciones y `icacls` no pudo completar
+la restauración. El incidente bloqueó el respaldo hasta que se retiraron 76.248 ACE y se comprobaron
+los 87.978 objetos. Las cuatro DACL raíz coincidieron con el respaldo previo a A1. En los
+descendientes se cotejaron las instantáneas de antes y después de la reparación. Su estado exacto
+anterior a A1 queda indeterminado donde falta evidencia original. [Auditoría de recuperación](../openspec/changes/archive/2026-12-12-cierre-fundacional/a1/AUDITORIA-RECUPERACION.md).
+
+Dirección aceptó el cierre de la retirada y DEF-09 queda cerrado en `v0.5.1`. El expediente conserva
+el procedimiento inicial, las verificaciones y los límites reconocidos. [D-031](DECISIONS.md) ·
+[Informe de retirada](../openspec/changes/archive/2026-12-12-cierre-fundacional/retirada/INFORME-RETIRADA.md).
 
 ## Mejoras de eficiencia (cierre de I09 e I10G, §10)
 
@@ -29,6 +45,10 @@ sintéticos:
 - Reducir llamadas innecesarias y elegir la granularidad de tarea por coste observado.
 - Elegir modelo y esfuerzo por tipo de tarea; preferir scripts deterministas.
 - Optimizar el contexto con índices locales y, si hay demanda, modelos locales.
+- Medir el trabajo efectivo del agente coordinador cuando ejecuta tareas directamente. En la
+  retirada de DW Forge, el tiempo de ejecución directa quedó fuera del cómputo basado en intentos.
+- Mejorar el ETA inicial cuando todavía no existe histórico comparable. En la retirada de DW
+  Forge, el ETA inicial figuró como no disponible.
 
 ## Funcionalidades futuras (§16)
 

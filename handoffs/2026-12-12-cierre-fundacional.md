@@ -9,10 +9,11 @@
 Las reservas de la rama `docs/mision-retirada-dwforge` quedan liberadas al publicar este cierre.
 
 - [Informe de retirada](../openspec/changes/archive/2026-12-12-cierre-fundacional/retirada/INFORME-RETIRADA.md).
+- Dirección aceptó el cierre de la retirada el 12/12/2026. DEF-09 se cerró en v0.5.1. [D-031](../docs/DECISIONS.md).
 - A1 reparado, respaldo EFS restaurado y verificado, cuatro worktrees y raíz de DW Forge
   retirados, perfiles desvinculados y comprobación posterior completada con los tres ejecutores.
-- OpenSpec `cierre-fundacional` archivado y especificación del motor sincronizada. La versión
-  publicada de FORJA sigue referenciada por el tag `v0.5.0` de `cad306a`.
+- OpenSpec `cierre-fundacional` archivado y especificación del motor sincronizada.
+  [FORJA v0.5.1 estable](../docs/RELEASE-v0.5.1.md).
 - Base operativa y pruebas privadas en `D:\dev\forja-misiones\cierre-fundacional\retirada-dwforge`.
   Custodia del respaldo en `D:\DW-Forge-Custodia\dw-retirada-20261212-131117`.
 
@@ -20,6 +21,7 @@ Las reservas de la rama `docs/mision-retirada-dwforge` quedan liberadas al publi
 
 ## Historial
 
+- 12/12/2026 · Dirección acepta la retirada de DW Forge y autoriza la publicación de FORJA v0.5.1 estable.
 - 12/12/2026 13:51 · Validación posterior, cierre del archivo OpenSpec y custodia consolidada.
 - 12/12/2026 13:44 · Retirada física de DW Forge, con respaldo restaurado y perfiles desvinculados.
 - 12/12/2026 13:06 · A1 reparado. 76.248 ACE retiradas y 87.978 objetos comprobados.
