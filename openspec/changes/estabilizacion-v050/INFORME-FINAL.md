@@ -123,4 +123,12 @@ Horas de Madrid (UTC+1). Los eventos SQLite conservan UTC. Las marcas de preflig
 
 ## Aceptación técnica y recomendación final del coordinador
 
-Pendientes de `Q2`. El coordinador dispone de la matriz, la evidencia, la instantánea de autonomía y la propuesta **GO CON CONDICIONES** para registrar el SHA aceptado, el resultado de integración, las salvedades y su recomendación a Dirección.
+[HECHO] Q2 aceptada por Claude Code el 12/12/2026 a las 03:50. Detalle en
+[evidence/Q-ACEPTACION.md](evidence/Q-ACEPTACION.md): 218 pruebas OK y 3 omitidas justificadas;
+OpenSpec 6/6; A2 7/7 real; A1 con independencia funcional demostrada y aislamiento de SO no
+demostrado; rollback de la candidata ensayado en un clon (el revert deja el árbol idéntico a
+`15fcfd6`).
+
+**Recomendación: GO CON CONDICIONES**: piloto supervisado en el Sprint 4 de RP2, con
+autorización de Dirección, Claude coordinando con cierres manuales, sin ejecución desatendida en
+producción ni retirada de DW Forge hasta cerrar A1 a nivel de SO, y rollback disponible.
