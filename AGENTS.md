@@ -7,17 +7,21 @@ conversaciones previas: si algo no está aquí o en `docs/`, no está decidido.
 
 Sistema común para el desarrollo asistido por Claude Code y Codex. Reúne herramientas
 deterministas, metodología de colaboración y conocimiento transversal, trasladables a cualquier
-proyecto. Orquesta la ejecución local de cada misión mediante una cola SQLite y ciclos finitos, con
-Codex y Claude como ejecutores automáticos y coordinadores intercambiables. Está liberado para
-trabajo real: cuando Dirección invoca FORJA en un proyecto, esa invocación autoriza usarlo dentro
-del encargo, sin pilotos. Crece solo ante necesidades reales.
-[D-021–D-029](docs/DECISIONS.md) · [Guía de misiones](docs/MISSIONS.md) · [Backlog](docs/BACKLOG.md)
+proyecto. Es el **único sistema de ingeniería**: gobierna el ciclo completo, de la especificación
+al archivo, con una interfaz (`forja`), una adopción y una skill (`forja`); OpenSpec es un
+componente interno que FORJA instala y ejecuta (D-032). Orquesta la ejecución local de cada misión
+mediante una cola SQLite y ciclos finitos, con Codex y Claude como ejecutores automáticos y
+coordinadores intercambiables. Está liberado para trabajo real: cuando Dirección invoca FORJA en un
+proyecto, esa invocación autoriza usarlo dentro del encargo, sin pilotos. Crece solo ante
+necesidades reales. [Ciclo de ingeniería](docs/ENGINEERING.md) ·
+[Decisiones](docs/DECISIONS.md) · [Guía de misiones](docs/MISSIONS.md) · [Backlog](docs/BACKLOG.md)
 
 ## Fuentes de verdad
 
 | Ámbito | Fuente |
 | --- | --- |
-| Cambios y especificaciones de FORJA | `openspec/` (specs vigentes y cambios) |
+| Cambios y especificaciones de FORJA | `openspec/` (specs vigentes y cambios), operado con `forja change` |
+| Avance de las tareas de una misión | SQLite; las casillas enlazadas de `tasks.md` son su proyección (`forja change sync`) |
 | Implementación | Git, rama `main` |
 | Flujo Git (canónico) | [docs/GIT-WORKFLOW.md](docs/GIT-WORKFLOW.md) |
 | Metodología Claude–Codex | [docs/COLLABORATION.md](docs/COLLABORATION.md) |
@@ -61,7 +65,9 @@ bin/forja quota check codex                         # 0 sí · 1 insuficiente ·
 bin/forja quota doctor
 bin/forja mission status ID                         # estado, coordinador y ETA
 bin/forja mission drive ID --allow-codex all --allow-claude all   # ciclos con espera de cuota
-openspec validate --all --strict                    # OpenSpec 2.2.0
+bin/forja setup --check                             # OpenSpec interno fijado (forja setup instala)
+bin/forja change validate --all                     # validación estricta de specs y cambios
+bin/forja change sync ID --write                    # casillas de tasks.md desde SQLite
 ```
 
 Python 3.11 o superior. En Windows ejecutar Python con `-X utf8` (la consola usa cp1252).
@@ -69,7 +75,7 @@ Python 3.11 o superior. En Windows ejecutar Python con `-X utf8` (la consola usa
 ## Estructura
 
 ```
-forja/            Paquete Python (forja/quota: Quota Monitor)
+forja/            Paquete Python (quota, mission, change: interfaz de especificaciones, adopt)
 bin/              Lanzadores: forja (Bash), forja.cmd (cmd/PowerShell), forja.py
 tests/            Pruebas unittest; fixtures sintéticos
 openspec/         Especificaciones y cambios de FORJA
@@ -81,8 +87,8 @@ handoffs/         Continuidad del desarrollo de FORJA entre agentes
 ## Flujo de trabajo
 
 1. Leer «Misión activa» (archivo de misión en `handoffs/`), contrastarla con Git y ejecutar `forja quota status`.
-2. Si cambia el comportamiento de una herramienta, proponerlo en OpenSpec (`openspec-propose`).
-   Proporcionalidad: una tarea sencilla no necesita la ceremonia de una misión compleja.
+2. Elegir el nivel según [ENGINEERING](docs/ENGINEERING.md): directo, cambio (`forja change new`,
+   skill `forja`) o misión. Nunca se invoca `openspec` directamente.
 3. Rama propia; si trabajan los dos agentes, worktrees y archivos reservados (docs/COLLABORATION.md).
 4. Pruebas en verde antes de cada commit; evidencia real en Validation.
 5. Integración con `--no-ff` cuando esté autorizada; actualizar el handoff al cerrar.

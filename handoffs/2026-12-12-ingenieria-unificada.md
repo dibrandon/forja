@@ -30,8 +30,15 @@ Las tareas y su estado viven en SQLite; aquí, solo la reserva de archivos por b
 | Bloque | Responsable | Archivos reservados | Liberación |
 | --- | --- | --- | --- |
 | P, B (DIS), REL | Claude (coordinador) | `handoffs/2026-12-12-ingenieria-unificada.md`, `docs/ROADMAP.md`, `AGENTS.md`, `CLAUDE.md`, `openspec/changes/ingenieria-unificada/` salvo lo reservado abajo | — |
-| A0 | motor (`shell`) | `openspec/changes/ingenieria-unificada/evidence/A0-*` | — |
-| A1 | Claude automático | `openspec/changes/ingenieria-unificada/audit/` | — |
+| A0 | motor (`shell`) | `openspec/changes/ingenieria-unificada/evidence/A0-*` | Entregado 15:05 (`f1c6550`) |
+| A1 | Claude automático | `openspec/changes/ingenieria-unificada/audit/` | Entregado 15:05 (`f1c6550`) |
+| MEAS | Claude (coordinador) | `forja/mission/`, `tests/test_mission_claude.py`, `tests/test_mission_measure.py` | Entregado 15:11 (`bb20773`); `forja/mission/` sigue reservado al coordinador |
+| IMPL-CHANGE | Codex automático | `forja/change/` (salvo `vendor/`), `forja/cli.py`, `tests/test_change_*.py`, `coordination/RESULT-IMPL-CHANGE.md` | — |
+| IMPL-ADOPT | Claude automático | `forja/adopt*`, `forja/cli.py` (tras IMPL-CHANGE), `templates/`, `tests/test_adopt*.py`, `coordination/RESULT-IMPL-ADOPT.md` | — |
+| DOC | Claude automático | `docs/` (salvo ROADMAP, RELEASE-*, PILOTO-GIT, QUOTA-MONITOR), `openspec/config.yaml`, `coordination/RESULT-DOC.md` | — |
+| E2E-KIT | Codex automático | `openspec/changes/ingenieria-unificada/validation/` | — |
+| REV | Codex automático (solo lectura) | `openspec/changes/ingenieria-unificada/review/` | — |
+| VAL-* | motor (`shell`) | `openspec/changes/ingenieria-unificada/evidence/VAL-*` | — |
 
 ### Estado
 
