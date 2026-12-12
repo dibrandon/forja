@@ -201,7 +201,10 @@ def _archive(root, args) -> int:
                       if states[task_id] != "completed"})
         print(f"Tareas enlazadas sin completar: {', '.join(ids)}", file=sys.stderr)
         return 2
-    active = sorted(task_id for task_id, state in (states or {}).items() if state not in ("completed", "cancelled"))
+    # Cola drenada: sin tareas pendientes, listas, en curso ni bloqueadas. Una fallida es terminal
+    # (la sustituye su replanificación y el informe la conserva); las enlazadas exigen `completed`.
+    active = sorted(task_id for task_id, state in (states or {}).items()
+                    if state in ("pending", "ready", "running", "blocked"))
     if active:
         print(f"La cola de misión tiene tareas abiertas: {', '.join(active)}", file=sys.stderr)
         return 2

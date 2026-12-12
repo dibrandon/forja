@@ -333,7 +333,7 @@ if (process.env.TEST_CHANGE_INVALID === '1') process.exit(9);
     def test_archive_rejects_open_queue_even_without_linked_checkboxes(self):
         self.tasks.write_bytes(b"- [x] manual\n")
         db = self.home / "missions" / "demo" / "mission.sqlite3"
-        self.set_states(("A", "completed"), ("B", "cancelled"), ("C", "ready"), db=db)
+        self.set_states(("A", "completed"), ("B", "cancelled"), ("C", "ready"), ("D", "failed"), db=db)
         _, error = self.change("archive", "demo", code=2)
         self.assertIn("tareas abiertas: C", error)
         self.assertEqual([entry["args"][0] for entry in self.entries()], ["validate", "status"])
