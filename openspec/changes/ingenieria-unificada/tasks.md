@@ -14,12 +14,12 @@
 ## 3. Implementación
 
 - [ ] 3.1 Interfaz `forja change` sobre OpenSpec gestionado y sincronización desde SQLite (forja: IMPL-CHANGE)
-- [ ] 3.2 Adopción y migración automatizadas, skill única de FORJA (forja: IMPL-ADOPT)
+- [ ] 3.2 Adopción y migración automatizadas, plantillas deterministas y skill única de FORJA (forja: IMPL-ADOPT)
+- [ ] 3.3 Medición del trabajo directo del coordinador y clasificación del trabajo (forja: MEAS)
 
 ## 4. Documentación
 
-- [ ] 4.1 Simplificación documental y nueva decisión sobre OpenSpec (forja: DOC)
-- [ ] 4.2 Plantillas de proyecto (forja: TPL)
+- [ ] 4.1 Simplificación documental y nuevas decisiones sobre OpenSpec (forja: DOC)
 
 ## 5. Validación y publicación
 
