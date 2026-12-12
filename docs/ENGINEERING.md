@@ -94,7 +94,8 @@ tarea que la sustituye.
 **Casos frecuentes.** Un cambio de nivel 1 sin deltas (documentación, herramientas) declara
 `skip_specs: true` en su `.openspec.yaml` para superar la validación estricta. Al subir a nivel 2
 un cambio empezado, `plan` solo enlaza las casillas sin marcar: las ya marcadas siguen rigiéndose
-por `tasks.md`.
+por `tasks.md`. El delta de una capacidad nueva incluye `## Purpose`: al archivar, OpenSpec solo
+lo lee al crear la capacidad (si falta, deja un marcador que la validación estricta rechaza).
 - La base SQLite es local y privada: `tasks.md` es lo único versionado del progreso. Sincroniza y
   confirma al cerrar cada bloque y antes de archivar.
 
