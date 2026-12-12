@@ -14,6 +14,8 @@ from unittest.mock import patch
 
 from forja.change import openspec
 from forja.cli import main
+from forja.mission.db import init_mission
+from forja.mission.plan import add_tasks
 
 
 NODE = shutil.which("node")
@@ -23,6 +25,9 @@ const path = require('node:path');
 const args = process.argv.slice(2);
 const [cmd, value] = args;
 const entry = {args, cwd: process.cwd()};
+if (cmd === 'new' && process.env.TEST_CHANGE_NEW !== 'skip') {
+  fs.mkdirSync(path.join('openspec', 'changes', args[2]), {recursive: true});
+}
 if (cmd === 'archive') {
   entry.tasks = fs.readFileSync(path.join('openspec', 'changes', value, 'tasks.md'), 'utf8');
 }
@@ -31,13 +36,13 @@ if (cmd === 'validate') {
   if (!args.includes('--strict')) process.exit(23);
   if (process.env.TEST_CHANGE_INVALID === '1') process.exit(7);
 } else if (cmd === 'status') {
-  const status = (name) => ({changeName: name, artifacts: [{id: 'tasks', status: 'done'}]});
+  const status = (name) => ({changeName: name, schemaName: process.env.TEST_CHANGE_SCHEMA,
+                           artifacts: [{id: 'tasks', status: 'done'}]});
   console.log(JSON.stringify(value === '--all' ? {changes: [status('demo')]} : status(args[2])));
 } else {
   console.log(JSON.stringify({
     ...entry,
-    env: Object.fromEntries(Object.keys(JSON.parse(process.env.TEST_CHANGE_FLAGS))
-      .map(key => [key, process.env[key]])),
+    env: Object.fromEntries(JSON.parse(process.env.TEST_CHANGE_FLAGS).map(key => [key, process.env[key]])),
     stdin: fs.readFileSync(0, 'utf8'),
   }));
 }
@@ -72,7 +77,9 @@ class ChangeCliTest(unittest.TestCase):
             "FORJA_NODE": str(NODE), "FORJA_HOME": str(self.home),
             "FORJA_OPENSPEC": str(self.package), "APPDATA": str(self.appdata),
             "TEST_CHANGE_LOG": str(self.log), "TEST_CHANGE_INVALID": "0",
-            "TEST_CHANGE_FLAGS": json.dumps(openspec.QUIET_ENV),
+            "TEST_CHANGE_SCHEMA": "spec-driven", "TEST_CHANGE_NEW": "",
+            "XDG_CONFIG_HOME": str(self.base / "config ajena"), "XDG_DATA_HOME": str(self.base / "datos ajenos"),
+            "TEST_CHANGE_FLAGS": json.dumps([*openspec.QUIET_ENV, "XDG_CONFIG_HOME", "XDG_DATA_HOME"]),
         }
         self.make_package(self.package)
 
@@ -96,12 +103,21 @@ class ChangeCliTest(unittest.TestCase):
             return []
         return [json.loads(line) for line in self.log.read_text(encoding="utf-8").splitlines()]
 
-    def set_states(self, *rows, db=None):
+    def set_states(self, *rows, db=None, mission="demo", project=None):
         db = db or self.db
-        db.parent.mkdir(parents=True, exist_ok=True)
+        project = project or self.root
+        project.mkdir(parents=True, exist_ok=True)
+        (project / "activa.md").write_text("Misión sintética", encoding="utf-8")
+        base = "a" * 40
+        init_mission(db, mission, {
+            "base_sha": base, "project_root": str(project), "scope_root": ".", "handoff_path": "activa.md",
+        })
+        add_tasks(db, mission, [
+            {"id": task_id, "block_id": "S1", "base_sha": base, "agent": "manual", "executor": "manual"}
+            for task_id, _ in rows
+        ])
         with sqlite3.connect(db) as conn:
-            conn.execute("CREATE TABLE task (id TEXT PRIMARY KEY, state TEXT)")
-            conn.executemany("INSERT INTO task VALUES (?, ?)", rows)
+            conn.executemany("UPDATE task SET state = ? WHERE id = ?", [(state, task_id) for task_id, state in rows])
         conn.close()
 
     def test_setup_check_honors_resolution_order_without_writing(self):
@@ -179,12 +195,19 @@ if (process.env.TEST_CHANGE_INVALID === '1') process.exit(9);
         self.assertFalse(self.home.exists())
 
     def test_wrappers_pass_expected_arguments_and_disable_telemetry(self):
-        out, _ = self.call("openspec", "--", "--version", "sin perder espacios")
+        out, _ = self.call("openspec", "--", "--version")
         report = json.loads(out)
-        self.assertEqual(report["args"], ["--version", "sin perder espacios"])
-        self.assertEqual(report["env"], openspec.QUIET_ENV)
+        self.assertEqual(report["args"], ["--version"])
+        xdg = self.home / "openspec" / "xdg"
+        self.assertEqual(report["env"], {
+            **openspec.QUIET_ENV, "XDG_CONFIG_HOME": str(xdg / "config"), "XDG_DATA_HOME": str(xdg / "data"),
+        })
+        self.assertTrue(all(path.is_dir() for path in (xdg / "config", xdg / "data")))
+        self.assertFalse(Path(self.env["XDG_DATA_HOME"]).exists())
+        self.assertFalse(Path(self.env["XDG_CONFIG_HOME"]).exists())
         self.assertEqual(report["stdin"], "")
-        self.change("new", "demo", "--description", "Texto de prueba")
+        self.change("new", "nuevo", "--description", "Texto de prueba")
+        self.assertTrue(self.tasks.parent.with_name("nuevo").is_dir())
         self.change("list", "--specs")
         self.call("change", "show", "demo", "--root", self.root, "--type", "change")
         self.change("instructions", "tasks", "--change", "demo", "--json")
@@ -193,7 +216,7 @@ if (process.env.TEST_CHANGE_INVALID === '1') process.exit(9);
         entries = self.entries()[1:]
         self.assertTrue(all(Path(entry["cwd"]) == self.root for entry in entries))
         self.assertEqual([entry["args"] for entry in entries], [
-            ["new", "change", "demo", "--description", "Texto de prueba"],
+            ["new", "change", "nuevo", "--description", "Texto de prueba"],
             ["list", "--specs"],
             ["show", "demo", "--no-interactive", "--type", "change"],
             ["instructions", "tasks", "--change", "demo", "--json"],
@@ -201,11 +224,42 @@ if (process.env.TEST_CHANGE_INVALID === '1') process.exit(9);
             ["validate", "demo", "--strict", "--no-interactive"],
         ])
 
+    def test_change_rejects_missing_or_empty_root_even_below_an_openspec_project(self):
+        descendant = self.root / "otro"
+        descendant.mkdir()
+        for empty in (False, True):
+            if empty:
+                (descendant / "openspec").mkdir()
+            for args in (("list",), ("new", "demostracion"), ("status", "demo"), ("archive", "demo")):
+                self.call("change", "--root", descendant, *args, code=3)
+        self.assertEqual(self.entries(), [])
+
+    def test_new_rejects_success_without_the_expected_directory(self):
+        _, error = self.change("new", "ausente", code=3, TEST_CHANGE_NEW="skip")
+        self.assertIn("OpenSpec no creó el cambio", error)
+        self.assertIn(str(self.tasks.parent.with_name("ausente")), error)
+
+    def test_passthrough_allows_only_read_commands_in_the_local_root(self):
+        with patch("forja.change.cli.Path.cwd", return_value=self.root):
+            read = ("--version", "--help", "help", "list", "show", "validate", "status",
+                    "instructions", "schemas", "templates")
+            for command in read:
+                args = {"status": ["--change", "demo"], "validate": ["--strict"]}.get(command, [])
+                self.call("openspec", "--", command, *args)
+            for args in (
+                ("init",), ("config", "set", "defaultStore", "otro"), ("new", "change", "otro"),
+                ("archive", "demo"), ("update",), ("status", "--store=otro"), ("show", "--store", "otro"),
+                ("--help", "init"), ("--version", "update"),
+            ):
+                _, error = self.call("openspec", "--", *args, code=3)
+                self.assertIn("forja change", error)
+        self.assertEqual([entry["args"][0] for entry in self.entries()], list(read))
+
     def test_status_uses_queue_and_drift_and_supports_change_without_queue(self):
         original = b"- [ ] uno (forja: A)\r\n- [ X ] dos (forja: B)\r\n"
         self.tasks.write_bytes(original)
         db = self.home / "missions" / "cola" / "mission.sqlite3"
-        self.set_states(("A", "completed"), ("B", "ready"), ("C", "ready"), db=db)
+        self.set_states(("A", "completed"), ("B", "ready"), ("C", "ready"), db=db, mission="cola")
         out, _ = self.change("status", "demo", "--mission", "cola", "--json")
         report = json.loads(out)
         self.assertEqual(report["artifacts"][0]["id"], "tasks")
@@ -214,8 +268,19 @@ if (process.env.TEST_CHANGE_INVALID === '1') process.exit(9);
         self.assertEqual(local["tasks"]["drift"]["pending"], [1])
         self.assertEqual(local["tasks"]["drift"]["conflicts"], [2])
         self.assertEqual(self.tasks.read_bytes(), original)
-        out, _ = self.change("status", "demo", "--json")
-        self.assertIn("No se encontró la base", json.loads(out)["forja"]["tasks"]["drift"]["error"])
+        out, _ = self.change("status", "demo", "--json", code=3)
+        info = json.loads(out)["forja"]["tasks"]
+        self.assertIsNone(info["drift"])
+        self.assertIn("No se encontró la base", info["error"])
+        out, _ = self.change("status", "demo", code=3)
+        self.assertIn("Deriva: desconocida", out)
+        self.assertNotIn("0 pendientes", out)
+        out, _ = self.change("status", "--json")
+        self.assertIsNone(json.loads(out)["changes"][0]["forja"]["tasks"]["drift"])
+        out, _ = self.change("status", "demo", "--db", db, "--json", code=3)
+        info = json.loads(out)["forja"]["tasks"]
+        self.assertIsNone(info["drift"])
+        self.assertIn("El ID solicitado no coincide", info["error"])
 
         self.tasks.write_bytes(b"- [x] sin enlace")
         out, _ = self.change("status", "--json")
@@ -247,19 +312,59 @@ if (process.env.TEST_CHANGE_INVALID === '1') process.exit(9);
         _, err = self.change("archive", "demo", "--db", self.db, code=2)
         self.assertIn("Casillas abiertas", err)
         self.assertEqual(self.tasks.read_bytes(), original)
-        self.assertEqual([entry["args"][0] for entry in self.entries()], ["validate"] * 4)
+        self.assertEqual([entry["args"][0] for entry in self.entries()], ["validate", "status"] * 4)
 
     def test_archive_syncs_then_archives_without_bypassing_validation(self):
         self.tasks.write_bytes(b"- [ ] tarea (forja: A, B)\r\n- [ X ] manual")
         self.set_states(("A", "completed"), ("B", "completed"))
         self.change("archive", "demo", "--db", self.db)
-        validate, archive = self.entries()
+        validate, status, archive = self.entries()
         self.assertEqual(validate["args"], ["validate", "demo", "--strict", "--type", "change", "--no-interactive"])
         self.assertEqual(archive["args"], ["archive", "demo", "-y"])
+        self.assertEqual(status["args"], ["status", "--change", "demo", "--json"])
         self.assertEqual(archive["tasks"], "- [x] tarea (forja: A, B)\r\n- [ X ] manual")
 
     def test_archive_accepts_change_with_only_manually_completed_tasks(self):
         self.tasks.write_bytes(b"- [x] manual\n")
         self.change("archive", "demo")
         self.assertEqual(self.entries()[-1]["args"], ["archive", "demo", "-y"])
-        self.assertFalse(self.home.exists())
+        self.assertFalse((self.home / "missions").exists())
+
+    def test_archive_rejects_open_queue_even_without_linked_checkboxes(self):
+        self.tasks.write_bytes(b"- [x] manual\n")
+        db = self.home / "missions" / "demo" / "mission.sqlite3"
+        self.set_states(("A", "completed"), ("B", "cancelled"), ("C", "ready"), db=db)
+        _, error = self.change("archive", "demo", code=2)
+        self.assertIn("tareas abiertas: C", error)
+        self.assertEqual([entry["args"][0] for entry in self.entries()], ["validate", "status"])
+        with sqlite3.connect(db) as conn:
+            conn.execute("UPDATE task SET state = 'cancelled' WHERE id = 'C'")
+        conn.close()
+        self.change("archive", "demo")
+        self.assertEqual(self.entries()[-1]["args"], ["archive", "demo", "-y"])
+
+    def test_archive_rejects_custom_schema_before_sync_or_archive(self):
+        original = b"- [ ] sincronizable (forja: A)"
+        self.tasks.write_bytes(original)
+        self.set_states(("A", "completed"))
+        _, error = self.change("archive", "demo", "--db", self.db, code=3, TEST_CHANGE_SCHEMA="otro")
+        self.assertIn("requiere el esquema spec-driven", error)
+        self.assertEqual(self.tasks.read_bytes(), original)
+        self.assertEqual([entry["args"][0] for entry in self.entries()], ["validate", "status"])
+
+    def test_archive_rejects_foreign_queue_and_displaced_link(self):
+        original = b"- [ ] sincronizable (forja: A)"
+        self.tasks.write_bytes(original)
+        self.set_states(("A", "completed"), project=self.base / "otro")
+        database = self.db.read_bytes()
+        self.change("archive", "demo", "--db", self.db, code=3)
+        self.change("archive", "demo", "--mission", "otra", "--db", self.db, code=3)
+        self.assertEqual(self.entries(), [])
+        self.assertEqual(self.tasks.read_bytes(), original)
+        self.assertEqual(self.db.read_bytes(), database)
+        displaced = original + b"\n  texto posterior"
+        self.tasks.write_bytes(displaced)
+        _, error = self.change("archive", "demo", code=3)
+        self.assertIn("Enlace forja desplazado", error)
+        self.assertEqual(self.tasks.read_bytes(), displaced)
+        self.assertEqual([entry["args"][0] for entry in self.entries()], ["validate", "status"])

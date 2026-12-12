@@ -38,11 +38,21 @@ class ChangeTasksTest(unittest.TestCase):
         self.assertEqual(result, code, (stdout.getvalue(), stderr.getvalue()))
         return stdout.getvalue(), stderr.getvalue()
 
-    def set_states(self, *rows):
-        self.db.parent.mkdir(parents=True)
+    def set_states(self, *rows, project=None, scope=".", mission="demo"):
+        project = project or self.root
+        handoff = project / "activa.md"
+        handoff.parent.mkdir(parents=True, exist_ok=True)
+        handoff.write_text("Misión sintética", encoding="utf-8")
+        init_mission(self.db, mission, {
+            "base_sha": BASE, "project_root": str(project), "scope_root": str(scope),
+            "handoff_path": "activa.md",
+        })
+        add_tasks(self.db, mission, [
+            {"id": task_id, "block_id": "S1", "base_sha": BASE, "agent": "manual", "executor": "manual"}
+            for task_id, _ in rows
+        ])
         with sqlite3.connect(self.db) as conn:
-            conn.execute("CREATE TABLE task (id TEXT PRIMARY KEY, state TEXT)")
-            conn.executemany("INSERT INTO task VALUES (?, ?)", rows)
+            conn.executemany("UPDATE task SET state = ? WHERE id = ?", [(state, task_id) for task_id, state in rows])
         conn.close()
 
     def test_parser_and_sync_preserve_bytes_line_endings_and_unlinked_checkboxes(self):
@@ -54,7 +64,7 @@ class ChangeTasksTest(unittest.TestCase):
             b"  segunda l\xc3\xadnea (forja: B)\r\n"
             b"1) [] Manual \xff\r\n"
             b"- [C](./documento)\r\n"
-            b"- [ ] Manual (forja: no-es-sufijo) m\xc3\xa1s texto"
+            b"- [ ] Manual m\xc3\xa1s texto"
         )
         self.path.write_bytes(original)
         boxes = TaskFile.read(self.path).checkboxes
@@ -102,6 +112,49 @@ class ChangeTasksTest(unittest.TestCase):
         self.assertFalse(self.home.exists())
         self.assertEqual(self.path.read_bytes(), original)
 
+    def test_sync_rejects_mismatched_mission_and_project_without_writing(self):
+        original = b"- [ ] tarea (forja: A)"
+        self.path.write_bytes(original)
+        self.set_states(("A", "completed"), project=self.base / "otro proyecto")
+        database = self.db.read_bytes()
+        _, error = self.call("sync", "demo", "--write", code=3)
+        self.assertIn("no coincide con el proyecto", error)
+        _, error = self.call("sync", "demo", "--mission", "otra", "--db", self.db, "--write", code=3)
+        self.assertIn("El ID solicitado no coincide", error)
+        self.assertEqual(self.path.read_bytes(), original)
+        self.assertEqual(self.db.read_bytes(), database)
+
+    def test_sync_accepts_registered_worktree_and_explicit_mission(self):
+        self.path.write_bytes(b"- [ ] tarea (forja: A)")
+        self.set_states(("A", "completed"), project=self.base / "proyecto principal",
+                        scope=self.root, mission="cierre")
+        self.call("sync", "demo", "--mission", "cierre", "--db", self.db, "--write")
+        self.assertEqual(self.path.read_bytes(), b"- [x] tarea (forja: A)")
+
+    def test_sync_rejects_tasks_symlink_before_reading(self):
+        original = b"- [ ] tarea (forja: A)"
+        self.path.write_bytes(original)
+        with patch.object(Path, "is_symlink", autospec=True, side_effect=lambda path: path == self.path):
+            _, error = self.call("sync", "demo", "--write", code=3)
+            self.assertIn("enlace simbólico", error)
+        self.assertEqual(self.path.read_bytes(), original)
+        self.assertFalse(self.db.exists())
+
+    def test_sync_rejects_tasks_symlink_even_when_target_is_inside_project(self):
+        target = self.path.with_name("original.md")
+        original = b"- [ ] tarea (forja: A)"
+        target.write_bytes(original)
+        try:
+            self.path.symlink_to(target)
+        except OSError as exc:
+            self.skipTest(f"No se pudo crear el enlace simbólico de prueba: {exc}")
+        self.set_states(("A", "completed"))
+        for flags in ((), ("--write",)):
+            _, error = self.call("sync", "demo", *flags, code=3)
+            self.assertIn("enlace simbólico", error)
+        self.assertTrue(self.path.is_symlink())
+        self.assertEqual(target.read_bytes(), original)
+
     def test_sync_keeps_empty_box_adjacent_to_markdown_link_recognizable(self):
         self.path.write_bytes(b"- [ ](nota) (forja: A)")
         self.set_states(("A", "completed"))
@@ -129,11 +182,10 @@ class ChangeTasksTest(unittest.TestCase):
         batch = json.loads(output.read_text(encoding="utf-8"))
         self.assertEqual(batch, json.loads(preview))
         self.assertEqual([(item["id"], item["block_id"]) for item in batch],
-                         [("T1-2", "S1"), ("T1-3", "S1"), ("T4-1", "S4")])
+                         [("T1-2", "S1"), ("T4-1", "S4")])
         self.assertTrue(all(item["base_sha"] == BASE and item["agent"] == item["executor"] == "manual"
                             for item in batch))
         expected = (original.replace(b"raci\xc3\xb3n  ", b"raci\xc3\xb3n (forja: T1-2)  ")
-                    .replace(b"cerrar\r", b"cerrar (forja: T1-3)\r")
                     .replace(b"cuidado", b"cuidado (forja: T4-1)"))
         self.assertEqual(self.path.read_bytes(), expected)
         repeated, _ = self.call("plan", "demo", "--base-sha", BASE, "--write")
@@ -150,7 +202,50 @@ class ChangeTasksTest(unittest.TestCase):
         with sqlite3.connect(self.db) as conn:
             ids = [row[0] for row in conn.execute("SELECT id FROM task ORDER BY seq")]
         conn.close()
-        self.assertEqual(ids, ["T1-2", "T1-3", "T4-1"])
+        self.assertEqual(ids, ["T1-2", "T4-1"])
+
+    def test_plan_protects_existing_output_and_reports_an_empty_retry(self):
+        self.path.write_bytes(b"- [ ] nueva")
+        output = self.base / "lote.json"
+        output.write_bytes(b"lote previo")
+        _, error = self.call("plan", "demo", "--base-sha", BASE, "--write", "--output", output, code=3)
+        self.assertIn("--force", error)
+        self.assertEqual(output.read_bytes(), b"lote previo")
+        self.assertEqual(self.path.read_bytes(), b"- [ ] nueva")
+        self.call("plan", "demo", "--base-sha", BASE, "--write", "--output", output, "--force")
+        batch = output.read_bytes()
+        self.assertEqual(json.loads(batch)[0]["id"], "T1-1")
+        new_output = self.base / "nuevo.json"
+        for destination, flags in ((output, ()), (output, ("--force",)), (new_output, ())):
+            _, message = self.call("plan", "demo", "--base-sha", BASE, "--write", "--output", destination, *flags)
+            self.assertIn("No hay tareas nuevas", message)
+        self.assertEqual(output.read_bytes(), batch)
+        self.assertFalse(new_output.exists())
+
+    def test_plan_links_inside_comment_before_its_closing_marker(self):
+        original = (b"<!--\r\n- [ ] tarea\r\n  sigue  \r\n-->\r\n"
+                    b"<!--\n- [ ] cierre en linea <!-- contenido -->\n"
+                    b"<!--\n- [ ] cierre alternativo --!>\n")
+        self.path.write_bytes(original)
+        self.call("plan", "demo", "--base-sha", BASE, "--write")
+        self.assertEqual(self.path.read_bytes(), original.replace(b"sigue  ", b"sigue (forja: T1-1)  ")
+                         .replace(b"contenido -->", b"contenido (forja: T1-2) -->")
+                         .replace(b"alternativo --!>", b"alternativo (forja: T1-3) --!>"))
+        self.assertEqual([box.ids for box in TaskFile.read(self.path).checkboxes],
+                         [("T1-1",), ("T1-2",), ("T1-3",)])
+
+    def test_plan_and_sync_reject_displaced_links(self):
+        for original in (
+            b"- [ ] lista (forja: A) texto", b"- [ ] lista (forja: A)\n  continuacion",
+            b"- [ ] lista (forja: A) (forja: B)", b"- [ ] lista --> (forja: A)",
+            b"<!--\n- [ ] lista\n--> (forja: A)",
+        ):
+            with self.subTest(original=original):
+                self.path.write_bytes(original)
+                for args in (("plan", "demo", "--base-sha", BASE), ("sync", "demo")):
+                    _, error = self.call(*args, "--write", code=3)
+                    self.assertIn("Enlace forja desplazado", error)
+                self.assertEqual(self.path.read_bytes(), original)
 
     def test_plan_validates_sha_and_does_not_replace_tasks_with_output(self):
         original = b"- [ ] manual"

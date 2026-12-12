@@ -73,11 +73,13 @@ def read_pin() -> Pin:
     return Pin(version, engine)
 
 
-def _run(argv: list[str], *, cwd: Path | None, timeout: int) -> subprocess.CompletedProcess[str]:
+def _run(
+    argv: list[str], *, cwd: Path | None, timeout: int, env: dict[str, str] | None = None,
+) -> subprocess.CompletedProcess[str]:
     try:
         return subprocess.run(
             argv, cwd=cwd, stdin=subprocess.DEVNULL, capture_output=True, encoding="utf-8",
-            errors="replace", timeout=timeout, shell=False, env={**os.environ, **QUIET_ENV},
+            errors="replace", timeout=timeout, shell=False, env={**os.environ, **QUIET_ENV, **(env or {})},
         )
     except subprocess.TimeoutExpired as exc:
         raise OpenSpecError(f"{Path(argv[0]).name} superó el plazo de {timeout} s") from exc
@@ -142,8 +144,63 @@ class OpenSpec:
     installation: Installation
 
     def run(self, args: list[str], *, cwd: Path) -> subprocess.CompletedProcess[str]:
+        cwd = cwd.resolve()
+        env = _isolated_env()
+        if args[0] not in ("--version", "--help", "help"):
+            self._check_root(cwd, env, creating=args[0] == "init")
         entry = self.installation.path / ENTRY_POINT
-        return _run([str(self.node.path), str(entry), *args], cwd=cwd, timeout=120)
+        return _run([str(self.node.path), str(entry), *args], cwd=cwd, timeout=120, env=env)
+
+    def _check_root(self, root: Path, env: dict[str, str], *, creating: bool) -> None:
+        directory = root / "openspec"
+        layouts = [directory, directory / "changes", directory / "specs"]
+        for path in layouts:
+            if path.resolve() != path:
+                raise OpenSpecError(f"La ruta de OpenSpec debe ser directa: {path}")
+        if not directory.is_dir() and not creating:
+            raise OpenSpecError(f"No existe el directorio {directory}. Consulta forja adopt")
+        for config in (directory / "config.yaml", directory / "config.yml"):
+            if config.exists():
+                if config.resolve() != config or not config.is_file():
+                    raise OpenSpecError(f"La configuración de OpenSpec debe ser un archivo directo: {config}")
+                self._check_store(root, env)
+                return
+        # OpenSpec puede saltarse un directorio vacío y elegir la raíz de un ancestro.
+        if not creating and not any(
+            path.is_dir() and not (path / ".openspec-store" / "store.yaml").exists()
+            for path in layouts[1:]
+        ):
+            raise OpenSpecError(f"Raíz de OpenSpec incompleta: {directory} requiere config.yaml, changes/ o specs/")
+
+    def _check_store(self, root: Path, env: dict[str, str]) -> None:
+        # Reutilizar el parser fijado de OpenSpec para reconocer también las formas YAML no simples.
+        module = (self.installation.path / "dist" / "core" / "project-config.js").as_uri()
+        script = (
+            "const {readStorePointer} = await import(process.argv[1]);\n"
+            "const pointer = readStorePointer(process.cwd());\n"
+            "console.log(JSON.stringify(pointer));"
+        )
+        result = _run(
+            [str(self.node.path), "--input-type=module", "-e", script, module],
+            cwd=root, env=env, timeout=10,
+        )
+        if result.returncode:
+            raise OpenSpecError(f"No se pudo comprobar la configuración de OpenSpec: {result.stderr.strip()}")
+        pointer = json.loads(result.stdout)
+        if "value" in pointer or pointer.get("malformed") == "non_string":
+            raise OpenSpecError(f"Quita store: de {pointer['filePath']} para usar la raíz local con forja change")
+        if pointer.get("malformed"):
+            raise OpenSpecError(f"No se pudo leer la configuración YAML de OpenSpec: {pointer['filePath']}")
+
+
+def _isolated_env() -> dict[str, str]:
+    xdg = forja_home().resolve() / "openspec" / "xdg"
+    paths = {"XDG_CONFIG_HOME": xdg / "config", "XDG_DATA_HOME": xdg / "data"}
+    for path in paths.values():
+        if path.resolve() != path:
+            raise OpenSpecError(f"La ruta de aislamiento de OpenSpec debe ser directa: {path}")
+        path.mkdir(parents=True, exist_ok=True)
+    return {key: str(path) for key, path in paths.items()}
 
 
 def resolve_openspec() -> OpenSpec:

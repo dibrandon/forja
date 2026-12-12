@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 from collections import Counter
 import json
+import os
 from pathlib import Path
 import sys
 
@@ -12,6 +13,11 @@ from forja.mission import MissionError
 from forja.mission.db import mission_path, validate_id, validate_sha
 
 from . import openspec, tasks
+
+
+_READ_ONLY = {
+    "--version", "--help", "help", "list", "show", "validate", "status", "instructions", "schemas", "templates",
+}
 
 
 def _json(value) -> str:
@@ -83,16 +89,26 @@ def _change_name(value: str) -> str:
     return validate_id(value, "nombre de cambio")
 
 
+def _change_dir(root: Path, name: str) -> Path:
+    directory = root / "openspec" / "changes" / _change_name(name)
+    if directory.resolve() != directory:
+        raise tasks.TaskInputError(f"El directorio del cambio debe estar en su ruta canónica: {directory}")
+    return directory
+
+
 def _task_file(root: Path, name: str) -> Path:
-    path = root / "openspec" / "changes" / _change_name(name) / "tasks.md"
+    path = _change_dir(root, name) / "tasks.md"
+    if path.is_symlink():
+        raise tasks.TaskInputError(f"tasks.md no puede ser un enlace simbólico: {path}")
     if not path.resolve().is_relative_to(root):
         raise tasks.TaskInputError(f"El archivo de tareas queda fuera del proyecto: {path}")
     return path
 
 
-def _states(args, name: str) -> dict[str, str] | None:
-    path = mission_path(args.mission or name, args.db)
-    return tasks.task_states(path) if path.exists() else None
+def _states(root: Path, args, name: str) -> dict[str, str] | None:
+    mission_id = args.mission or name
+    path = mission_path(mission_id, args.db)
+    return tasks.task_states(path, mission_id, root) if path.exists() else None
 
 
 def _line_numbers(boxes) -> str:
@@ -101,7 +117,7 @@ def _line_numbers(boxes) -> str:
 
 def _sync(root, args) -> int:
     document = tasks.TaskFile.read(_task_file(root, args.name))
-    states = _states(args, args.name) if any(box.ids for box in document.checkboxes) else None
+    states = _states(root, args, args.name) if any(box.ids for box in document.checkboxes) else None
     projection = tasks.project(document, states)
     if projection.conflicts:
         print(f"Conflictos en tasks.md, líneas {_line_numbers(projection.conflicts)}", file=sys.stderr)
@@ -119,15 +135,25 @@ def _plan(root, args) -> int:
     document = tasks.TaskFile.read(_task_file(root, args.name))
     batch, edits = tasks.plan(document, base)
     data = _json(batch)
+    if not batch:
+        if args.output is None:
+            print(data, end="", flush=True)
+        print("No hay tareas nuevas para el lote", file=sys.stderr)
+        return 0
     if args.output is None:
         print(data, end="", flush=True)
     else:
-        output = Path(args.output).resolve()
-        if output == document.path.resolve() or (
+        output = Path(args.output).absolute()
+        if output.resolve() == document.path.resolve() or (
             output.exists() and output.samefile(document.path)
         ):
             raise tasks.TaskInputError("--output debe ser distinto de tasks.md")
-        tasks.atomic_write(output, data.encode("utf-8"))
+        try:
+            if not args.force and os.path.lexists(output):
+                raise FileExistsError(output)
+            tasks.atomic_write(output, data.encode("utf-8"), replace=args.force)
+        except FileExistsError as exc:
+            raise tasks.TaskInputError(f"El archivo {output} ya existe. Usa --force para reemplazarlo") from exc
     if args.write:
         document.write(edits)
     return 0
@@ -135,19 +161,33 @@ def _plan(root, args) -> int:
 
 def _archive(root, args) -> int:
     name = _change_name(args.name)
+    _change_dir(root, name)
+    states = _states(root, args, name)
     runtime = openspec.resolve_openspec()
     validated = _emit(runtime.run(
         ["validate", name, "--strict", "--type", "change", "--no-interactive"], cwd=root,
     ))
     if validated:
         return validated
+    result = runtime.run(["status", "--change", name, "--json"], cwd=root)
+    if result.returncode:
+        return _emit(result)
+    print(result.stderr, end="", file=sys.stderr)
+    status = json.loads(result.stdout)
+    if not isinstance(status, dict) or status.get("changeName") != name or not isinstance(status.get("schemaName"), str):
+        raise openspec.OpenSpecError("OpenSpec no devolvió el esquema del cambio solicitado")
+    if status["schemaName"] != "spec-driven":
+        raise tasks.TaskInputError(f"El archivo requiere el esquema spec-driven. Esquema del cambio: {status['schemaName']}")
     document = tasks.TaskFile.read(_task_file(root, name))
-    states = _states(args, name) if any(box.ids for box in document.checkboxes) else None
     projection = tasks.project(document, states)
     if projection.incomplete:
         ids = sorted({task_id for box in projection.incomplete for task_id in box.ids
                       if states[task_id] != "completed"})
         print(f"Tareas enlazadas sin completar: {', '.join(ids)}", file=sys.stderr)
+        return 2
+    active = sorted(task_id for task_id, state in (states or {}).items() if state not in ("completed", "cancelled"))
+    if active:
+        print(f"La cola de misión tiene tareas abiertas: {', '.join(active)}", file=sys.stderr)
         return 2
     open_boxes = [box for box in document.checkboxes if not box.ids and not box.checked]
     if open_boxes:
@@ -160,24 +200,25 @@ def _archive(root, args) -> int:
 def _local_status(root: Path, args, name: str) -> dict:
     path = _task_file(root, name)
     document = tasks.TaskFile.read(path) if path.exists() else None
-    states = _states(args, name)
     boxes = document.checkboxes if document else ()
     linked = sum(bool(box.ids) for box in boxes)
     drift = {"available": document is not None, "pending": [], "conflicts": [], "error": None}
-    if document:
-        try:
+    error = None
+    states = None
+    try:
+        states = _states(root, args, name)
+        if document:
             projection = tasks.project(document, states)
-        except tasks.TaskInputError as exc:
-            drift["error"] = str(exc)
-        else:
             drift["pending"] = [box.line for box in projection.pending]
             drift["conflicts"] = [box.line for box in projection.conflicts]
+    except (MissionError, OSError, ValueError, RuntimeError) as exc:
+        error = str(exc)
     return {
-        "level": "misión" if states is not None or linked else "cambio",
-        "mission_id": (args.mission or name) if states is not None or linked else None,
+        "level": "misión" if states is not None or linked or error else "cambio",
+        "mission_id": (args.mission or name) if states is not None or linked or error else None,
         "queue": dict(sorted(Counter(states.values()).items())) if states is not None else None,
         "tasks": {"total": len(boxes), "checked": sum(box.checked for box in boxes), "linked": linked,
-                  "drift": drift},
+                  "drift": None if error else drift, **({"error": error} if error else {})},
     }
 
 
@@ -202,9 +243,10 @@ def _status(root, args) -> int:
         raise ValueError("Indica el nombre del cambio para consultar estado con --mission o --db")
     for entry, name in zip(changes, names):
         entry["forja"] = _local_status(root, args, name)
+    code = 3 if args.name and changes[0]["forja"]["tasks"]["drift"] is None else 0
     if args.json:
         print(_json(payload), end="")
-        return 0
+        return code
     if not changes:
         print("No hay cambios activos")
     for entry in changes:
@@ -217,20 +259,23 @@ def _status(root, args) -> int:
             print(f"  Cola {local['mission_id']} · {counts or 'sin tareas'}")
         info = local["tasks"]
         drift = info["drift"]
-        if drift["available"]:
+        if drift is None:
+            print("  Deriva: desconocida")
+            print(f"  {info['error']}")
+        elif drift["available"]:
             print(f"  Casillas marcadas: {info['checked']}/{info['total']} · enlazadas {info['linked']}")
             print(f"  Deriva: {len(drift['pending'])} pendientes · {len(drift['conflicts'])} conflictos")
         else:
             print("  tasks.md todavía no está disponible")
-        if drift["error"]:
-            print(f"  {drift['error']}")
-    return 0
+    return code
 
 
 def _delegate(root, args) -> int:
     command = args.change_command
     flags = ["--json"] if args.json else []
+    directory = None
     if command == "new":
+        directory = _change_dir(root, args.name)
         flags = [*(["--description", args.description] if args.description is not None else []), *flags]
         argv = ["new", "change", _change_name(args.name), *flags]
     elif command == "list":
@@ -244,7 +289,11 @@ def _delegate(root, args) -> int:
     else:
         target = ["--all"] if args.all else [validate_id(args.name, "nombre de cambio o spec")]
         argv = ["validate", *target, "--strict", "--no-interactive", *flags]
-    return _emit(openspec.resolve_openspec().run(argv, cwd=root))
+    result = openspec.resolve_openspec().run(argv, cwd=root)
+    if directory is not None and not result.returncode:
+        if not directory.is_dir() or directory.resolve() != directory:
+            raise openspec.OpenSpecError(f"OpenSpec no creó el cambio en {directory}")
+    return _emit(result)
 
 
 def _change(args) -> int:
@@ -269,7 +318,11 @@ def _setup_command(args) -> int:
 def _passthrough(args) -> int:
     argv = args.argv[1:] if args.argv[:1] == ["--"] else args.argv
     try:
-        return _emit(openspec.resolve_openspec().run(argv, cwd=Path.cwd()))
+        if not argv or argv[0] not in _READ_ONLY or (argv[0].startswith("--") and len(argv) != 1):
+            raise ValueError("Solo se admiten comandos de diagnóstico de lectura. Usa forja change")
+        if any(arg.split("=", 1)[0] in ("--store", "--store-path") for arg in argv[1:]):
+            raise ValueError("El diagnóstico usa la raíz local. Consulta forja change")
+        return _emit(openspec.resolve_openspec().run(argv, cwd=_root(None)))
     except (OSError, ValueError, RuntimeError) as exc:
         print(f"forja openspec: {exc}", file=sys.stderr)
         return 3
@@ -319,6 +372,7 @@ def register_change(subparsers):
     plan = command("plan", "generar un lote de misión desde tasks.md", handler=_plan, named=True)
     plan.add_argument("--base-sha", required=True, metavar="SHA")
     plan.add_argument("--output", metavar="PATH", help="guardar el lote JSON (por defecto, salida estándar)")
+    plan.add_argument("--force", action="store_true", help="permitir que --output reemplace un lote existente")
     plan.add_argument("--write", action="store_true", help="añadir los enlaces a tasks.md")
     command("sync", "proyectar el avance de SQLite en tasks.md", handler=_sync, named=True).add_argument(
         "--write", action="store_true", help="marcar casillas sincronizables",

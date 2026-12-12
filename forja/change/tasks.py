@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from collections import Counter
-from contextlib import closing
 from dataclasses import dataclass
 import os
 from pathlib import Path
@@ -12,7 +11,7 @@ import sqlite3
 import stat
 from tempfile import NamedTemporaryFile
 
-from forja.mission.db import validate_id
+from forja.mission.db import open_mission, read_mission, validate_id
 
 
 _BOX = re.compile(
@@ -23,7 +22,8 @@ _PARAGRAPH_BREAK = re.compile(
     r"^\s*(?:$|#{1,6}(?:\s|$)|```|~~~|>|<[!?]|(?:=+|-+)\s*$|"
     r"([-*_])(?:\s*\1){2,}\s*$|(?:[-*+]|[0-9]{1,9}[.)])(?:\s|$))"
 )
-_LINK = re.compile(r"\(forja:(?P<ids>[^()]*)\)\s*$")
+_LINK = re.compile(r"\(forja:(?P<ids>[^()]*)\)")
+_COMMENT_END = re.compile(r"--!?\s*>")
 _LINE = re.compile(r"[^\r\n]*(?:\r\n|\n|\r)|[^\r\n]+$")
 
 
@@ -52,6 +52,7 @@ class TaskFile:
 
     @classmethod
     def read(cls, path: Path) -> TaskFile:
+        _reject_symlink(path)
         original = path.read_bytes()
         text = original.decode("utf-8", errors="surrogateescape")
         return cls(path, original, text, tuple(_parse(text)))
@@ -90,28 +91,47 @@ def _parse(text: str):
         if not (match := _BOX.match(body)):
             continue
         last = line
+        link_scan_end = line.end()
+        closing = _COMMENT_END.search(body, match.end())
+        end = closing.start() if closing else len(body)
         for j in range(i + 1, len(lines)):
+            if closing:
+                break
             following = lines[j]
             if _BOX.match(following[0]) or _PARAGRAPH_BREAK.match(following[0]):
                 break
+            link_scan_end = following.end()
+            closing = _COMMENT_END.search(following[0])
+            if closing and not following[0][:closing.start()].strip():
+                break
             last = following
-        tail = last[0].rstrip()
-        link = _LINK.search(tail, match.end() if last is line else 0)
+            end = closing.start() if closing else len(following[0])
+        link_at = last.start() + len(last[0][:end].rstrip())
+        links = list(_LINK.finditer(text, line.start() + match.end(), link_scan_end))
         ids = ()
-        if link:
+        if links:
+            if len(links) != 1 or links[0].end() != link_at:
+                raise TaskInputError(f"Enlace forja desplazado en tasks.md, línea {i + 1}: debe cerrar la casilla")
             ids = tuple(validate_id(value.strip(), f"enlace forja en tasks.md, línea {i + 1}")
-                        for value in link["ids"].split(","))
+                        for value in links[0]["ids"].split(","))
         start, stop = match.span("box" if match["box"] is not None else "blank")
         ordinals[section] += 1
         yield Checkbox(
             i + 1, section, ordinals[section], body[start:stop].strip().lower() == "x", ids,
-            (line.start() + start, line.start() + stop), last.start() + len(tail),
+            (line.start() + start, line.start() + stop), link_at,
             body[match.end():match.end() + 1] in ("(", "["),
         )
 
 
-def atomic_write(path: Path, data: bytes, *, expected: bytes | None = None) -> None:
-    """Reemplaza el archivo en su directorio y conserva su modo si ya existía."""
+def _reject_symlink(path: Path) -> None:
+    if path.is_symlink():
+        raise TaskInputError(f"tasks.md no puede ser un enlace simbólico: {path}")
+
+
+def atomic_write(
+    path: Path, data: bytes, *, expected: bytes | None = None, replace: bool = True,
+) -> None:
+    """Publica el archivo en su directorio y conserva su modo si ya existía."""
     try:
         mode = stat.S_IMODE(path.stat().st_mode)
     except FileNotFoundError:
@@ -123,17 +143,29 @@ def atomic_write(path: Path, data: bytes, *, expected: bytes | None = None) -> N
             out.write(data)
         if mode is not None:
             temporary.chmod(mode)
-        if expected is not None and path.read_bytes() != expected:
-            raise TaskInputError(f"{path} cambió durante la operación; vuelve a ejecutar el comando")
-        os.replace(temporary, path)
+        if expected is not None:
+            _reject_symlink(path)
+            if path.read_bytes() != expected:
+                raise TaskInputError(f"{path} cambió durante la operación; vuelve a ejecutar el comando")
+        if replace:
+            os.replace(temporary, path)
+        elif os.name == "nt":
+            # En Windows rename falla si el destino ya existe.
+            os.rename(temporary, path)
+        else:
+            # Publicar el archivo ya completo sin reemplazar un destino creado en paralelo.
+            os.link(temporary, path)
     finally:
         temporary.unlink(missing_ok=True)
 
 
-def task_states(path: Path) -> dict[str, str]:
+def task_states(path: Path, mission_id: str, root: Path) -> dict[str, str]:
     try:
-        with closing(sqlite3.connect(f"{path.as_uri()}?mode=ro", uri=True, timeout=5)) as conn:
-            return dict(conn.execute("SELECT id, state FROM task"))
+        with open_mission(path, mission_id) as conn:
+            mission = read_mission(conn)
+            if root not in (Path(mission["project_root"]).resolve(), Path(mission["scope_root"]).resolve()):
+                raise TaskInputError(f"La raíz {root} no coincide con el proyecto ni el worktree de la misión {mission_id}")
+            return {row["id"]: row["state"] for row in conn.execute("SELECT id, state FROM task")}
     except sqlite3.Error as exc:
         raise TaskInputError(f"No se pudo leer la cola en {path}: {exc}") from exc
 
@@ -187,7 +219,7 @@ def plan(tasks: TaskFile, base_sha: str) -> tuple[list[dict[str, str]], list[tup
     occupied = {task_id for box in tasks.checkboxes for task_id in box.ids}
     batch, edits = [], []
     for box in tasks.checkboxes:
-        if box.ids:
+        if box.ids or box.checked:
             continue
         number = box.ordinal
         task_id = f"T{box.section}-{number}"
