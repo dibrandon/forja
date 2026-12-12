@@ -77,6 +77,14 @@ def _bind_inputs(conn, attempt, input_ids):
     )
 
 
+def _manual_start(conn, task_id):
+    row = conn.execute(
+        "SELECT at FROM event WHERE kind = 'manual_started' AND task_id = ? ORDER BY seq DESC LIMIT 1",
+        (task_id,),
+    ).fetchone()
+    return row[0] if row else None
+
+
 def _ready(conn, task):
     if task["state"] not in ("pending", "ready") or unmet_dependencies(conn, task["id"]):
         raise MissionError(f"La tarea {task['id']} no está lista")
@@ -247,8 +255,24 @@ class MissionStore:
                 previous_block=task["block_reason"], reconciliation=[asdict(ref) for ref in refs],
             )
 
+    def start_manual(self, task_id):
+        """Registra el inicio de una tarea manual lista; repetirlo devuelve el inicio registrado."""
+        with self._write() as conn:
+            task = task_row(conn, task_id)
+            if task["executor"] != "manual":
+                raise MissionError("Solo se inician manualmente tareas del ejecutor manual")
+            task = _ready(conn, task)
+            started = _manual_start(conn, task_id)
+            if started is None:
+                append_event(conn, "manual_started", {"agent": task["agent"]}, task_id=task_id)
+                started = _manual_start(conn, task_id)
+            return started
+
     def complete_manual(self, task_id, *, evidence=(), input_ids=()):
-        """Registra un único intento manual con las salidas e insumos ya verificados."""
+        """Registra un único intento manual con las salidas e insumos ya verificados.
+
+        Si `start_manual` registró el inicio, el intento lo conserva y su duración queda medida.
+        """
         refs = tuple(evidence)
         with self._write() as conn:
             task = task_row(conn, task_id)
@@ -258,7 +282,8 @@ class MissionStore:
             if not _declared(task) <= validate_evidence(task, refs):
                 raise MissionError("Faltan salidas declaradas de evidencia")
             verified = _check_inputs(conn, task_id, input_ids)
-            attempt = insert_attempt(conn, task, str(uuid4()), completed=True)
+            attempt = insert_attempt(conn, task, str(uuid4()), completed=True,
+                                     started_at=_manual_start(conn, task_id))
             insert_evidence(conn, attempt, refs)
             _bind_inputs(conn, attempt, verified)
             transition(conn, task, "completed", attempt=attempt, manual=True)

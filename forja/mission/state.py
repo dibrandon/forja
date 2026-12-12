@@ -109,11 +109,14 @@ def attempt_ref(row):
     return Attempt(row["id"], row["task_id"], row["number"], row["run_id"], row["process_receipt"])
 
 
-def insert_attempt(conn, task, run_id, *, completed=False, receipt=None, quota=None):
+def insert_attempt(conn, task, run_id, *, completed=False, receipt=None, quota=None, started_at=None):
+    """Inserta un intento. `started_at` solo se admite en un cierre manual que registró su inicio."""
     previous = latest_attempt(conn, task["id"])
     number = 1 if previous is None else previous["number"] + 1
     if number > task["max_attempts"]:
         raise MissionError("Límite de intentos agotado")
+    if started_at is not None and not completed:
+        raise MissionError("Solo un intento cerrado manualmente puede fijar su inicio")
     attempt = Attempt(str(uuid4()), task["id"], number, run_id, receipt)
     now = _now()
     conn.execute(
@@ -121,7 +124,8 @@ def insert_attempt(conn, task, run_id, *, completed=False, receipt=None, quota=N
            (id, task_id, number, run_id, state, started_at, finished_at, process_receipt, quota_json)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
         (attempt.id, attempt.task_id, number, run_id, "completed" if completed else "running",
-         now, now if completed else None, receipt, json_object(quota, "cuota") if quota is not None else None),
+         started_at or now, now if completed else None, receipt,
+         json_object(quota, "cuota") if quota is not None else None),
     )
     return attempt
 
