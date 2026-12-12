@@ -124,18 +124,17 @@ def _set_paused(store, args):
 
 
 def _handoff(store, args):
-    with store.read() as conn:
-        handoff = build_handoff(conn, args.task)
-    _print_json(handoff)
+    _print_json(build_handoff(store, args.task))
 
 
 def _complete(store, args):
     with store.read() as conn:
         task = task_row(conn, args.task)
-        if task["executor"] != "manual":
-            raise MissionError("Solo se pueden cerrar manualmente tareas del ejecutor manual")
-        outputs = collect_outputs(read_mission(conn), task, authority=_OPERATOR, paths=args.evidence)
-        inputs = verified_input_ids(build_handoff(conn, args.task))
+        mission = read_mission(conn)
+    if task["executor"] != "manual":
+        raise MissionError("Solo se pueden cerrar manualmente tareas del ejecutor manual")
+    outputs = collect_outputs(mission, task, authority=_OPERATOR, paths=args.evidence)
+    inputs = verified_input_ids(build_handoff(store, args.task))
     store.complete_manual(args.task, evidence=outputs, input_ids=inputs)
     print(f"Tarea {args.task} completada")
 
@@ -180,13 +179,17 @@ def _verify_block(store, blocked):
 
     with store.read() as conn:
         mission = read_mission(conn)
-        if cause in ("evidence", "profile"):
-            handoff = build_handoff(conn, task["id"])
-            verified_input_ids(handoff)
+        attempt = None
         if cause == "evidence":
-            event = conn.execute("SELECT attempt_id FROM event WHERE seq = ?", (blocked.event_seq,))
-            if event.fetchone()["attempt_id"] is not None:
-                collect_outputs(mission, task, authority=_OPERATOR)
+            attempt = conn.execute(
+                "SELECT a.usage_json FROM event e JOIN attempt a ON e.attempt_id = a.id WHERE e.seq = ?",
+                (blocked.event_seq,),
+            ).fetchone()
+    if cause in ("evidence", "profile"):
+        handoff = build_handoff(store, task["id"])
+        verified_input_ids(handoff)
+    if attempt is not None and json.loads(attempt["usage_json"] or "{}").get("process_status") != "not_started":
+        collect_outputs(mission, task, authority=_OPERATOR)
 
     config = json.loads(task["config_json"])
     scope = Path(mission["scope_root"])

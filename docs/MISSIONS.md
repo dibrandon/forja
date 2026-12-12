@@ -44,7 +44,8 @@ están autorizadas. [Colaboración](COLLABORATION.md#21-estado-de-misión-contin
   confianza. El entorno de ejecución aplica los permisos efectivos. Los lanzamientos
   automáticos requieren un supervisor cualificado, disponible para Windows.
 
-`init` se puede repetir con la misma identidad y configuración. Las tareas son
+`init` se puede repetir con la misma identidad y configuración. Valida `quota_policy`
+antes de guardar la base. Las tareas son
 inmutables tras el alta. Un lote con ciclos, dependencias inexistentes o IDs repetidos
 se rechaza entero. Para cambiar el plan, conserva el historial y registra el alcance
 revisado con el coordinador.
@@ -55,7 +56,8 @@ revisado con el coordinador.
   nativo autorizado con ruta absoluta, el `brief` como archivo del alcance y `model` y
   `effort` explícitos. `run ID --allow-codex TASK` concede un intento de esa tarea
   para ese ciclo. Repite la opción con otros IDs autorizados o usa `--allow-codex all`
-  por sí solo para conceder uno por cada tarea Codex registrada. Cada reintento necesita
+  por sí solo para conceder uno por cada tarea Codex registrada. El ID `all` se reserva
+  para ese selector y se rechaza en el alta de tareas Codex. Cada reintento necesita
   otra concesión explícita. Las concesiones caducan al terminar el ciclo.
 - **Admisión.** Antes de cada inicio Codex, FORJA consulta Quota Monitor y aplica su
   veredicto con la reserva protegida. En la configuración general la reserva Codex
@@ -107,6 +109,10 @@ se guardan fuera de Git.
 | 2 | Hay un bloqueo persistente. Consulta `status`. |
 | 3 | Queda trabajo en espera, por ejemplo por cierre manual, concesión o pausa. |
 | 4 | Otro runner tiene la base. |
+
+Si una tarea no idempotente agota su timeout y el supervisor acredita el cierre del
+árbol, queda bloqueada por `effect_uncertain`. En ese caso el ciclo devuelve 2
+(antes devolvía 1).
 
 Al aparecer un bloqueo, el ciclo cierra la admisión y drena lo que ya admitió.
 Comprueba el motivo antes de resolver. Si se perdió o modificó una referencia, restaura

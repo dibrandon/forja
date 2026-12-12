@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 from forja.mission import MissionError
 from forja.mission.db import mission_transaction, private_directory
-from forja.mission.report import mission_report, render_report
+from forja.mission.report import _snapshot, mission_report, render_report
 from forja.mission.state import Outcome
 from tests.test_mission_state import MISSION, StoreFixture
 
@@ -58,7 +58,8 @@ class MissionReportTest(StoreFixture):
         with patch("forja.quota.service.build_report", side_effect=AssertionError("consulta a proveedor")):
             with self.store.read() as conn:
                 seq = conn.execute("SELECT MAX(seq) FROM event").fetchone()[0]
-                report = render_report(conn, now=_NOW)
+                snapshot = _snapshot(conn)
+            report = render_report(snapshot, now=_NOW)
         self.assertIn(f"secuencia de eventos {seq}", report)
         self.assertIn("UTC 2026-12-11T13:00:00+00:00", report)
         self.assertIn("«Misión activa» en handoff.md", report)
@@ -85,11 +86,13 @@ class MissionReportTest(StoreFixture):
 
     def test_snapshot_sequence_distinguishes_older_report(self):
         with self.store.read() as conn:
-            snapshot = render_report(conn, now=_NOW)
+            before = _snapshot(conn)
+        snapshot = render_report(before, now=_NOW)
         self.store.set_paused(True, _PRIVATE)
         with self.store.read() as conn:
             seq = conn.execute("SELECT MAX(seq) FROM event").fetchone()[0]
-            newer = render_report(conn, now=_NOW)
+            after = _snapshot(conn)
+        newer = render_report(after, now=_NOW)
         self.assertIn("Admisión · sin pausa", snapshot)
         self.assertIn(f"#{seq} ·", newer)
         self.assertNotIn(f"#{seq} ·", snapshot)

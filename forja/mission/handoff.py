@@ -15,8 +15,7 @@ from .store import input_evidence
 HANDOFF_SCHEMA = "forja.mission-handoff/1"
 
 
-def build_handoff(conn, task_id):
-    """Construye el documento a partir de una instantánea SQLite del llamador."""
+def _snapshot(conn, task_id):
     mission = read_mission(conn)
     task = task_row(conn, task_id)
     producers = {
@@ -25,9 +24,15 @@ def build_handoff(conn, task_id):
                WHERE d.task_id = ? AND p.state = 'completed' ORDER BY p.seq""", (task_id,),
         )
     }
+    return (mission, task, producers, input_evidence(conn, task_id),
+            conn.execute("SELECT COALESCE(MAX(seq), 0) FROM event").fetchone()[0])
+
+
+def _document(snapshot):
+    mission, task, producers, inputs, event_seq = snapshot
     found = {producer: set() for producer in producers}
     references = []
-    for row in input_evidence(conn, task_id):
+    for row in inputs:
         producer = row["task_id"]
         found[producer].add(row["path"])
         issue = evidence_issue(mission, producers[producer], row)
@@ -50,10 +55,17 @@ def build_handoff(conn, task_id):
         "task_id": task["id"],
         "block_id": task["block_id"],
         "base_sha": task["base_sha"],
-        "event_seq": conn.execute("SELECT COALESCE(MAX(seq), 0) FROM event").fetchone()[0],
+        "event_seq": event_seq,
         "references": references,
         "missing_outputs": missing,
     }
+
+
+def build_handoff(store, task_id):
+    """Lee la instantánea SQLite y luego comprueba los archivos sin retenerla abierta."""
+    with store.read() as conn:
+        snapshot = _snapshot(conn, task_id)
+    return _document(snapshot)
 
 
 def verified_input_ids(handoff):
@@ -66,15 +78,20 @@ def verified_input_ids(handoff):
     return tuple(ref["id"] for ref in handoff["references"])
 
 
-def bound_inputs_current(conn, attempt_id):
-    """Revalida los insumos vinculados al intento antes de finalizarlo."""
-    attempt = conn.execute("SELECT task_id FROM attempt WHERE id = ?", (attempt_id,)).fetchone()
-    if attempt is None:
-        raise MissionError("Intento desconocido")
-    bound = {row[0] for row in conn.execute(
-        "SELECT evidence_id FROM attempt_input WHERE attempt_id = ?", (attempt_id,),
-    )}
-    handoff = build_handoff(conn, attempt["task_id"])
-    return (not handoff["missing_outputs"]
-            and all(ref["status"] == "current" for ref in handoff["references"])
-            and bound == {ref["id"] for ref in handoff["references"]})
+def bound_input_issue(store, attempt_id):
+    """Devuelve el motivo concreto si los insumos del intento perdieron vigencia."""
+    with store.read() as conn:
+        attempt = conn.execute("SELECT task_id FROM attempt WHERE id = ?", (attempt_id,)).fetchone()
+        if attempt is None:
+            raise MissionError("Intento desconocido")
+        bound = {row[0] for row in conn.execute(
+            "SELECT evidence_id FROM attempt_input WHERE attempt_id = ?", (attempt_id,),
+        )}
+        snapshot = _snapshot(conn, attempt["task_id"])
+    try:
+        current = verified_input_ids(_document(snapshot))
+    except MissionError as exc:
+        return str(exc)
+    if bound != set(current):
+        return "Los insumos del intento no coinciden con las referencias vigentes de la tarea"
+    return None

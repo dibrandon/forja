@@ -132,8 +132,8 @@ def _evidence_line(mission, task, row):
     )
 
 
-def render_report(conn, *, now=None):
-    """Renderiza una instantánea de lectura abierta por MissionStore.read."""
+def _snapshot(conn):
+    """Materializa la instantánea SQLite antes de comprobar archivos."""
     mission = read_mission(conn)
     tasks = conn.execute("SELECT id, block_id, base_sha, agent, executor, state, block_reason, config_json "
                          "FROM task ORDER BY seq").fetchall()
@@ -153,7 +153,12 @@ def render_report(conn, *, now=None):
            ORDER BY p.seq"""
     ):
         dependencies[row["task_id"]].append(f"{_literal(row['id'])} ({_code(row['state'])})")
+    return mission, tasks, events, attempts, evidence, inputs, dependencies
 
+
+def render_report(snapshot, *, now=None):
+    """Renderiza la instantánea con comprobaciones de archivos posteriores."""
+    mission, tasks, events, attempts, evidence, inputs, dependencies = snapshot
     sequence = events[-1]["seq"] if events else 0
     date = (now or datetime.now(timezone.utc)).astimezone(timezone.utc).isoformat()
     handoff = Path(mission["handoff_path"]).relative_to(mission["project_root"]).as_posix()
@@ -247,8 +252,9 @@ def _write_report(database_path, output, markdown, handoff_path):
 def mission_report(store, *, output=None):
     """Obtiene el Markdown y, si se indicó destino, lo guarda en el área privada."""
     with store.read() as conn:
-        markdown = render_report(conn)
         handoff_path = read_mission(conn)["handoff_path"]
+        snapshot = _snapshot(conn)
+    markdown = render_report(snapshot)
     if output is not None:
         _write_report(store.path, output, markdown, handoff_path)
     return markdown

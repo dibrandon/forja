@@ -118,8 +118,8 @@ def assess_block(evidence, before, stale, changed, cycle, tasks, report, outputs
            and stale["missing_outputs"] == [], ("Handoff vigente", "Handoff obsoleto"),
            referencia_antes=before, referencias_despues=stale["references"])
 
-    report = unescape(report)
-    report_lines = report.splitlines()
+    report_lines = unescape(report).splitlines()
+    report = "\n".join(report_lines)
     started = {task: any(f" · task_running · tarea {task} · " in line for line in report_lines) for task in "PXY"}
     report_steps = ("Ciclo con referencia alterada", "Estado bloqueado", "Informe bloqueado")
     x, y = tasks["X"], tasks["Y"]
@@ -141,8 +141,7 @@ def assess_block(evidence, before, stale, changed, cycle, tasks, report, outputs
            causa_informe=reported_reason, evidencia_informe=report_reference)
 
 
-def run_scenario(out, evidence):
-    root = Path(tempfile.mkdtemp(prefix="a2-", dir=out))
+def run_scenario(root, evidence):
     evidence["run_dir"] = root.name
     project = root / "git"
     project.mkdir()
@@ -232,7 +231,7 @@ def markdown(evidence):
     lines = ["# A2 · Referencia obsoleta", "", f"- Veredicto global · **{evidence['verdict']}**",
              f"- UTC · {evidence['timestamp']}", f"- SHA de FORJA · {evidence.get('forja_sha', 'desconocido')}",
              f"- SHA del Git temporal · {evidence.get('mission_base_sha', 'desconocido')}",
-             f"- Directorio de ejecución · {evidence.get('run_dir', 'desconocido')}"]
+             f"- Directorio temporal de ejecución · {evidence.get('run_dir', 'desconocido')}"]
     if evidence.get("error"):
         lines += ["", f"Error de ejecución · {evidence['error']}"]
     command_ids = {step["name"]: i for i, step in enumerate(evidence["commands"], 1)}
@@ -253,7 +252,7 @@ def markdown(evidence):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out", type=Path, required=True, help="directorio local de evidencias fuera de Git")
+    parser.add_argument("--out", type=Path, required=True, help="directorio local para los informes de evidencia")
     out = parser.parse_args(argv).out.resolve()
     out.mkdir(parents=True, exist_ok=True)
     evidence = {"schema": "forja.a2/1", "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -262,7 +261,10 @@ def main(argv=None):
                      "observed": {"motivo": "Comprobación no alcanzada"}} for i, title in enumerate(POINTS, 1)
                 ]}
     try:
-        run_scenario(out, evidence)
+        # Los informes pueden quedar en el expediente Git. La base, las capturas
+        # privadas y el Git sintético de la prueba usan un temporal independiente.
+        with tempfile.TemporaryDirectory(prefix="forja-a2-") as directory:
+            run_scenario(Path(directory).resolve(), evidence)
     except (OSError, ValueError, KeyError, TypeError) as exc:
         evidence["error"] = f"{type(exc).__name__}: {exc}"
     count = sum(point["verdict"] == "PASS" for point in evidence["points"])

@@ -128,6 +128,8 @@ def _parse_task(raw: object, scope: Path) -> _Task:
     agent, executor = raw["agent"], raw["executor"]
     if not isinstance(agent, str) or agent not in _AGENT_EXECUTOR or _AGENT_EXECUTOR[agent] != executor:
         raise MissionError(f"{task_id}: asignación de agente y ejecutor inválida")
+    if executor == "codex" and task_id == "all":
+        raise MissionError("El ID all está reservado para la concesión global de Codex")
     priority = raw.get("priority", 0)
     attempts = raw.get("max_attempts", 1)
     idempotent = raw.get("idempotent", False)

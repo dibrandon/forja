@@ -56,6 +56,16 @@ class MissionFixture(unittest.TestCase):
 
 
 class MissionDatabaseTest(MissionFixture):
+    def test_invalid_quota_policy_leaves_no_database_and_allows_corrected_init(self):
+        for policy in ({"codex": {"weekly": 101}}, {"claude": {"stale_after_minutes": True}},
+                       {"desconocido": {}}):
+            with self.subTest(policy=policy):
+                with self.assertRaisesRegex(MissionError, "cuota|semanal|stale_after_minutes"):
+                    init_mission(self.db, "mision-1", self.manifest | {"quota_policy": policy})
+                self.assertFalse(self.db.parent.exists())
+        self.init()
+        self.assertTrue(self.db.is_file())
+
     def test_default_and_explicit_paths(self):
         with patch.dict(os.environ, {"FORJA_HOME": str(self.root / "forja")}):
             default = mission_path("mision-1")
@@ -234,6 +244,17 @@ class MissionDatabaseTest(MissionFixture):
 
 
 class MissionPlanTest(MissionFixture):
+    def test_rejects_all_as_codex_task_id_without_rejecting_other_executors(self):
+        self.init()
+        codex = {"id": "all", "block_id": "P", "base_sha": BASE_SHA, "agent": "codex",
+                 "executor": "codex", "config": {"cwd": ".", "write_root": ".", "timeout": 1,
+                                                  "executable": sys.executable, "model": "fixture",
+                                                  "effort": "low", "brief": "fixture.md"}}
+        (self.project / "fixture.md").touch()
+        with self.assertRaisesRegex(MissionError, "all.*reservado"):
+            add_tasks(self.db, "mision-1", [codex])
+        add_tasks(self.db, "mision-1", [codex | {"agent": "claude", "executor": "manual", "config": {}}])
+
     def setUp(self):
         super().setUp()
         self.init()

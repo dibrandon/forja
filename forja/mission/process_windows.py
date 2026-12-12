@@ -28,6 +28,7 @@ _JOB_LIST = 0x2000D
 _ACCOUNTING = 1
 _EXTENDED_LIMITS = 9
 _CLEANUP_SECONDS = 3
+_ROOT_SIGNAL_MS = 250
 
 
 class _BasicLimits(ct.Structure):
@@ -295,7 +296,9 @@ def _wait(job, child, parent, captures, timeout):
         pass
     # La contabilidad del Job acredita el cierre del árbol. La señal del proceso
     # raíz puede llegar después y solo se usa para consultar su código de salida.
-    exit_code = _winapi.GetExitCodeProcess(child) if _finished(child) else None
+    root_signaled = (_winapi.WaitForSingleObject(child, _ROOT_SIGNAL_MS) == _winapi.WAIT_OBJECT_0
+                     if stopped is None else _finished(child))
+    exit_code = _winapi.GetExitCodeProcess(child) if root_signaled else None
     if stopped == "timed_out":
         return process.ProcessResult(stopped, True, "Timeout y árbol cerrado", exit_code)
     if stopped == "interrupted":

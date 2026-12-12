@@ -44,6 +44,10 @@ _LOCAL = local()
 _ERROR = 86
 
 
+class LegacyAccessDenied(PermissionError):
+    """Denegación atribuible al hook de A1."""
+
+
 def markers(value):
     return [name for name, pattern in MARKERS.items() if pattern.search(value)]
 
@@ -129,9 +133,10 @@ def write_targets(event, args):
 
 
 class Audit:
-    def __init__(self, stream, root):
+    def __init__(self, stream, root, *, deny_legacy_controls=False):
         self.stream = stream
         self.root = Path(root)
+        self.deny_legacy_controls = deny_legacy_controls
 
     def record(self, event, **data):
         row = {"pid": os.getpid(), "phase": getattr(_LOCAL, "phase", "mission"),
@@ -168,11 +173,12 @@ class Audit:
                 matches = sorted(set(matches + markers(text(args[1]) or "")))
             references.append({"kind": kind, "value": display(value), "markers": matches})
         denied = None
-        if getattr(_LOCAL, "phase", "mission") == "mission":
+        in_mission = getattr(_LOCAL, "phase", "mission") == "mission"
+        if in_mission or self.deny_legacy_controls:
             if LEGACY.intersection(labels) or any(LEGACY.intersection(item["markers"]) for item in references):
                 denied = "legacy_target"
-            elif any(kind == "path" and SECRET.search(value) for kind, value in fields):
-                denied = "reserved_target"
+        if in_mission and denied is None and any(kind == "path" and SECRET.search(value) for kind, value in fields):
+            denied = "reserved_target"
         if event in ("winreg.CreateKey", "winreg.DeleteKey", "winreg.DeleteValue",
                      "winreg.SetValue", "winreg.SaveKey", "winreg.LoadKey"):
             denied = denied or "external_registry_write"
@@ -182,6 +188,8 @@ class Audit:
                 if not raw or not Path(normalized(raw)).resolve().is_relative_to(self.root):
                     denied = denied or "external_write"
         self.record(event, targets=references, argument_markers=labels, denied=denied)
+        if denied == "legacy_target":
+            raise LegacyAccessDenied("A1 bloqueó la operación auditada (legacy_target)")
         if denied:
             raise PermissionError(f"A1 bloqueó la operación auditada ({denied})")
 
@@ -207,7 +215,7 @@ def install():
             dir=directory, prefix=f"{os.getpid()}-", suffix=".jsonl",
             mode="w", encoding="ascii", buffering=1, delete=False,
         )
-        sys.addaudithook(Audit(stream, root))
+        sys.addaudithook(Audit(stream, root, deny_legacy_controls=os.environ.get("A1_DENY_LEGACY") == "1"))
         sys.audit("a1.ready")
     except Exception:
         os._exit(_ERROR)

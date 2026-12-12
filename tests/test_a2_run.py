@@ -23,7 +23,7 @@ SPEC.loader.exec_module(kit)
 
 
 class A2KitTest(unittest.TestCase):
-    def run_kit(self, *, extra_launch=False, setup_error=None):
+    def run_kit(self, *, extra_launch=False, setup_error=None, out_under_git=False, windows_newlines=False):
         qualification = process.Qualification(process.METHOD, "sintético", True, "fixture")
         launches = []
 
@@ -40,16 +40,21 @@ class A2KitTest(unittest.TestCase):
             stdout = output.getvalue()
             if extra_launch and "### X · blocked" in stdout:
                 stdout += "- #99 · control · task_running · tarea Y · intento simulado\n"
+            if windows_newlines:
+                stdout = stdout.replace("\n", "\r\n")
             return subprocess.CompletedProcess(argv, code, stdout.encode(), error.getvalue().encode())
 
         with tempfile.TemporaryDirectory(prefix="forja-a2-test-") as temporary:
             out = Path(temporary)
+            if out_under_git:
+                (out / ".git").mkdir()
+                out /= "evidence"
             with (patch.object(kit, "prepare_git", return_value="a" * 40, side_effect=setup_error),
                   patch.object(kit, "subprocess", SimpleNamespace(run=invoke, DEVNULL=subprocess.DEVNULL,
                                                                TimeoutExpired=subprocess.TimeoutExpired)),
                   patch.object(process, "qualify", return_value=qualification),
                   patch.object(process, "execute", side_effect=execute), redirect_stdout(StringIO())):
-                code = kit.main(["--out", temporary])
+                code = kit.main(["--out", str(out)])
             return (code, json.loads((out / "A2-EVIDENCIA.json").read_bytes()),
                     (out / "A2-EVIDENCIA.md").read_text(encoding="utf-8"), launches)
 
@@ -77,6 +82,17 @@ class A2KitTest(unittest.TestCase):
         self.assertEqual([point["verdict"] for point in result["points"]],
                          ["PASS", "PASS", "PASS", "FAIL", "PASS", "PASS", "PASS"])
         self.assertIn("4. Mantiene Y sin ejecutar · FAIL", markdown)
+
+    def test_evidence_under_git_does_not_put_private_sqlite_under_git(self):
+        code, result, _, launches = self.run_kit(out_under_git=True)
+        self.assertEqual(code, 0, result.get("error"))
+        self.assertEqual([point["verdict"] for point in result["points"]], ["PASS"] * 7)
+        self.assertEqual(len(launches), 3)
+
+    def test_windows_newlines_preserve_all_seven_checks(self):
+        code, result, _, _ = self.run_kit(windows_newlines=True)
+        self.assertEqual(code, 0, result["points"][4])
+        self.assertEqual([point["verdict"] for point in result["points"]], ["PASS"] * 7)
 
     def test_writes_both_reports_if_setup_fails(self):
         code, result, markdown, launches = self.run_kit(setup_error=OSError("fallo sintético de Git"))

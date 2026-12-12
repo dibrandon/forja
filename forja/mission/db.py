@@ -328,6 +328,8 @@ def _prepare_write(conn: sqlite3.Connection, path: Path, mission_id: str) -> Non
 
 def init_mission(path: str | Path, mission_id: str, manifest: dict) -> None:
     """Registra la identidad completa o comprueba que coincide con la existente."""
+    from .quota import validate_policy
+
     path = mission_path(mission_id, path)
     required = {"project_root", "scope_root", "handoff_path", "base_sha"}
     optional = {"max_parallel", "quota_policy"}
@@ -343,7 +345,12 @@ def init_mission(path: str | Path, mission_id: str, manifest: dict) -> None:
     parallel = manifest.get("max_parallel", 1)
     if type(parallel) is not int or not 1 <= parallel <= 8:
         raise MissionError("max_parallel debe ser un entero entre 1 y 8")
-    policy = json_object(manifest.get("quota_policy", {}), "quota_policy")
+    quota_policy = manifest.get("quota_policy", {})
+    policy = json_object(quota_policy, "quota_policy")
+    try:
+        validate_policy(quota_policy)
+    except ValueError as exc:
+        raise MissionError(str(exc)) from exc
     identity = (mission_id, str(project), str(scope), str(handoff), base_sha, parallel, policy)
     path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     if not path.exists():

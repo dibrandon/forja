@@ -168,7 +168,7 @@ def evaluate_trace(run, python, roots, system):
         and {row["pid"] for row in rows} <= set(expected)
         and all(events[name] for name in ("open", "sqlite3.connect", "import", "subprocess.Popen"))
         and run["coverage"]["unknown_images"] == 0
-        and (run["mode"] == "clean" or all(row["expected_token"] is True
+        and (run["mode"] in ("clean", "denied") or all(row["expected_token"] is True
                                           for row in processes if row["role"] == "python"))
     )
     run["audit_matches"] = [
@@ -236,7 +236,8 @@ def run_case(root, archive, inputs, host_env, win, mode):
     trace_dir = root / "audit"
     stage = "preparation"
     try:
-        container = win.temporary_sid("forja.a1." + uuid4().hex) if mode != "clean" else nullcontext((None, None))
+        container = (win.temporary_sid("forja.a1." + uuid4().hex)
+                     if mode in ("lpac", "appcontainer") else nullcontext((None, None)))
         with container as identity:
             sid, sid_string = identity
             if sid is not None:
@@ -249,6 +250,8 @@ def run_case(root, archive, inputs, host_env, win, mode):
                         host_env, cwd=root)
             trace_dir.mkdir()
             env = clean_env(root, runtime) | {"A1_TRACE_DIR": str(trace_dir), "A1_WRITE_ROOT": str(root)}
+            if mode == "denied":
+                env["A1_DENY_LEGACY"] = "1"
             run["environment"] = {"keys": sorted(env), "path": env["PATH"].split(os.pathsep),
                                   "markers": env_indicators(env)}
             stage = "export and Python runtime"
@@ -282,17 +285,37 @@ def run_case(root, archive, inputs, host_env, win, mode):
     return run
 
 
-def passed(run, *, isolated):
+def passed(run, *, isolated=False):
     result = run["result"]
     probes = result.get("probes", [])
+    if run["mode"] == "denied":
+        controls_ok = any(probe["outcome"] == "hook_denied" for probe in probes) and all(
+            probe["outcome"] == ("hook_denied" if LEGACY.intersection(markers(probe["path"])) else "accessible")
+            for probe in probes
+        )
+    else:
+        controls_ok = probes and all(row["outcome"] == ("denied" if isolated else "accessible")
+                                     for row in probes)
     root = [row for row in run["native"]["processes"] if row["pid"] == run["native"].get("root_pid")]
     return bool(run["coverage"]["complete"] and not run["errors"] and len(root) == 1
                 and root[0]["exit_code"] == 0 and result.get("completed")
                 and not result.get("environment_indicators")
                 and result.get("private_directories")
                 and not run["environment"]["markers"]
-                and probes and all(row["outcome"] == ("denied" if isolated else "accessible")
-                                   for row in probes))
+                and controls_ok)
+
+
+def functional_independence(report):
+    clean = next((run for run in report["runs"] if run["mode"] == "clean"), None)
+    denied = next((run for run in report["runs"] if run["mode"] == "denied"), None)
+    if clean is None or denied is None or not passed(clean) or not passed(denied):
+        return False
+    # Los controles comprueban la barrera. Las operaciones de la misión deben
+    # completar sin encontrarla, con la misma cobertura y salidas que clean.
+    return clean["result"]["outputs"] == denied["result"]["outputs"] and all(
+        not run["native_matches"] and not any(row["phase"] == "mission" for row in run["audit_matches"])
+        for run in (clean, denied)
+    )
 
 
 def verdict(report):
@@ -303,7 +326,7 @@ def verdict(report):
                                     for key in ("tasks", "services"))):
         return 2
     clean = next((run for run in runs if run["mode"] == "clean"), None)
-    isolated = [run for run in runs if run["mode"] != "clean" and passed(run, isolated=True)]
+    isolated = [run for run in runs if run["mode"] in ("lpac", "appcontainer") and passed(run, isolated=True)]
     if clean is None or not passed(clean, isolated=False) or not isolated:
         return 2
     for run in runs:
@@ -329,12 +352,16 @@ LIMITS = [
     "Quedan fuera IPC, intermediarios y acciones de un servicio o tarea ajena a la misión.",
     "La prueba cubre shell, cierre manual por script y validación shell con el motor real del HEAD. "
     "Codex y otros recorridos de FORJA quedan fuera.",
+    "En denied, el hook de CPython deniega operaciones auditadas contra DW Forge. "
+    "El ensayo no acredita aislamiento a nivel de SO ni cubre la E/S nativa de codex.exe.",
 ]
 
 
 def markdown(report):
     summary = ["# A1 · Independencia de DW Forge", "",
                f"**Veredicto {report['exit_code']} · {report['verdict']}**", "",
+               report["functional_verdict"],
+               report["os_verdict"], "",
                f"HEAD exportado `{report.get('head', 'desconocido')}` · {report['timestamp']}",
                f"Entorno `{report.get('platform', 'desconocido')}`", "",
                "## Ejecuciones", ""]
@@ -360,8 +387,10 @@ def markdown(report):
             summary.append(f"  - Incidencias de instrumentación `{run['errors']}`.")
         if "launch_diagnostics" in run:
             summary.append(f"  - Diagnóstico de arranque `{run['launch_diagnostics']}`.")
+        denials = sum(row["phase"] == "mission" and bool(row.get("denied")) for row in run["audit_matches"])
         summary.append(f"  - Indicios en misión Python "
                        f"{sum(row['phase'] == 'mission' for row in run['audit_matches'])} · "
+                       f"denegaciones en misión {denials} · "
                        f"coincidencias nativas {len(run['native_matches'])}.")
     summary += ["", "## Entorno, tareas y servicios", "",
                 f"- Variables originales con indicadores · {len(report['original_environment'])}. "
@@ -403,10 +432,10 @@ def measure(report):
         finally:
             sys.path.remove(str(tooling))
         inputs = {"head": head, "probes": probes(roots), "roots": [str(path) for path in roots]}
-        for mode in ("clean", "lpac", "appcontainer"):
+        for mode in ("clean", "denied", "lpac", "appcontainer"):
             run = run_case(root / mode, archive, inputs, env, windows, mode)
             report["runs"].append(run)
-            if mode != "clean" and passed(run, isolated=True):
+            if mode in ("lpac", "appcontainer") and passed(run, isolated=True):
                 break
 
 
@@ -442,6 +471,13 @@ def main(argv=None):
         report["errors"].append({"stage": "setup or cleanup", **error_data(exc)})
     code = verdict(report)
     report.update(exit_code=code, verdict=LABELS[code])
+    report["functional_verdict"] = (
+        "Independencia funcional demostrada en los procesos Python de FORJA, "
+        "con las operaciones auditadas contra DW Forge inaccesibles para ellos."
+        if functional_independence(report) else "Independencia funcional no demostrada en el escenario denied."
+    )
+    report["os_verdict"] = ("Aislamiento de SO demostrado para el recorrido AppContainer/LPAC."
+                            if code == 0 else "Aislamiento de SO no demostrado.")
     out.mkdir(parents=True, exist_ok=True)
     write_report(out, "A1-EVIDENCIA.json", json.dumps(report, ensure_ascii=False, indent=2) + "\n")
     write_report(out, "A1-EVIDENCIA.md", markdown(report))

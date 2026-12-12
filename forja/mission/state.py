@@ -58,6 +58,7 @@ class Outcome:
     inputs_current: bool | None = None
     evidence: tuple[Evidence, ...] = ()
     usage: dict | None = None
+    input_issue: str | None = None
 
 
 def _now():

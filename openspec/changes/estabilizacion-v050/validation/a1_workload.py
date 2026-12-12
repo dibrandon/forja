@@ -7,7 +7,7 @@ from pathlib import Path
 import subprocess
 import sys
 
-from a1_trace import control, env_indicators
+from a1_trace import LegacyAccessDenied, control, env_indicators
 
 
 MISSION = "a1-independencia"
@@ -34,6 +34,8 @@ def check_access(item):
             with os.scandir(path):
                 pass
         outcome = "accessible"
+    except LegacyAccessDenied:
+        outcome = "hook_denied"
     except PermissionError as exc:
         outcome = "denied" if exc.winerror == 5 else f"error:{exc.winerror}"
     except OSError as exc:

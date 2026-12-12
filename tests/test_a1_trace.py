@@ -78,6 +78,17 @@ class LaunchDiagnosticsTest(unittest.TestCase):
 
 
 class AuditTest(unittest.TestCase):
+    def test_denied_controls_reject_both_legacy_trees_and_allow_unrelated_paths(self):
+        hook = trace.Audit(self.stream, self.root, deny_legacy_controls=True)
+        paths = (self.root / "central-agentes-lab", self.root / "worktrees" / "dw-forge-fixture")
+        with trace.control():
+            for path in paths:
+                with self.subTest(path=path), self.assertRaises(PermissionError):
+                    hook("os.scandir", (str(path),))
+            hook("os.scandir", (str(self.root),))
+        self.assertEqual([row["denied"] for row in self.records()], ["legacy_target", "legacy_target", None])
+        self.assertTrue(all(row["phase"] == "control" for row in self.records()))
+
     def setUp(self):
         self.root = Path.cwd().resolve()
         self.stream = io.StringIO()
@@ -172,6 +183,23 @@ class AuditTest(unittest.TestCase):
 
 
 class CoverageTest(unittest.TestCase):
+    def test_denied_mission_is_functional_only_with_zero_mission_denials(self):
+        clean, _, _ = self.run_evidence("clean", False)
+        denied, _, _ = self.run_evidence("denied", False)
+        denied["result"]["probes"] = [
+            {"path": "central-agentes-lab", "outcome": "hook_denied"},
+            {"path": "worktrees/dw-forge-fixture", "outcome": "hook_denied"},
+            {"path": "dev", "outcome": "accessible"},
+        ]
+        report = {"runs": [clean, denied], "errors": [],
+                  "inventory": {"tasks": {"ok": True}, "services": {"ok": True}}}
+        self.assertTrue(denied["coverage"]["complete"])
+        self.assertTrue(kit.functional_independence(report))
+        self.assertEqual(kit.verdict(report), 2)
+        denied["audit_matches"].append({"phase": "mission", "denied": "legacy_target"})
+        self.assertFalse(kit.functional_independence(report))
+        self.assertEqual(kit.verdict(report), 2)
+
     def run_evidence(self, mode, isolated):
         root = Path.cwd()
         python = root / "python.exe"
