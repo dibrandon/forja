@@ -1,0 +1,52 @@
+# Backlog de FORJA
+
+Fuente única de funcionalidades futuras, defectos conocidos y mejoras (D-027). Nada de esta
+lista es requisito para usar FORJA. Una entrada se recupera cuando una necesidad real,
+un defecto observado o una decisión de Dirección lo justifica. Se registra el origen y, al
+cerrarla, el commit o la decisión.
+
+## Defectos y limitaciones conocidas (v0.5.0)
+
+| Id | Descripción | Impacto | Procedimiento mientras tanto | Origen |
+| --- | --- | --- | --- | --- |
+| DEF-01 | La guarda de recursión se basa en la variable `FORJA_MISSION_ATTEMPT`. Un descendiente que limpie su entorno podría abrir ciclos en **otra** base; la misma base ya la protege el lock (`run` devuelve 4) | Bajo: las tareas `shell` son código de confianza del plan | No planificar tareas que lancen `forja mission` sobre otras bases | Revisión Codex 12/12, hallazgo 5 |
+| DEF-02 | `write_root` no lo impone el SO a las herramientas de comandos de Claude. `--restricted` limita las herramientas de archivos al directorio de trabajo; los comandos dependen de los patrones de `allowed_tools` | Medio | Patrones acotados, que FORJA exige para Bash y PowerShell, y revisión del plan por el coordinador | Revisión Codex, hallazgo 2 |
+| DEF-03 | La cualificación ejecuta `--version`, `--help` y `auth status` del binario del plan fuera del Job Object | Bajo: el plan es código local de confianza, como `shell` | Usar `executable: auto` o rutas de la instalación oficial | Revisión Codex, hallazgo 3 |
+| DEF-04 | El plazo de `drive` se comprueba entre ciclos; un ciclo en curso termina según el timeout de sus intentos | Bajo | Fijar timeouts por tarea acordes con el plazo | Revisión Codex, hallazgo 10 |
+| DEF-05 | La reserva de cuota se comprueba con la última observación en cada admisión, sin contabilizar el consumo de los intentos en curso. Varias tareas paralelas del mismo proveedor pueden consumir la reserva | Medio en misiones con muchas plazas | `max_parallel` bajo o una reserva de misión mayor | Revisión Codex, hallazgo 11 |
+| DEF-06 | El ETA supone plazas intercambiables; las raíces de escritura solapadas se ejecutan en serie | Bajo: el intervalo puede ser optimista | Leer la confianza y los motivos | Revisión Codex, hallazgo 13 |
+| DEF-07 | En el sandbox de Codex, `LOCALAPPDATA` se redirige y la caché de cuota es de solo lectura. Sin `FORJA_HOME` explícito la cuota de Claude es desconocida | Bajo (documentado) | `-c 'shell_environment_policy.set.FORJA_HOME="…"'` y `network_access=true` | Relevo real 12/12 |
+| DEF-08 | `codex exec` espera stdin si no está cerrado y exige `--skip-git-repo-check` fuera de un repositorio | Bajo | `< /dev/null` y la opción indicada | Misión de cierre 12/12 |
+| DEF-09 | A1: la traza ETW nativa (WPR) y las tres pruebas de enlaces simbólicos requieren una elevación UAC que no se concedió el 12/12 | No bloquea la operación; condiciona la eliminación física de DW Forge | Ejecutar `openspec/changes/cierre-fundacional/a1/a1_admin.ps1` (ver A1-CIERRE) | Misión de cierre |
+| DEF-10 | La integridad del handoff mantiene una ventana entre el cotejo y la acción. Un timeout no idempotente queda en `effect_uncertain` hasta que el operador reconcilia | Bajo | `resolve`/`cancel` con evidencia de reconciliación | Estabilización (B) |
+
+## Mejoras de eficiencia (cierre de I09 e I10G, §10)
+
+Partir de mediciones del trabajo real (ETA, `usage_json`, informes), no de experimentos
+sintéticos:
+
+- Agrupar lecturas y eliminar relecturas en los briefs y handoffs.
+- Reducir llamadas innecesarias y elegir la granularidad de tarea por coste observado.
+- Elegir modelo y esfuerzo por tipo de tarea; preferir scripts deterministas.
+- Optimizar el contexto con índices locales y, si hay demanda, modelos locales.
+
+## Funcionalidades futuras (§16)
+
+| Funcionalidad | Valoración |
+| --- | --- |
+| Cambio automático de agente ante falta de cuota (tarea con ejecutor alternativo) | Útil; hoy se replanifica con `cancel` y `add` (COLLABORATION §2.1) |
+| Ejecutar las sondas de cualificación dentro del Job Object | Útil (DEF-03) |
+| Contabilizar la reserva por intentos activos | Útil (DEF-05) |
+| Director avanzado, router inteligente | Descartado mientras las reglas sencillas basten |
+| Integración de Ollama y worker de modelos locales | Potencial; requiere demanda medida |
+| Panel móvil o web, servicios residentes | Descartado: fuera del modelo de ciclos finitos |
+| FTS5, búsqueda semántica, grafos, GraphRAG, Neo4j, LangGraph | Descartado hasta que la búsqueda en Git y archivos no baste |
+| Nuevos motores de ejecución | Descartado: un único motor |
+| Analítica avanzada, predicción de cuotas, telemetría compleja | Descartado; el ETA determinista cubre la necesidad actual |
+| Experimentación adicional de contexto | Pospuesta indefinidamente (D-026) |
+
+## Observaciones sin defecto
+
+- 12/12/2026: hay procesos `codex app-server` de días anteriores en el equipo. Todos tienen
+  padre vivo (sesiones de Codex CLI o del plugin, la app ChatGPT y VS Code); ninguno desciende
+  de FORJA.

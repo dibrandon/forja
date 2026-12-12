@@ -1,6 +1,6 @@
 # Destino de las capacidades de DW Forge
 
-[HECHO] D-021 y la [orden de Dirección §§6 y 16](../ORDEN-DIRECCION.md) fijan FORJA como sistema único y aplazan las ampliaciones. Las 47 capacidades se identifican por línea de la [matriz original](../../archive/2026-12-11-unificacion-dwforge-1112/coordination/A-MATRIZ-MIGRACION.md), contrastada con [CAP](../../estabilizacion-v050/research/CAP/CAPACIDADES.md).
+[HECHO] D-021 y la [orden de Dirección §§6 y 16](../ORDEN-DIRECCION.md) fijan FORJA como sistema único y aplazan las ampliaciones. Las 47 capacidades se identifican por línea de la [matriz original](../../archive/2026-12-11-unificacion-dwforge-1112/coordination/A-MATRIZ-MIGRACION.md), contrastada con [CAP](../../archive/2026-12-12-estabilizacion-v050/research/CAP/CAPACIDADES.md).
 
 [INFERENCIA] Cada fila asigna un destino operativo. «Migrada» indica que el mecanismo tiene implementación en FORJA, «integrada» que forma parte de su flujo y «sustituida» que la necesidad se cubre por otro mecanismo. La preservación de la evidencia de retirada se rige por el [procedimiento](PROCEDIMIENTO-RETIRADA.md).
 

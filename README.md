@@ -2,12 +2,13 @@
 
 Sistema común de ingeniería para el desarrollo asistido por Claude Code y Codex. Reúne
 herramientas deterministas, metodología de colaboración y conocimiento transversal. La
-orquestación local usa una cola SQLite por misión y ciclos finitos iniciados por un operador
-autorizado ([D-021](docs/DECISIONS.md)).
+orquestación local usa una cola SQLite por misión y ciclos finitos. Claude y Codex son
+ejecutores automáticos y coordinadores intercambiables, con relevo registrado
+([D-021–D-029](docs/DECISIONS.md)). FORJA v0.5.0 es una herramienta operativa: cuando Dirección
+lo invoca en un proyecto, se usa sin pilotos ([notas de versión](docs/RELEASE-v0.5.0.md)).
 
 «Misión activa» rige alcance, autorizaciones, decisiones, bloques y reservas. SQLite registra el
-estado de tareas e intentos encolados. Claude participa desde una sesión abierta por el
-responsable, conforme a D-009 y D-013.
+estado de tareas, intentos y coordinador, y `forja mission status` muestra el ETA.
 
 ## Contenido
 
@@ -21,6 +22,7 @@ responsable, conforme a D-009 y D-013.
 | Protocolo universal de adopción («Implementa FORJA en este proyecto») y plantillas | [docs/ADOPTION.md](docs/ADOPTION.md), [templates/](templates/) |
 | Conocimiento transversal y decisiones | [docs/knowledge/](docs/knowledge/README.md), [docs/DECISIONS.md](docs/DECISIONS.md) |
 | Especificaciones de FORJA | [openspec/](openspec/) |
+| Backlog, defectos conocidos y funcionalidades futuras | [docs/BACKLOG.md](docs/BACKLOG.md) |
 | Continuidad entre agentes | [handoffs/](handoffs/) |
 | Instrucciones para agentes | [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md) |
 

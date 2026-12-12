@@ -1,6 +1,28 @@
 # Changelog
 
-## v0.5.0-rc.1 · candidata local, pendiente de aceptación técnica
+## v0.5.0 · estable (12/12/2026)
+
+Fin de la construcción fundacional (orden de Dirección del 12/12/2026). FORJA queda liberado
+para trabajo real. [Notas de versión](docs/RELEASE-v0.5.0.md) ·
+[Decisiones D-022–D-029](docs/DECISIONS.md) · [Backlog](docs/BACKLOG.md)
+
+- **Claude como ejecutor automático** (`executor: claude`): `claude -p` bajo el supervisor
+  común. Antes de cada lanzamiento se verifica con `claude auth status` que se usa la
+  suscripción, se rechazan los entornos de API, el perfil es `--restricted` sin MCP ni bypass
+  y las herramientas de comandos solo se admiten con patrón. Concesión `--allow-claude`.
+- **Coordinación bidireccional:** `forja mission coordinator` con compare-and-swap por revisión.
+  Codex coordina a Claude y viceversa sin Dirección (sustituye D-009).
+- **`forja mission drive`:** ciclos finitos encadenados que esperan la renovación de cuota.
+- **Política de recursos por misión:** `reserve_percent` y `reserve_priority`. Un bloqueo por
+  cuota solo detiene su tarea.
+- **ETA** en `status` (esquema `forja.mission-status/2`) y en `report`.
+- **Guardas:** un intento no abre ciclos, y los intentos no heredan la sesión del Claude padre.
+- **Esquema SQLite v2** con migración, copia previa e `integrity_check`.
+- **Quota Monitor:** tolera una caché de solo lectura sin relanzar `/usage`.
+- **Normativa:** auditoría de restricciones, proporcionalidad, adopción sin pilotos, A1
+  ampliado y retirada de DW Forge preparada.
+
+## v0.5.0-rc.1 · candidata local (aceptada el 12/12/2026; sustituida por v0.5.0)
 
 El tag `v0.3.0` y la candidata local `v0.4.0-rc.1` (base `02993fc`) declaraban
 `0.3.0` en Python y en `forja --version`. La unificación integrada en `15fcfd6`

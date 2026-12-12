@@ -8,7 +8,7 @@
 **Ninguna.** La misión estabilizacion-v050 se cerró el 12/12/2026 a las 03:55. Coordinó Claude
 Code. Integrada en `main` local con `--no-ff` y sin push.
 
-- Informe para Dirección: `openspec/changes/estabilizacion-v050/INFORME-FINAL.md`.
+- Informe para Dirección: `openspec/changes/archive/2026-12-12-estabilizacion-v050/INFORME-FINAL.md`.
 - Aceptación: `evidence/Q-ACEPTACION.md`. **GO CON CONDICIONES** (piloto supervisado en el
   Sprint 4).
 - Todas las reservas están liberadas.

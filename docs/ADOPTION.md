@@ -27,8 +27,9 @@ copias. Se reconocen por el nombre del proyecto, de su carpeta o de su remoto (s
 mayúsculas: `nensgo`, `brunomath`, `callejero`). Ante la duda, se tratan como protegidos. La
 presencia de archivos aislados de FORJA no significa que estén adoptados.
 
-Si la instrucción llega en uno de ellos, no modifiques nada: dilo y pide confirmación expresa al
-responsable. El responsable retira un proyecto de esta lista cuando lo autoriza.
+Ningún agente los adopta por iniciativa propia. Si Dirección pide expresamente adoptar FORJA en
+uno de ellos, esa invocación es la autorización (D-022): adóptalo y retíralo de esta lista en el
+mismo cambio. Ante una instrucción ambigua o indirecta, no modifiques nada y pregunta.
 
 ## Reglas durante la adopción
 
@@ -58,9 +59,8 @@ En este documento `forja` significa el lanzador por ruta absoluta (no está en e
 
 Usa Git y Python 3.11 o superior. FORJA se ejecuta desde un checkout y usa la biblioteca
 estándar. Para instalarlo, obtén el repositorio central desde la copia o el remoto autorizado
-y prepara un checkout del SHA aprobado. La candidata `v0.5.0-rc.1` se puede evaluar desde
-un checkout separado con su SHA local una vez integrado el bloque F. La operación habitual
-usa `D:\dev\forja`.
+y prepara un checkout del tag publicado (`git clone https://github.com/dibrandon/forja.git`
+y `git checkout v0.5.0`). La operación habitual usa `D:\dev\forja` en `main`.
 
 Desde el checkout elegido, comprueba los comandos básicos en PowerShell o con el lanzador
 equivalente `bin/forja` en Bash.
@@ -73,7 +73,7 @@ git rev-parse --verify HEAD
 .\bin\forja.cmd quota status --offline
 ```
 
-La candidata devuelve `forja 0.5.0rc1`. Usa un `FORJA_HOME` local, privado y escribible,
+La versión estable devuelve `forja 0.5.0`. Usa un `FORJA_HOME` local, privado y escribible,
 fuera de Git. Si necesitas seleccionar otro intérprete, configura `FORJA_PYTHON` con
 su ruta completa para esa sesión. La lectura offline comprueba la CLI de cuota con
 las observaciones locales disponibles. Los arranques necesitan la comprobación de
@@ -89,8 +89,9 @@ Para actualizar una instalación en uso:
    base y con el lanzador nuevo, comprueba `mission --db <copia> status <id> --json`.
    Coteja identidad, SHA base, pausa, secuencia y raíces con el informe anterior.
    Usa una base privada nueva para el [ejemplo de operación](MISSIONS.md#ejemplo-en-powershell).
-3. Cambia la ruta del lanzador que usa el operador y, si existe, la del driver
-   autorizado. Conserva una sola instancia de ejecución por misión. Verifica
+3. Cambia la ruta del lanzador que usa el operador (`drive` sustituye a los drivers
+   privados). La primera apertura de escritura de una base v1 la migra a v2 y deja una
+   copia `<base>.v1-*.sqlite3` junto a ella. Conserva una sola instancia de ejecución por misión. Verifica
    `status` sobre la base operativa antes de levantar la pausa. Si falla una
    comprobación, conserva la pausa y aplica el rollback.
 

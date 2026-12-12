@@ -30,6 +30,10 @@ práctica indica su estado:
 
 ## 2. Iniciar una misión
 
+**Proporcionalidad.** [N orden final 12/12, §§11 y 17] La invocación de FORJA por Dirección
+autoriza usarlo dentro del encargo, sin pilotos. Una tarea sencilla se hace directamente, con
+Git y pruebas; la cola, los bloques y los briefs se reservan para el trabajo que los necesite.
+
 1. Leer AGENTS.md del proyecto y su «Misión activa» (§2.1).
 2. Consultar cuotas: `forja quota status` (detalle en [QUOTA-MONITOR.md](QUOTA-MONITOR.md)). Una
    cifra de cuota anotada en el handoff nunca autoriza lanzar trabajo. [V]
@@ -101,12 +105,24 @@ directamente en `main`; si esa rama es `main`, crea antes una rama de misión
 (`docs/mision-<nombre>`). En FORJA, cada misión tiene un archivo propio en `handoffs/` que se
 actualiza en su sitio ([handoffs/README.md](../handoffs/README.md)).
 
-**Relevo entre agentes.** Codex coordina a Claude solo por archivos: brief y «Misión activa»
-actualizada. El responsable abre la sesión del otro agente con la orden corta (D-009, D-013).
-En la cola local, Claude participa con el ejecutor `manual` y cierra con `complete` tras
-comprobar dependencias y evidencias. Los ciclos finitos de FORJA se abren mediante una orden
-del operador autorizado. Cada intento automático de Codex exige una concesión explícita en
-esa invocación y cuota vigente. [Guía de misiones](MISSIONS.md)
+**Relevo entre agentes.** [N orden final 12/12, §8; D-023, D-024] Cualquiera de los dos
+agentes coordina al otro sin intermediación de Dirección. En la cola, Claude (`executor:
+claude`) y Codex (`executor: codex`) se lanzan automáticamente. Cada intento exige una
+concesión del ciclo (`--allow-claude` o `--allow-codex`) y cuota vigente. La transferencia de
+la coordinación se registra con `forja mission coordinator … --from … --revision …`
+(compare-and-swap) y se anota en «Misión activa». Reglas sencillas, sin router:
+
+1. Coordina quien ya coordina mientras tenga cuota y la misión no pida otra cosa.
+2. Si el coordinador se queda sin cuota o se interrumpe, el otro agente asume tras comprobar
+   que no hay un runner activo (`run` devolvería 4) y registra el relevo.
+3. Las tareas se asignan al agente con capacidad y cuota. Si un agente queda bloqueado por
+   cuota, el coordinador puede replanificar la tarea al otro: cancela la tarea y da de alta
+   una equivalente, conservando el historial.
+4. Un intento no abre ciclos: la coordinación vive en sesiones de coordinador, no dentro de
+   los ejecutores.
+
+Claude manual (`executor: manual`) sigue disponible para una sesión abierta por una persona.
+[Guía de misiones](MISSIONS.md)
 
 ## 3. División del trabajo, reservas y delegación
 
@@ -162,7 +178,8 @@ La autonomía no permite:
 | --- | --- | --- |
 | Claude → Codex | Plugin `codex` (`codex-companion task`, `--model` y `--effort` explícitos; `--write` para escribir) | [V] RP2, CallejeroCAT, FORJA |
 | Claude → Codex | `codex exec` desde la shell de Claude (`-m`, `-c model_reasoning_effort=…`) | [V] CallejeroCAT 06/12 |
-| Codex → Claude | Ningún mecanismo (D-009): Codex coordina por archivos y el responsable abre Claude | No aplica |
+| Codex → Claude | Cola de FORJA, `executor: claude` (`claude -p` con suscripción verificada) | [V] relevo real 12/12/2026 (Codex en sandbox coordinó un ciclo que lanzó a Claude) |
+| Claude → Codex o Claude | Cola de FORJA, `executor: codex` o `executor: claude` | [V] misión de cierre 12/12/2026 |
 | Ambos | Brief en la carpeta de coordinación, informe del bloque, «Misión activa» | [V] |
 
 **Git por superficie.** Diagnóstico rectificado el 08/12/2026: K-001, K-014 y K-017 a K-019.
@@ -292,7 +309,9 @@ usa una vía legítima.
   en FORJA. [V decisión del responsable 03/12, implementada en FORJA]
 - RP2 añadió: no lanzar bloques nuevos si alguna ventana de Codex supera el 80 % usado. Es
   política del proyecto, no global. [V en RP2]
-- Serializar encargos cuando la ventana de 5 h supere el 50 %. [P auditoría]
+- Cada misión puede fijar su política de recursos (`quota_policy`: reserva propia, prioridad
+  que puede usar la reserva, mínimos por ventana). Un bloqueo por cuota detiene solo esa tarea
+  y `drive` espera la renovación. Los umbrales de misiones anteriores no son norma (D-025). [N]
 - Si un agente se queda sin cuota, el otro sigue con los bloques elegibles y respeta las reservas
   del primero (§3). Sin créditos de pago. [N punto 02]
 - Un dato de cuota desconocido o antiguo no autoriza a lanzar trabajo. [V en FORJA]

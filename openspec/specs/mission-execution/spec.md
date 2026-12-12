@@ -11,12 +11,19 @@ e interrupciones y con una autoridad de coordinación explícita.
 
 `forja mission` SHALL persistir cada misión y sus tareas en una base local versionada fuera de
 Git, con identidad y alcance verificables y ruta predeterminada en los datos del usuario o
-sustituible con `--db`.
+sustituible con `--db`. El alta SHALL validar la política de cuota del manifiesto antes de
+persistirla.
 
 #### Scenario: Alta y reapertura
 
 - **WHEN** se registra una misión con ID, ámbito y SHA válidos, se añaden tareas y otro proceso consulta el mismo ID y base
 - **THEN** obtiene la misión y todas sus tareas con agente, bloque, base y estado persistentes
+
+#### Scenario: Política de cuota inválida
+
+- **WHEN** el manifiesto contiene un proveedor desconocido o reglas de cuota inválidas
+- **THEN** el alta se rechaza sin crear la base ni su directorio
+- **AND** se puede repetir el alta con la política corregida
 
 #### Scenario: Identidad y evolución del esquema
 
@@ -103,6 +110,12 @@ repetición segura.
 - **THEN** conserva cada intento como interrumpido y reencola únicamente la tarea idempotente con margen
 - **AND** una tarea no idempotente queda bloqueada con motivo y exige conciliación explícita de su efecto
 
+#### Scenario: Timeout con efecto no idempotente
+
+- **WHEN** vence el timeout de una tarea no idempotente y se confirma el fin de su árbol
+- **THEN** la tarea queda bloqueada por `effect_uncertain` y el ciclo devuelve 2
+- **AND** la resolución o cancelación exige evidencia de reconciliación y respeta el límite de intentos
+
 #### Scenario: Supervivencia de un descendiente
 
 - **WHEN** no se puede comprobar que el árbol del intento terminó tras una caída o un timeout
@@ -128,11 +141,18 @@ MUST limitar los lanzamientos automáticos a plataformas donde pueda controlar s
 - **WHEN** se alcanza el timeout de una tarea
 - **THEN** FORJA solicita cerrar el árbol, registra el resultado observado y bloquea si el fin no se acredita
 
+#### Scenario: Salida normal en Windows con señal de raíz pendiente
+
+- **WHEN** el Job Object queda vacío sin timeout ni interrupción y la señal del proceso raíz aún está pendiente
+- **THEN** el supervisor espera esa señal durante un intervalo acotado para leer el código de salida
+- **AND** si vence ese intervalo registra el cierre del árbol con código de salida sin confirmar
+
 ### Requirement: Lanzamiento autorizado de Codex
 
 Una tarea Codex MUST disponer de modelo, esfuerzo y concesión explícita de un uso por intento.
 El proceso usa `codex exec` con workspace-write, cwd explícito, salida JSON y multiagente
-desactivado.
+desactivado. El ID `all` queda reservado para el selector global de la CLI y MUST rechazarse
+en el alta de nuevas tareas Codex.
 
 #### Scenario: Perfil y concesión correctos
 
@@ -144,6 +164,11 @@ desactivado.
 - **WHEN** falta el modelo o esfuerzo, o se pretende lanzar Codex sin concesión o con una ya usada
 - **THEN** el alta inválida se rechaza o el runner informa espera de concesión, según corresponda
 - **AND** no se inicia Codex ni se consume un nuevo intento
+
+#### Scenario: Identificador reservado en altas Codex
+
+- **WHEN** un lote incluye una tarea nueva de Codex con ID `all`
+- **THEN** FORJA rechaza el lote con el motivo de la reserva
 
 ### Requirement: Admisión condicionada a la cuota observada
 
