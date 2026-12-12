@@ -56,8 +56,8 @@ publicado consta en el commit de la versión.
 de recursión por entorno (DEF-01), `write_root` no impuesto por el SO a los comandos de Claude
 (DEF-02), sondas de cualificación fuera del Job (DEF-03), plazo de `drive` entre ciclos (DEF-04),
 reserva sin contabilizar intentos en curso (DEF-05), ETA con plazas intercambiables (DEF-06),
-sandbox de Codex (DEF-07, DEF-08) y A1 integral pendiente de UAC (DEF-09). Ninguna compromete
-la integridad, la seguridad, la ejecución o la recuperación.
+sandbox de Codex (DEF-07, DEF-08). Al publicarse v0.5.0, DEF-09 seguía pendiente. Dirección
+aceptó posteriormente la recuperación de A1 y el defecto se cerró en [v0.5.1](RELEASE-v0.5.1.md).
 
 ## Decisiones vigentes
 

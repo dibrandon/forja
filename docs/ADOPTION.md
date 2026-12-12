@@ -60,7 +60,7 @@ En este documento `forja` significa el lanzador por ruta absoluta (no está en e
 Usa Git y Python 3.11 o superior. FORJA se ejecuta desde un checkout y usa la biblioteca
 estándar. Para instalarlo, obtén el repositorio central desde la copia o el remoto autorizado
 y prepara un checkout del tag publicado (`git clone https://github.com/dibrandon/forja.git`
-y `git checkout v0.5.0`). La operación habitual usa `D:\dev\forja` en `main`.
+y `git checkout v0.5.1`). La operación habitual usa `D:\dev\forja` en `main`.
 
 Desde el checkout elegido, comprueba los comandos básicos en PowerShell o con el lanzador
 equivalente `bin/forja` en Bash.
@@ -73,7 +73,7 @@ git rev-parse --verify HEAD
 .\bin\forja.cmd quota status --offline
 ```
 
-La versión estable devuelve `forja 0.5.0`. Usa un `FORJA_HOME` local, privado y escribible,
+La versión estable devuelve `forja 0.5.1`. Usa un `FORJA_HOME` local, privado y escribible,
 fuera de Git. Si necesitas seleccionar otro intérprete, configura `FORJA_PYTHON` con
 su ruta completa para esa sesión. La lectura offline comprueba la CLI de cuota con
 las observaciones locales disponibles. Los arranques necesitan la comprobación de

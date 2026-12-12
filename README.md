@@ -4,8 +4,8 @@ Sistema común de ingeniería para el desarrollo asistido por Claude Code y Code
 herramientas deterministas, metodología de colaboración y conocimiento transversal. La
 orquestación local usa una cola SQLite por misión y ciclos finitos. Claude y Codex son
 ejecutores automáticos y coordinadores intercambiables, con relevo registrado
-([D-021–D-029](docs/DECISIONS.md)). FORJA v0.5.0 es una herramienta operativa: cuando Dirección
-lo invoca en un proyecto, se usa sin pilotos ([notas de versión](docs/RELEASE-v0.5.0.md)).
+([D-021–D-029](docs/DECISIONS.md)). FORJA v0.5.1 es la versión estable. Cuando Dirección
+invoca FORJA en un proyecto, se usa sin pilotos. [Notas de versión](docs/RELEASE-v0.5.1.md).
 
 «Misión activa» rige alcance, autorizaciones, decisiones, bloques y reservas. SQLite registra el
 estado de tareas, intentos y coordinador, y `forja mission status` muestra el ETA.
