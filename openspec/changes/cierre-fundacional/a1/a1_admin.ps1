@@ -18,7 +18,9 @@ param(
     [string]$UserSid = 'S-1-5-21-2463993066-486505690-2528437458-1001',
     [int]$MaxWaitMinutes = 45
 )
-$ErrorActionPreference = 'Stop'
+# 'Continue': en PowerShell 5.1 el stderr de un ejecutable nativo con 'Stop' se convierte en
+# excepción. Los fallos se detectan con $LASTEXITCODE y throw explícitos.
+$ErrorActionPreference = 'Continue'
 $targets = @('D:\dev\central-agentes-lab') + @(Get-ChildItem 'D:\dev\worktrees' -Directory -Filter 'dw-forge-*' | ForEach-Object FullName)
 New-Item -ItemType Directory -Force -Path $Evidence | Out-Null
 $log = Join-Path $Evidence 'admin.log'
@@ -75,12 +77,13 @@ try {
     # 3 · Pruebas de enlaces simbólicos (privilegio de administrador), con la denegación activa.
     Push-Location $Forja
     $env:PYTHONDONTWRITEBYTECODE = '1'
-    & $Python -B -X utf8 -m unittest -v tests.test_mission_db tests.test_mission_evidence *> (Join-Path $Evidence 'symlink-tests.txt')
+    $symlog = Join-Path $Evidence 'symlink-tests.txt'
+    & cmd.exe /c "`"$Python`" -B -X utf8 -m unittest -v tests.test_mission_db tests.test_mission_evidence > `"$symlog`" 2>&1"
     Write-Step "pruebas de enlaces · código $LASTEXITCODE"
     Pop-Location
 
     # 4 · Traza ETW nativa y espera de la carga sin elevar.
-    & wpr.exe -cancel 2>$null | Out-Null
+    & cmd.exe /c 'wpr.exe -cancel >nul 2>&1'
     & wpr.exe -start FileIO -start GeneralProfile -filemode
     if ($LASTEXITCODE -ne 0) { throw "wpr -start falló ($LASTEXITCODE)" }
     $tracing = $true
@@ -102,6 +105,12 @@ finally {
     foreach ($target in $denied) {
         & icacls.exe $target /remove:d "*$UserSid" /c /q | Out-Null
         Write-Step "denegación retirada · $target · código $LASTEXITCODE"
+    }
+    # icacls no puede reescribir los objetos de otro propietario: la ACE Deny también niega
+    # WRITE_DAC al token elevado del mismo usuario. Se retiran objeto a objeto con privilegios.
+    if ($denied) {
+        & cmd.exe /c "`"$Python`" -X utf8 `"$PSScriptRoot\a1_acl_repair.py`" $UserSid `"$Evidence\acl-repair.log`" $($denied -join ' ') > `"$Evidence\acl-repair-real.txt`" 2>&1"
+        Write-Step "reparación por objeto · código $LASTEXITCODE · $(Get-Content (Join-Path $Evidence 'acl-repair-real.txt') -Tail 1)"
     }
     # Comprobación de restauración: el usuario vuelve a poder listar cada raíz.
     foreach ($target in $denied) {

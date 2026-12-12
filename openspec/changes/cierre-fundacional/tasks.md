@@ -14,7 +14,8 @@
 ## 3. Independencia y retirada
 
 - [x] 3.1 A1 con DW Forge denegado por ACL y los tres ejecutores ([a1/A1-CIERRE.md](a1/A1-CIERRE.md))
-- [ ] 3.2 A1 integral (traza WPR, denegación completa, enlaces simbólicos): pendiente de la UAC de Dirección (`a1/a1_admin.ps1`)
+- [x] 3.2 A1 integral: traza WPR del árbol completo con 0 accesos de FORJA a DW Forge, enlaces simbólicos 3/3 e inventario elevado limpio ([a1/A1-CIERRE.md](a1/A1-CIERRE.md))
+- [ ] 3.4 Restaurar las ACE Deny residuales de la pasada elevada (`a1/a1_acl_repair_admin.ps1`, una UAC de Dirección) y comprobar `acl-repair-verify.txt` sin ACE ni errores
 - [x] 3.3 Procedimiento de retirada de DW Forge ([retirada/](retirada/))
 
 ## 4. Publicación

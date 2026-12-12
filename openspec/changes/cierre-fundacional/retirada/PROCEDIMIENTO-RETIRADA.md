@@ -4,6 +4,24 @@
 
 [NO VERIFICADO] C2 preparó estos comandos para ejecutar por etapas en PowerShell en el host, con las cuentas propietarias y elevación puntual cuando se necesite. El cierre A1 y la ejecución del procedimiento requieren evidencia propia.
 
+## 0a. Requisito previo: restaurar los permisos de DW Forge (una UAC)
+
+[HECHO] La pasada elevada de A1 del 12/12/2026 dejó ACE Deny residuales del SID del usuario en
+unos 76.000 objetos de `central-agentes-lab`. Son objetos de otro propietario
+(`CodexSandboxOffline`) a los que `icacls /remove:d` no pudo reescribir la DACL. No se perdieron
+datos, pero sin esta reparación el respaldo del paso 1 fallaría. Ejecutar en PowerShell y
+aceptar la UAC:
+
+~~~powershell
+Start-Process powershell.exe -Verb RunAs -Wait -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File','D:\dev\forja\openspec\changes\cierre-fundacional\a1\a1_acl_repair_admin.ps1'
+Get-Content D:\dev\forja-misiones\cierre-fundacional\a1\acl-repair-verify.txt   # debe mostrar "aces": 0 y "errors": 0
+~~~
+
+El script simula, retira solo las ACE ACCESS_DENIED de ese SID (con SeBackupPrivilege y
+SeRestorePrivilege, sin tocar propietarios ni otras ACE) y verifica con una segunda simulación.
+Comprobación sin elevar: `Get-Content 'D:\dev\central-agentes-lab\.runtime\reparto-bike-callejero\node_modules\.bin\acorn' -TotalCount 1`
+debe leer el archivo.
+
 ## 0. Confirmar A1 y detener el sistema
 
 [INFERENCIA] Abrir el expediente A1 de §5 y registrar el SHA probado, el veredicto favorable de independencia y las superficies cubiertas. Un resultado inconcluso o una dependencia activa bloquea la retirada física. Reservar la ventana de mantenimiento con los operadores y evitar nuevos arranques durante ella.
@@ -288,6 +306,13 @@ Get-Item -LiteralPath $packet,$manifest | Select-Object Name,LastWriteTimeUtc
 [INFERENCIA] **Resultado esperado.** El registro privado indica titular, custodio, ubicaciones exactas, plazos y huella SHA-256. Guardar las exportaciones saneadas del paso 1 en su clase de 90 días, con su propio manifiesto. **Parada.** Si la custodia, las exclusiones o la entrega a los titulares de expedientes quedan sin verificar, mantener los originales.
 
 ## 4. Desvincular entradas
+
+[HECHO] La traza nativa de A1 registró que la aplicación **Claude Desktop** (WindowsApps) accede
+a `D:\dev\central-agentes-lab` porque la tiene registrada como proyecto. Además existe el
+historial de sesiones `%USERPROFILE%\.claude\projects\d--dev-central-agentes-lab`. Antes de
+eliminar, incluir ese directorio en el respaldo del paso 1, retirar la carpeta de los proyectos
+o recientes de Claude Desktop y, tras verificar la copia, borrar ese historial. Windows Search
+también indexa la ruta: no requiere acción, porque deja de indexarla al desaparecer.
 
 [INFERENCIA] Aplicar exclusivamente a candidatos atribuidos. Revisar el estado de cada archivo y su recuperación antes de editar. Para los dos clientes MCP, actuar sobre la configuración y el ámbito exactos. El inventario C2 muestra claves de proyecto históricas y ningún servidor Claude/Codex confirmado como legado. Quitar solo el registro de proyecto obsoleto que corresponda. Para perfiles OpenCode compartidos, retirar el bloque DW y conservar las otras entradas. Respaldar previamente las configuraciones globales conforme a AGENTS.md. Conservar una copia saneada y, si un secreto impide recuperar el resto de la configuración, resolverlo con su titular antes de editar.
 

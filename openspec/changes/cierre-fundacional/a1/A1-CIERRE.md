@@ -4,14 +4,52 @@ Misión `cierre-fundacional`, 12/12/2026. Orden de Dirección §5. Motor en la r
 `feat/cierre-fundacional` (commits `9b224b7`, `d3107d0` y `ab4d65d`). Registros privados en
 `D:\dev\forja-misiones\cierre-fundacional\a1*` (fuera de Git).
 
-## Veredicto
+## Veredicto (actualizado tras la pasada elevada del 12/12/2026, 12:05–12:09)
 
-**Independencia funcional demostrada con DW Forge parcialmente denegado a nivel de SO
-(raíces, base de cola, lanzadores y worktrees ilegibles) y con los tres ejecutores reales. La
-denegación integral y la traza nativa quedan pendientes de una sola intervención con
-privilegios, que no se concedió.** No se observó ninguna dependencia activa ni
-ningún defecto crítico. La liberación de FORJA no queda bloqueada (§5). La eliminación física
-de DW Forge espera a la traza nativa (D-028).
+**Independencia de DW Forge demostrada con traza nativa del árbol completo.** Durante la carga
+sin elevar (suite 235 OK, Quota Monitor y misión real shell + Claude + Codex, 3/3), con DW
+Forge denegado por ACL de SO, la traza ETW (WPR, 40,9 millones de eventos, 2.738 procesos)
+registró **cero accesos a DW Forge** de los procesos de FORJA:
+
+- `bin/forja.py`;
+- los guardianes `forja.mission.process_windows`;
+- `claude.exe -p --restricted`;
+- `codex.exe exec`.
+
+Las tres pruebas de enlaces simbólicos pasan como administrador. El inventario elevado
+(323 servicios, 286 tareas programadas y 16 claves Run) no tiene coincidencias.
+
+**Incidencia abierta: restauración de permisos incompleta.** Quedan ACE Deny del SID del usuario
+en unos 76.000 objetos de `central-agentes-lab` propiedad de `CodexSandboxOffline`. El token
+elevado es del mismo usuario, la ACE le niega `WRITE_DAC` e `icacls /remove:d` no pudo
+reescribirlos. Los procedimientos de la estabilización no contemplaban este caso. La comprobación
+de «0 ACE» solo contaba las ACL legibles; el recorrido completo posterior la detectó. La
+reparación es `a1_acl_repair_admin.ps1`, ya probada sin privilegios sobre objetos propios. Su UAC
+se canceló y queda pendiente de Dirección.
+
+## Atribución de la traza
+
+| Origen | Eventos de archivo con ruta de DW Forge | Lectura |
+| --- | ---: | --- |
+| Procesos de misión de FORJA (incluidos Claude y Codex) | **0** | Independencia |
+| Controles deliberados de la carga (`ls`, `head` y lector de muestra) | 324 | Esperado |
+| Suite de pruebas | 13 | Carpeta sintética `%TEMP%\forja-v1-*\central-agentes-lab` de las pruebas de guarda; no es DW Forge |
+| `SearchIndexer.exe` (Windows Search) | 2.219 | Ajeno a FORJA |
+| Claude Desktop (WindowsApps, padre `sihost.exe`) | 9 | Ajeno a FORJA; referencia activa que se desvincula en la retirada |
+| Sin PID: `FileRundown` 17.910, `FileCreate` 59 y `FileDelete` 3 | 17.972 | Volcado de nombres de la caché del kernel al detener la traza; no son accesos de la carga |
+
+Cobertura de la denegación: en la muestra de 300 archivos, 220 quedaron ilegibles. Los 80
+legibles son exactamente los 80 situados bajo directorios con herencia cortada (DACL
+protegida) de los worktrees `dw-forge-*`, a los que una ACE heredada no llega por diseño de
+Windows. La traza cubre también esos subárboles y tampoco registra accesos de FORJA.
+
+Análisis reproducible:
+
+1. `tracerpt a1-trace.etl -o eventos.csv -of CSV`;
+2. `grep -aE "^ *Process,|central-agentes-lab|dw-forge-"`;
+3. [a1_trace_analyze.py](a1_trace_analyze.py).
+
+Registros privados en `D:\dev\forja-misiones\cierre-fundacional\a1\`.
 
 ## Qué se ejecutó
 

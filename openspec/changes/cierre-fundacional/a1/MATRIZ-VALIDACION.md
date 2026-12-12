@@ -4,9 +4,11 @@ Base: [matriz A3 de la estabilización](../../archive/2026-12-12-estabilizacion-
 Solo se reescriben las filas con evidencia nueva del 12/12/2026; las demás conservan su estado y
 evidencia anteriores.
 
-**Saldo: 15 requisitos demostrados en ejecución real y 1 (el 16) parcial ampliado.** El 16
-pasa de «pendiente integral» a demostrado con denegación de SO parcial y los tres ejecutores
-reales. Quedan pendientes la denegación integral y la traza nativa, que requieren elevación.
+**Saldo: 16 de 16 requisitos demostrados en ejecución real.** El 16 se demuestra con traza
+nativa ETW del árbol completo y DW Forge denegado por ACL de SO (pasada elevada del 12/12,
+12:05–12:09). Queda abierta una incidencia operativa ajena a los requisitos: la restauración
+de permisos de los objetos de otro propietario está pendiente de una UAC
+([A1-CIERRE](A1-CIERRE.md)).
 
 | Nº y requisito | Estado | Evidencia nueva (12/12/2026) |
 | --- | --- | --- |
@@ -16,4 +18,4 @@ reales. Quedan pendientes la denegación integral y la traza nativa, que requier
 | 6–12 | Ejecución real (sin cambio) | Timeout real de Claude con cierre del árbol y `effect_uncertain`, sin huérfanos (e2e C-SLOW). |
 | 13. Transferir contexto entre Claude y Codex | Ejecución real, **ampliada** | Relevo real: Codex (en sandbox) asumió la coordinación por compare-and-swap (revisión 2 → 3) y abrió el ciclo que lanzó a Claude, que completó con el brief y el handoff. Sin intervención de Dirección. |
 | 14–15 | Ejecución real (sin cambio) | `report` incluye progreso y ETA. |
-| 16. Funcionar sin acceso al repositorio de DW Forge | **Parcial ampliado** | Raíz, `.runtime/tasks.sqlite3`, lanzadores y worktrees denegados por ACL de SO mientras la suite (235 OK), Quota Monitor (Claude y Codex) y una misión shell + Claude + Codex completaron 3/3. Muestra aleatoria: 139/300 archivos denegados; la propagación sin elevar no alcanza los subárboles de otro propietario. Pendiente: `a1_admin.ps1` (denegación integral, traza WPR y enlaces simbólicos). [A1-CIERRE](A1-CIERRE.md) |
+| 16. Funcionar sin acceso al repositorio de DW Forge | **Ejecución real** | Traza WPR de 40,9 M de eventos y 2.738 procesos: 0 accesos a DW Forge desde FORJA, `claude -p` y `codex exec`, con DW Forge denegado y la carga completa en verde. Enlaces simbólicos 3/3. Servicios, tareas y claves Run sin coincidencias. [A1-CIERRE](A1-CIERRE.md) |
