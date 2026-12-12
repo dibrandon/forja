@@ -1,0 +1,26 @@
+docs(stabilization): report validation and mission autonomy
+
+Context:
+Phase A3 checks the original unification criteria. Phases E and F need
+an evidence-backed handoff for Dirección before technical acceptance.
+
+Changes:
+- Update the 16-point validation matrix with A1 and A2 run evidence
+  and reconcile the earlier handoff against the original order.
+- Record read-only mission and driver metrics through FINAL2 admission.
+- Draft the final report and propose a conditional, supervised RP2 pilot.
+
+Validation:
+- Strict OpenSpec validation passed all six items.
+- The full sandbox suite ran 218 cases with six skips and three errors
+  across two previously documented subprocess tests. Excluding those
+  two methods, 216 cases ran with six skips and exit code 0.
+- SQLite quick_check returned ok, foreign_key_check returned no rows,
+  and the F integration evidence matched its reference digest.
+- The F integration recorded 218 cases with three skips and exit code 0.
+
+Notes:
+- A1 still lacks OS-level isolation and native I/O evidence.
+- The autonomous-time totals exclude unmeasured manual work and the
+  in-flight FINAL2 attempt. Acceptance and the final recommendation
+  belong to Q2.
