@@ -4,7 +4,7 @@
 
 Ingeniería unificada (orden de Dirección del 12/12/2026): FORJA absorbe OpenSpec y pasa a ser el
 único sistema de ingeniería. [Notas de versión](docs/RELEASE-v0.6.0.md) ·
-[Ciclo de ingeniería](docs/ENGINEERING.md) · [Decisiones D-032–D-035](docs/DECISIONS.md)
+[Ciclo de ingeniería](docs/ENGINEERING.md) · [Decisiones D-032–D-036](docs/DECISIONS.md)
 
 - **`forja change`**: `new`, `list`, `show`, `instructions`, `status`, `validate` (estricta),
   `plan`, `sync` y `archive` sobre OpenSpec interno; `forja openspec --` como escape de

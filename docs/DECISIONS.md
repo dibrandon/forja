@@ -39,6 +39,7 @@ Una fila por decisión, con fecha y quién la tomó. Las decisiones del responsa
 | D-033 | 12/12/2026 | Excepción acotada a D-002: Node ≥ 22.20 y el paquete npm `@fission-ai/openspec` 2.2.0, fijado con lockfile e instalado por `forja setup` en `FORJA_HOME`. El código de FORJA sigue en Python estándar | Claude (diseño D2; ámbito autorizado por la orden v0.6.0, §16) | Reutilizar validación, guía de artefactos y fusión de specs sin mantener un fork |
 | D-034 | 12/12/2026 | Proporcionalidad en tres niveles (directo, cambio, misión) y autoridad única del avance: las casillas enlazadas `(forja: ID)` se derivan de SQLite con `forja change sync`; sin enlace rige `tasks.md` | Claude (diseño D1 y D4) | Evitar dos registros del mismo estado |
 | D-035 | 12/12/2026 | El trabajo se mide por clase (motor, ejecutores automáticos, coordinador directo, intervención humana, espera de cuota) y `forja mission start` registra el inicio de una tarea manual | Dirección (orden v0.6.0, §14); diseño D6: Claude | El trabajo directo quedaba fuera del cómputo basado en intentos |
+| D-036 | 12/12/2026 | La regla 4 de AGENTS.md («nunca en Git datos de uso de las cuentas») se refiere a registros, instantáneas y datos brutos de cuota o de sesión. Los resúmenes agregados y fechados de cuota en handoffs y evidencias, como los ya publicados, no la incumplen. v0.6.0 se publica sin reescribir el historial. Por prudencia, la plantilla de handoff pide desde v0.6.0 un estado cualitativo | Dirección (respuesta a la revisión REV2 de Codex, misión `ingenieria-unificada`) | Resolver la contradicción entre la regla 4, la plantilla anterior y la regla 7 sin reescribir historial |
 
 **Vigencia de D-001.** D-021 sustituye la separación estratégica de D-001 desde el 11/12/2026.
 La fila original se conserva como antecedente. DW Forge y sus datos se preservan hasta que
@@ -58,5 +59,5 @@ Dirección decida su retirada.
 | D-002 | **Matizada por D-033**: excepción acotada para Node y el paquete fijado de OpenSpec |
 | D-011, D-012 | **Matizadas por D-032**: la adopción la apoya `forja adopt` y OpenSpec no es un sistema aparte |
 | D-003 a D-008, D-010, D-014, D-017 a D-020 | Vigentes |
-| D-032 a D-035 | Vigentes desde v0.6.0 |
+| D-032 a D-036 | Vigentes desde v0.6.0 |
 

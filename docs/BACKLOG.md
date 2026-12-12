@@ -25,9 +25,12 @@ cerrarla, el commit o la decisión.
 | DEF-13 | Un intento de FORJA no puede abrir ciclos, tampoco de misiones sintéticas en otras bases (guarda de recursión). Los recorridos E2E con ciclos los ejecuta un operador fuera del motor | Bajo (comportamiento deliberado) | Ejecutar `validation/e2e_v060.py` como operador | VAL-E2E, misión `ingenieria-unificada` |
 | DEF-14 | `forja change` prepara el área aislada de OpenSpec en `FORJA_HOME` incluso para consultas de lectura: sin permiso de escritura allí, el diagnóstico falla antes de ejecutar OpenSpec | Bajo | `FORJA_HOME` escribible (requisito ya documentado) | Revisión Codex REV2, N3 |
 | DEF-15 | Una descripción de casilla que cita la sintaxis `(forja: ID)` entre comillas invertidas se rechaza como enlace desplazado | Bajo | No citar la sintaxis literal dentro de una casilla | Revisión Codex REV2, N4 |
-| DEC-01 | **Pendiente de decisión de Dirección.** AGENTS.md (regla 4) prohíbe en Git los datos de uso de las cuentas, mientras que la plantilla de handoff pedía un resumen fechado de cuota y handoffs publicados contienen porcentajes. Desde v0.6.0 la plantilla pide solo un estado cualitativo; el historial no se reescribe (regla 7) | Bajo | Estado cualitativo (disponible, reserva, agotada) y hora de renovación | Revisión Codex REV, hallazgo 1 |
 
 ## Defectos cerrados
+
+### DEC-01 · Datos de uso de cuota en Git
+
+Contradicción entre la regla 4 de AGENTS.md, la plantilla de handoff anterior y la regla 7, señalada por la revisión REV2 de Codex. Resuelta por Dirección el 12/12/2026 en [D-036](DECISIONS.md): los resúmenes agregados no incumplen la regla 4 y v0.6.0 se publica sin reescribir el historial.
 
 ### DEF-09 · Recuperación de permisos tras A1
 

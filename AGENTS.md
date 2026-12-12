@@ -35,7 +35,8 @@ necesidades reales. [Ciclo de ingeniería](docs/ENGINEERING.md) ·
 1. Claude Code y Codex tienen la misma responsabilidad; cualquiera puede iniciar una misión.
 2. Nada se declara validado sin haberlo comprobado. Lo desconocido se marca como desconocido.
 3. Sin inferencias para consultar cuotas; sin endpoints privados o no documentados; sin APIs de pago.
-4. Nunca en Git: credenciales, `.env`, registros privados, datos de uso de las cuentas.
+4. Nunca en Git: credenciales, `.env`, registros privados, datos de uso de las cuentas (registros,
+   instantáneas y datos brutos; un resumen agregado y fechado no lo es, D-036).
 5. Configuraciones globales (`~/.claude`, `~/.codex`, PATH): solo con copia previa y documentando el cambio.
 6. FORJA no modifica otros proyectos. Las mejoras descubiertas en ellos se proponen en `docs/knowledge/`.
 7. Git según [docs/GIT-WORKFLOW.md](docs/GIT-WORKFLOW.md): identidad del responsable, rama propia,
