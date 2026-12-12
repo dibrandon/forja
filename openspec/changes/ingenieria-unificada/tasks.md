@@ -24,7 +24,7 @@
 ## 5. Validación y publicación
 
 - [x] 5.1 Recorridos integrales en copias aisladas con datos sintéticos (forja: E2E-KIT, VAL3-E2E)
-- [ ] 5.2 Pruebas y validación de especificaciones (forja: VAL-UNIT, VAL-SPEC, VAL4-UNIT, VAL4-SPEC)
+- [x] 5.2 Pruebas y validación de especificaciones (forja: VAL-UNIT, VAL-SPEC, VAL4-UNIT, VAL4-SPEC)
 - [x] 5.3 Revisión técnica independiente de Codex (forja: REV)
-- [ ] 5.4 Correcciones de las revisiones y revalidación (forja: FIX-CHANGE, FIX-ADOPT, VAL2-UNIT, VAL2-SPEC, REV2, REV3)
-- [ ] 5.5 Versión 0.6.0, integración, tag, release e informe final (forja: REL2)
+- [x] 5.4 Correcciones de las revisiones y revalidación (forja: FIX-CHANGE, FIX-ADOPT, VAL2-UNIT, VAL2-SPEC, REV2, REV3)
+- [x] 5.5 Versión 0.6.0, integración, tag, release e informe final (forja: REL2)
