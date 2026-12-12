@@ -234,6 +234,19 @@ class Kit:
             self.root, subprocess.list2cmdline(["forja", *shown]), expected, timeout,
         )
 
+    def openspec_fixture(self, project, *args):
+        """Monta un proyecto «con OpenSpec» como lo haría un usuario externo de OpenSpec.
+
+        `forja openspec --` solo admite diagnóstico de lectura (REV, hallazgo 4), así que el
+        fixture usa el adaptador de FORJA directamente, con su estado global aislado.
+        """
+        code = ("import sys; from pathlib import Path; from forja.change.openspec import resolve_openspec; "
+                "r = resolve_openspec().run(sys.argv[2:], cwd=Path(sys.argv[1])); "
+                "sys.stdout.write(r.stdout); sys.stderr.write(r.stderr); raise SystemExit(r.returncode)")
+        shown = " ".join(str(a).replace(str(self.temp), "<TEMP>") for a in args)
+        return self.command([sys.executable, "-X", "utf8", "-B", "-c", code, str(project), *map(str, args)],
+                            self.root, f"openspec (fixture externo) {shown}", 0, 120)
+
     def git(self, project, *args):
         return self.command(
             ["git", "-c", f"core.hooksPath={self.temp / 'sin-hooks'}", "-c", "core.fsmonitor=false",
@@ -302,8 +315,8 @@ class Kit:
         write(project / "README.md", "# Proyecto sintético de FORJA\n")
         write(project / ".gitattributes", "* -text\n")
         if existing:
-            self.forja("openspec", "--", "init", "--tools", "claude,codex", "--language", "es",
-                       "--scope", "project", "--profile", "core", "--no-animation", project)
+            self.openspec_fixture(project, "init", "--tools", "claude,codex", "--language", "es",
+                                  "--scope", "project", "--profile", "core", "--no-animation", project)
             requirement_body = DELTA.split("## ADDED Requirements\n\n", 1)[1]
             write(project / "openspec/specs/anterior/spec.md", "# Capacidad previa\r\n\r\n## Purpose\r\n"
                   "Conservar una capacidad previa.\r\n\r\n## Requirements\r\n" + requirement_body)
