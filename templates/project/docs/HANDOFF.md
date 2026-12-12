@@ -41,8 +41,9 @@
 - Pendiente de decisión: {{qué, quién decide}}
 - Bloqueos: {{qué falta y a quién corresponde}}
 - Punto exacto de continuación: {{siguiente acción concreta: archivo, casilla de tasks.md, tarea de la cola o comando}}
-- Cuota observada: {{resumen fechado de forja quota status}}. Es solo una observación: antes de
-  lanzar trabajo, se vuelve a consultar.
+- Cuota observada: {{estado cualitativo fechado por proveedor: disponible, solo reserva o agotada,
+  y hora de renovación}}. Sin cifras de uso: los datos de uso de las cuentas no van a Git. Es solo
+  una observación: antes de lanzar trabajo, se vuelve a consultar.
 <!-- forja:end mision-activa -->
 
 ## Historial

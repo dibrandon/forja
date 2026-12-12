@@ -13,7 +13,7 @@ versiones futuras pueden cambiar por decisión de Dirección.
 | --- | --- | --- |
 | v0.5.0 | Motor de ingeniería multiagente | Publicada |
 | v0.5.1 | Unificación definitiva | Publicada |
-| v0.6.0 | Ingeniería unificada | En desarrollo (misión `ingenieria-unificada`, coordinada por Claude) |
+| v0.6.0 | Ingeniería unificada | Publicada ([notas](RELEASE-v0.6.0.md)) |
 | v0.7.0 | Inteligencia híbrida | Prevista, **no autorizada** |
 
 ## v0.5.0 · Motor de ingeniería multiagente
@@ -64,4 +64,10 @@ Durante el desarrollo de una versión:
 Oportunidades y dependencias detectadas durante una misión que afectan a una versión posterior.
 Una línea por nota, con su origen; el detalle se enlaza.
 
-- *(sin notas todavía)*
+- v0.7.0 · La medición por clase (D-035) distingue ya motor, ejecutores automáticos, coordinador,
+  persona y espera de cuota: es la base para comparar ejecutores locales sin telemetría nueva
+  (misión `ingenieria-unificada`).
+- v0.7.0 · Un ejecutor local encajaría como un `executor` más de la cola (como `shell`, `claude` y
+  `codex`), con su admisión de recursos equivalente a `quota_policy`; no hace falta otro motor.
+- v0.7.0 · Una tarea del ejecutor Claude solo lee bajo su `cwd` (DEF-11): un ejecutor local que
+  trabaje sobre todo el repositorio reservará también la raíz salvo que se resuelva antes.

@@ -177,6 +177,15 @@ def estimate(conn, *, now=None):
             seconds = (finish - start).total_seconds()
             samples.setdefault((attempt["executor"], attempt["block_id"]), []).append(seconds)
             samples.setdefault((attempt["executor"], None), []).append(seconds)
+    # Trabajo manual iniciado con `start` y aún abierto: intervalo en curso hasta ahora.
+    for row in conn.execute(
+            "SELECT task_id, MAX(at) AS at FROM event WHERE kind = 'manual_started' GROUP BY task_id"):
+        task = tasks.get(row["task_id"])
+        start = _stamp(row["at"])
+        if task is None or start is None or task["executor"] != "manual" or task["state"] not in _OPEN:
+            continue
+        intervals.append((start, max(now, start)))
+        by_class[work_class(task["executor"], task["agent"])].append((start, max(now, start)))
     result["effective_work_seconds"] = _union(intervals)
     result["work_by_class"] = {name: _union(spans) for name, spans in by_class.items()}
     result["work_by_class"]["espera_cuota"] = _union(quota_waits)

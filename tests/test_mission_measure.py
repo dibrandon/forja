@@ -51,6 +51,15 @@ class WorkClassTest(EtaTest):
         self.assertEqual(eta["unmeasured_direct_work"], [])
         self.assertAlmostEqual(eta["effective_work_seconds"], 900, delta=5)
 
+    def test_started_manual_work_counts_while_open(self):
+        self.add(self.task("D", agent="claude"))
+        self.start_ago("D", 300)
+        with self.store.read() as conn:
+            eta = estimate(conn)
+        self.assertAlmostEqual(eta["work_by_class"]["coordinador"], 300, delta=5)
+        self.assertAlmostEqual(eta["effective_work_seconds"], 300, delta=5)
+        self.assertTrue(any("Trabajo directo del coordinador pendiente" in r for r in eta["reasons"]))
+
     def test_close_without_start_is_unmeasured_not_inferred(self):
         self.add(self.task("D", agent="claude"))
         self.store.complete_manual("D")

@@ -45,8 +45,8 @@ Las tareas y su estado viven en SQLite; aquí, solo la reserva de archivos por b
 - **ETA inicial del coordinador** (el motor no tiene histórico comparable): 5–7 h, fin estimado
   entre las 20:00 y las 22:00 del 12/12. Supuestos: Codex en reserva QA hasta las 15:45; bloques
   de implementación en serie por sus raíces de escritura.
-- **Cuota observada** 14:56: Claude 49 % 5h (reinicio 15:40), 8 % 7d; Codex 91 % 5h (solo
-  reserva QA, reinicio 15:45), 14 % 7d.
+- **Cuota observada** (cualitativa; sin cifras de uso en Git): 14:56 Claude disponible, Codex solo
+  reserva QA hasta su renovación de las 15:45; 16:23 ambos disponibles.
 - **Punto exacto de continuación:** `forja mission --db <base> status ingenieria-unificada`.
 <!-- forja:end mision-activa -->
 

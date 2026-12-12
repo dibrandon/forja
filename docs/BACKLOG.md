@@ -21,6 +21,9 @@ cerrarla, el commit o la decisión.
 | DEF-08 | `codex exec` espera stdin si no está cerrado y exige `--skip-git-repo-check` fuera de un repositorio | Bajo | `< /dev/null` y la opción indicada | Misión de cierre 12/12 |
 | DEF-10 | La integridad del handoff mantiene una ventana entre el cotejo y la acción. Un timeout no idempotente queda en `effect_uncertain` hasta que el operador reconcilia | Bajo | `resolve`/`cancel` con evidencia de reconciliación | Estabilización (B) |
 | DEF-11 | Una tarea del ejecutor Claude solo lee bajo su `cwd`. Las tareas que leen todo el repositorio reservan la raíz y se ejecutan en serie | Medio en misiones con trabajo paralelo | Acotar `cwd` cuando baste una carpeta; contar con la serie al planificar | Misión `ingenieria-unificada`, 12/12 |
+| DEF-12 | Las escrituras de FORJA en un proyecto (`adopt`, `sync`, `plan --write`) revalidan los bytes antes de escribir, pero no comparten un bloqueo entre procesos: dos operaciones simultáneas sobre el mismo archivo pueden competir en la ventana final | Bajo | No ejecutar dos operaciones de FORJA a la vez sobre el mismo proyecto | Revisión Codex REV, hallazgo 9 |
+| DEF-13 | Un intento de FORJA no puede abrir ciclos, tampoco de misiones sintéticas en otras bases (guarda de recursión). Los recorridos E2E con ciclos los ejecuta un operador fuera del motor | Bajo (comportamiento deliberado) | Ejecutar `validation/e2e_v060.py` como operador | VAL-E2E, misión `ingenieria-unificada` |
+| DEC-01 | **Pendiente de decisión de Dirección.** AGENTS.md (regla 4) prohíbe en Git los datos de uso de las cuentas, mientras que la plantilla de handoff pedía un resumen fechado de cuota y handoffs publicados contienen porcentajes. Desde v0.6.0 la plantilla pide solo un estado cualitativo; el historial no se reescribe (regla 7) | Bajo | Estado cualitativo (disponible, reserva, agotada) y hora de renovación | Revisión Codex REV, hallazgo 1 |
 
 ## Defectos cerrados
 

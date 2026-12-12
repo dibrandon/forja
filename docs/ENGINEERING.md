@@ -88,7 +88,13 @@ tarea que la sustituye.
 - Sin `--write` solo informa. Con `--write` marca `[x]` las casillas completadas en la cola y
   conserva el resto del archivo byte a byte.
 - Nunca desmarca. Una casilla `[x]` con tareas sin completar es un **conflicto** (código 2): se
-  resuelve en la cola (`complete`, `cancel`) o corrigiendo el enlace. Un ID inexistente es un error.
+  resuelve en la cola (`complete`) o corrigiendo el enlace. Tras `cancel`, la casilla sigue
+  abierta hasta enlazarla con la tarea sustituta. Un ID inexistente es un error.
+
+**Casos frecuentes.** Un cambio de nivel 1 sin deltas (documentación, herramientas) declara
+`skip_specs: true` en su `.openspec.yaml` para superar la validación estricta. Al subir a nivel 2
+un cambio empezado, `plan` solo enlaza las casillas sin marcar: las ya marcadas siguen rigiéndose
+por `tasks.md`.
 - La base SQLite es local y privada: `tasks.md` es lo único versionado del progreso. Sincroniza y
   confirma al cerrar cada bloque y antes de archivar.
 

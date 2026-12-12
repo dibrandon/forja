@@ -70,7 +70,9 @@ confirmación entre artefactos o usar comandos de OpenSpec, manda esta skill: FO
   en SQLite. Una tarea `cancelled` no cuenta: enlaza la casilla con la que la sustituye.
 - Las casillas sin enlace (nivel 1) sí las marcas tú, solo con evidencia real.
 - Un `[x]` cuyas tareas no están completadas es un conflicto: se resuelve en la cola
-  (`complete`, `cancel`) o corrigiendo el enlace, nunca desmarcando a ciegas.
+  (`complete`) o corrigiendo el enlace, nunca desmarcando a ciegas. Tras `cancel`, enlaza la
+  casilla con la tarea sustituta.
+- Un cambio de nivel 1 sin deltas declara `skip_specs: true` en su `.openspec.yaml`.
 - La base SQLite es local: sincroniza y confirma `tasks.md` al cerrar cada bloque y antes de
   archivar.
 
