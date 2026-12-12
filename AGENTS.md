@@ -22,6 +22,7 @@ del encargo, sin pilotos. Crece solo ante necesidades reales.
 | Flujo Git (canónico) | [docs/GIT-WORKFLOW.md](docs/GIT-WORKFLOW.md) |
 | Metodología Claude–Codex | [docs/COLLABORATION.md](docs/COLLABORATION.md) |
 | Conocimiento y decisiones | [docs/knowledge/README.md](docs/knowledge/README.md), [docs/DECISIONS.md](docs/DECISIONS.md) |
+| Hoja de ruta (orienta; no autoriza versiones) | [docs/ROADMAP.md](docs/ROADMAP.md) |
 | Alcance, autorizaciones, decisiones, bloques, reservas y continuidad | «Misión activa» del archivo de misión en [handoffs/](handoffs/) ([README](handoffs/README.md)) |
 | Estado operativo de tareas e intentos encolados | SQLite de la misión, consultada mediante [`forja mission`](docs/MISSIONS.md) |
 
