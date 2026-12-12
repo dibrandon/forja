@@ -155,7 +155,8 @@ El handoff y la coordinación de plantilla solo se crean si el proyecto no tiene
 
 ### 3. Preparar Git
 
-`--apply` exige un repositorio Git, el árbol limpio y un proyecto no protegido.
+`--apply` exige un repositorio Git, un proyecto no protegido y, si hay acciones, el árbol limpio
+(sin acciones devuelve 0 aunque haya cambios sin confirmar).
 
 1. Si hay cambios sin confirmar que no son tuyos, no los toques: pregunta.
 2. Identidad según [GIT-WORKFLOW.md](GIT-WORKFLOW.md) §1: `git config user.name`,
@@ -170,8 +171,10 @@ El handoff y la coordinación de plantilla solo se crean si el proyecto no tiene
 ### 4. Aplicar y decidir
 
 `forja adopt <ruta> --apply`. En una actualización sustituye enteros los bloques `agents` y
-`claude`: si los de una versión anterior tienen datos del proyecto, recupéralos del diff de Git y
-pásalos a `docs/FORJA.md`. Después, el agente resuelve lo que la herramienta no decide:
+`claude`: si los de una versión anterior difieren de la plantilla, `adopt` copia su contenido
+literal en la sección «Bloques anteriores preservados por forja adopt» de `docs/FORJA.md`;
+traslada desde ahí los datos del proyecto a sus campos (o desde el diff de Git) y deja la copia
+como historial. Después, el agente resuelve lo que la herramienta no decide:
 
 - **`PENDIENTE` y marcadores** de `docs/FORJA.md`, `AGENTS.md` (fuera del bloque) y `config.yaml`:
   complétalos con datos reales; lo que no puedas saber queda como `PENDIENTE: <qué falta>`.

@@ -352,6 +352,23 @@ if (process.env.TEST_CHANGE_INVALID === '1') process.exit(9);
         self.assertEqual(self.tasks.read_bytes(), original)
         self.assertEqual([entry["args"][0] for entry in self.entries()], ["validate", "status"])
 
+    def test_archive_rejects_missing_explicit_base(self):
+        self.tasks.write_bytes(b"- [x] manual\n")
+        _, error = self.change("archive", "demo", "--db", self.base / "ausente.sqlite3", code=3)
+        self.assertIn("No se encontró la base", error)
+        _, error = self.change("archive", "demo", "--mission", "otra", code=3)
+        self.assertIn("No se encontró la base", error)
+        self.assertNotIn(["archive", "demo", "-y"], [entry["args"] for entry in self.entries()])
+
+    def test_archive_rejects_local_spec_driven_schema(self):
+        original = b"- [x] manual\n"
+        self.tasks.write_bytes(original)
+        (self.root / "openspec" / "schemas" / "spec-driven").mkdir(parents=True)
+        _, error = self.change("archive", "demo", code=3)
+        self.assertIn("incorporado", error)
+        self.assertEqual(self.tasks.read_bytes(), original)
+        self.assertEqual([entry["args"][0] for entry in self.entries()], ["validate", "status"])
+
     def test_archive_rejects_foreign_queue_and_displaced_link(self):
         original = b"- [ ] sincronizable (forja: A)"
         self.tasks.write_bytes(original)

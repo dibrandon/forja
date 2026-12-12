@@ -15,6 +15,7 @@ import argparse
 from dataclasses import dataclass, field
 from datetime import date
 import hashlib
+import inspect
 import json
 import os
 from pathlib import Path, PurePosixPath
@@ -554,9 +555,15 @@ class Planner:
 
     def _reference(self) -> dict[str, bytes]:
         with tempfile.TemporaryDirectory(prefix="forja-adopt-ref-") as temp:
-            target = Path(temp).resolve()
+            target = Path(temp).resolve() / "referencia"
+            target.mkdir()
+            runner = self.runner()
+            kwargs = {}
+            if "state_dir" in inspect.signature(runner.run).parameters:
+                # Estado global descartable: el diagnóstico no deja registros persistentes (REV2, 2).
+                kwargs["state_dir"] = Path(temp).resolve() / "estado"
             try:
-                result = self.runner().run([*REFERENCE_ARGS, str(target)], cwd=target)
+                result = runner.run([*REFERENCE_ARGS, str(target)], cwd=target, **kwargs)
             except OpenSpecError as exc:
                 raise AdoptError(f"No se pudo generar la referencia de las skills de OpenSpec: {exc}") from exc
             if result.returncode != 0:

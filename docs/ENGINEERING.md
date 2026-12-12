@@ -78,7 +78,7 @@ tarea que la sustituye.
 
 ### `plan`
 
-- Cada casilla sin enlace produce una tarea (`T<sección>-<n>`, bloque `S<sección>`, agente y
+- Cada casilla sin marcar y sin enlace produce una tarea (`T<sección>-<n>`, bloque `S<sección>`, agente y
   ejecutor `manual`, el SHA base indicado) en un lote JSON, por la salida estándar o `--output`.
 - Con `--write` añade los enlaces a `tasks.md`. Repetirlo no duplica tareas.
 - El coordinador ajusta ejecutores y salidas en el lote **antes** de `forja mission add`.

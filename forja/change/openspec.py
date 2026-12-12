@@ -143,9 +143,10 @@ class OpenSpec:
     node: Node
     installation: Installation
 
-    def run(self, args: list[str], *, cwd: Path) -> subprocess.CompletedProcess[str]:
+    def run(self, args: list[str], *, cwd: Path, state_dir: Path | None = None) -> subprocess.CompletedProcess[str]:
+        """Ejecuta OpenSpec. `state_dir` usa un estado global descartable en lugar del de FORJA."""
         cwd = cwd.resolve()
-        env = _isolated_env()
+        env = _isolated_env(state_dir)
         if args[0] not in ("--version", "--help", "help"):
             self._check_root(cwd, env, creating=args[0] == "init")
         entry = self.installation.path / ENTRY_POINT
@@ -193,8 +194,8 @@ class OpenSpec:
             raise OpenSpecError(f"No se pudo leer la configuración YAML de OpenSpec: {pointer['filePath']}")
 
 
-def _isolated_env() -> dict[str, str]:
-    xdg = forja_home().resolve() / "openspec" / "xdg"
+def _isolated_env(base: Path | None = None) -> dict[str, str]:
+    xdg = (base.resolve() if base is not None else forja_home().resolve() / "openspec" / "xdg")
     paths = {"XDG_CONFIG_HOME": xdg / "config", "XDG_DATA_HOME": xdg / "data"}
     for path in paths.values():
         if path.resolve() != path:

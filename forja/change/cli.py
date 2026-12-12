@@ -105,10 +105,20 @@ def _task_file(root: Path, name: str) -> Path:
     return path
 
 
-def _states(root: Path, args, name: str) -> dict[str, str] | None:
+def _states(root: Path, args, name: str, *, strict: bool = True) -> dict[str, str] | None:
     mission_id = args.mission or name
     path = mission_path(mission_id, args.db)
-    return tasks.task_states(path, mission_id, root) if path.exists() else None
+    if path.exists():
+        return tasks.task_states(path, mission_id, root)
+    if strict:
+        _require_explicit_base(args, mission_id, path)
+    return None
+
+
+def _require_explicit_base(args, mission_id: str, path: Path) -> None:
+    # Una base pedida de forma explícita y ausente no equivale a «cambio sin misión» (REV2 N1).
+    if args.db or args.mission:
+        raise tasks.TaskInputError(f"No se encontró la base de la misión {mission_id}: {path}")
 
 
 def _line_numbers(boxes) -> str:
@@ -162,7 +172,7 @@ def _plan(root, args) -> int:
 def _archive(root, args) -> int:
     name = _change_name(args.name)
     _change_dir(root, name)
-    states = _states(root, args, name)
+    states = _states(root, args, name, strict=False)
     runtime = openspec.resolve_openspec()
     validated = _emit(runtime.run(
         ["validate", name, "--strict", "--type", "change", "--no-interactive"], cwd=root,
@@ -178,6 +188,12 @@ def _archive(root, args) -> int:
         raise openspec.OpenSpecError("OpenSpec no devolvió el esquema del cambio solicitado")
     if status["schemaName"] != "spec-driven":
         raise tasks.TaskInputError(f"El archivo requiere el esquema spec-driven. Esquema del cambio: {status['schemaName']}")
+    if (root / "openspec" / "schemas" / "spec-driven").exists():
+        # Una definición local puede redefinir el seguimiento con el mismo nombre (REV2 N2).
+        raise tasks.TaskInputError("El archivo requiere el esquema spec-driven incorporado; "
+                                   "el proyecto define uno local en openspec/schemas/spec-driven")
+    if states is None:
+        _require_explicit_base(args, args.mission or name, mission_path(args.mission or name, args.db))
     document = tasks.TaskFile.read(_task_file(root, name))
     projection = tasks.project(document, states)
     if projection.incomplete:

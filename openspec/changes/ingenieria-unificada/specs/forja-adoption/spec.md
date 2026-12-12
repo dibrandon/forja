@@ -47,7 +47,7 @@ conservarse e informarse.
 ### Requirement: Adopción y migración automatizadas
 `forja adopt` SHALL detectar el modo (nuevo, con OpenSpec, actualización o al día), diagnosticar
 sin escribir por defecto y, con `--apply`, aplicar solo las acciones deterministas. MUST exigir un
-repositorio Git con el árbol limpio, MUST rechazar los proyectos protegidos salvo autorización
+repositorio Git y, si hay acciones, el árbol limpio; MUST rechazar los proyectos protegidos salvo autorización
 explícita y MUST ser idempotente. Sus códigos de salida distinguen al día (0), cambios pendientes
 (1), conflictos que exigen decisión (2) y precondición incumplida (3).
 
@@ -56,7 +56,7 @@ explícita y MUST ser idempotente. Sus códigos de salida distinguen al día (0)
 - **THEN** la segunda no modifica ningún archivo y devuelve 0
 
 #### Scenario: Árbol con cambios
-- **WHEN** el proyecto tiene cambios sin confirmar
+- **WHEN** el proyecto tiene cambios sin confirmar y el plan tiene acciones
 - **THEN** `--apply` no escribe nada y devuelve 3
 
 #### Scenario: Recuperación
