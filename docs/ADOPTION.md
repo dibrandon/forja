@@ -54,6 +54,49 @@ responsable. El responsable retira un proyecto de esta lista cuando lo autoriza.
 
 En este documento `forja` significa el lanzador por ruta absoluta (no está en el PATH, D-005).
 
+## Instalación y actualización del ejecutable
+
+Usa Git y Python 3.11 o superior. FORJA se ejecuta desde un checkout y usa la biblioteca
+estándar. Para instalarlo, obtén el repositorio central desde la copia o el remoto autorizado
+y prepara un checkout del SHA aprobado. La candidata `v0.5.0-rc.1` se puede evaluar desde
+un checkout separado con su SHA local una vez integrado el bloque F. La operación habitual
+usa `D:\dev\forja`.
+
+Desde el checkout elegido, comprueba los comandos básicos en PowerShell o con el lanzador
+equivalente `bin/forja` en Bash.
+
+```powershell
+python --version
+git rev-parse --verify HEAD
+.\bin\forja.cmd --version
+.\bin\forja.cmd mission --help
+.\bin\forja.cmd quota status --offline
+```
+
+La candidata devuelve `forja 0.5.0rc1`. Usa un `FORJA_HOME` local, privado y escribible,
+fuera de Git. Si necesitas seleccionar otro intérprete, configura `FORJA_PYTHON` con
+su ruta completa para esa sesión. La lectura offline comprueba la CLI de cuota con
+las observaciones locales disponibles. Los arranques necesitan la comprobación de
+cuota y la autorización indicadas en la [guía de operación](MISSIONS.md).
+
+Para actualizar una instalación en uso:
+
+1. Identifica el SHA anterior y conserva su checkout. Revisa el
+   [changelog](../CHANGELOG.md) y registra con el coordinador qué misiones cambiarán
+   de ejecutable. Pausa y drena cada misión activa y respalda base, evidencias e
+   informe según el [procedimiento de rollback](MISSIONS.md#pausa-y-vuelta-a-la-versión-estable).
+2. Prueba los comandos anteriores en el checkout aprobado. Sobre una copia de la
+   base y con el lanzador nuevo, comprueba `mission --db <copia> status <id> --json`.
+   Coteja identidad, SHA base, pausa, secuencia y raíces con el informe anterior.
+   Usa una base privada nueva para el [ejemplo de operación](MISSIONS.md#ejemplo-en-powershell).
+3. Cambia la ruta del lanzador que usa el operador y, si existe, la del driver
+   autorizado. Conserva una sola instancia de ejecución por misión. Verifica
+   `status` sobre la base operativa antes de levantar la pausa. Si falla una
+   comprobación, conserva la pausa y aplica el rollback.
+
+La adopción o actualización de plantillas en un proyecto sigue el protocolo de abajo
+y su [actualización controlada](#segunda-ejecución-actualización-controlada).
+
 ## Bloques delimitados
 
 Todo lo que FORJA añade a un archivo que no es suyo va entre marcas con identificador:

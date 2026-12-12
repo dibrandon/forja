@@ -1,0 +1,31 @@
+fix(mission): preserve attempt outcomes and gate stale inputs
+
+Context:
+- The stabilization audit reproduced six mission engine defects. A1 and A2
+  also needed corrections to exercise their approved validation scenarios.
+
+Changes:
+- Release report and handoff read snapshots before checking files. Reverify
+  bound inputs before launch and after output collection, recording the
+  evidence block and its cause.
+- Reconcile confirmed non-idempotent timeouts as uncertain effects and wait
+  briefly for the Windows root exit signal on normal completion.
+- Reject invalid quota policies before persistence and reserve the Codex
+  task ID all for the CLI selector.
+- Put the A2 scenario in a separate temporary directory, handle Windows
+  report line endings, and add the A1 audited denial scenario.
+- Add regression tests, mission guide updates and OpenSpec deltas.
+
+Validation:
+- All 12 regressions failed before the respective fixes and passed after.
+- Both Windows mission timeout checks and all six strict OpenSpec items
+  passed. The full suite hit the two known sandbox subprocess cases.
+- A2 passed all seven criteria using the real branch CLI. A1 completed
+  the denial scenario against exported HEAD with 19 of 19 Python starts
+  audited and zero mission-time denials.
+
+Notes:
+- A1's global outcome remains inconclusive. LPAC and AppContainer returned
+  WinError 87 in this run. The audit hook does not cover OS isolation or
+  native codex.exe I/O.
+- Run the full suite and the official A1/A2 runs after integration.

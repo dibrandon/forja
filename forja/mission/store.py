@@ -241,7 +241,10 @@ class MissionStore:
                 "SELECT 1 FROM attempt_input WHERE attempt_id = ? LIMIT 1", (attempt.id,)
             ).fetchone()
             block = None
-            if outcome.succeeded is True and outcome.process_ended is True and not outcome.effect_uncertain:
+            if outcome.process_ended is True and outcome.input_issue is not None:
+                target, block = "blocked", "evidence"
+                reason = outcome.input_issue
+            elif outcome.succeeded is True and outcome.process_ended is True and not outcome.effect_uncertain:
                 if not _declared(task) <= keys or (bound and outcome.inputs_current is not True):
                     target, block = "blocked", "evidence"
                     reason = "Faltan salidas declaradas o la vigencia de los insumos no está acreditada"

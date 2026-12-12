@@ -1,5 +1,32 @@
 # Changelog
 
+## v0.5.0-rc.1 · candidata local, pendiente de aceptación técnica
+
+El tag `v0.3.0` y la candidata local `v0.4.0-rc.1` (base `02993fc`) declaraban
+`0.3.0` en Python y en `forja --version`. La unificación integrada en `15fcfd6`
+heredó esa versión del código. Esta candidata alinea el identificador de Python y
+de la CLI en `0.5.0rc1` (PEP 440) con el nombre documental `v0.5.0-rc.1`.
+Las referencias históricas conservan sus nombres. [Cierre de la unificación](openspec/changes/archive/2026-12-11-unificacion-dwforge-1112/coordination/HANDOFF-DIRECCION.md)
+
+- **Motor de misiones locales.** Una cola SQLite por misión, dependencias, ciclos finitos,
+  admisión de Codex con cuota y concesión explícita, tareas shell en Windows y cierre
+  manual para Claude y personas. Incluye pausa y drenaje, recuperación de intentos,
+  referencias con SHA-256 e informes de estado.
+- **Estabilización del motor.** Los informes sueltan la lectura de SQLite antes de
+  consultar archivos. El ejecutor revalida insumos antes de arrancar y tras recoger
+  salidas. Se corrige la señal de salida normal en Windows y el timeout no idempotente
+  con árbol cerrado requiere reconciliación (`blocked/effect_uncertain`, código de ciclo
+  2). Se valida `quota_policy` antes de guardar la base y se reserva `all` para el
+  selector de nuevas tareas Codex.
+- **Validación.** A2 superó los siete criterios de obsolescencia y recuperación. A1
+  acreditó independencia funcional para el recorrido Python instrumentado. La prueba
+  de aislamiento del sistema operativo sigue inconclusa y la E/S nativa de Codex
+  queda fuera del alcance del ensayo.
+
+[Instalación y actualización](docs/ADOPTION.md#instalación-y-actualización-del-ejecutable) ·
+[Operación y rollback](docs/MISSIONS.md) ·
+[Matriz, pruebas, limitaciones e inventario](docs/RELEASE-v0.5.0-rc.1.md)
+
 ## v0.4.0-rc.1 · candidata, sin publicar (08/12/2026)
 
 Reclasificada por Dirección: antes «v0.3.1 candidata». El alcance supera un parche. La v0.4.0

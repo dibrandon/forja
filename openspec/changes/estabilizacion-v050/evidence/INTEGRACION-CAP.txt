@@ -1,0 +1,1 @@
+2026-12-11T23:01:36 block=CAP tests_rc=0 Ran 206 tests in 59.660s OK (skipped=3) openspec_rc=0 Totals: 6 passed, 0 failed (6 items)

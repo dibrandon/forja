@@ -159,6 +159,25 @@ class WindowsProcessTests(unittest.TestCase):
             self.assertEqual(_winapi.WaitForSingleObject(handle, 0), _winapi.WAIT_OBJECT_0)
         self.assertIs(process.prove_end(self.attempt), True)
 
+    def test_normal_exit_waits_briefly_for_root_signal_after_job_empties(self):
+        import _winapi
+
+        from forja.mission import process_windows
+
+        for signal, expected in ((_winapi.WAIT_OBJECT_0, "exited"), (_winapi.WAIT_TIMEOUT, "error")):
+            with (
+                self.subTest(signal=signal),
+                patch.object(process_windows, "_active_processes", return_value=0),
+                patch.object(_winapi, "WaitForSingleObject",
+                             side_effect=lambda handle, ms: signal if ms else _winapi.WAIT_TIMEOUT) as wait,
+                patch.object(_winapi, "GetExitCodeProcess", return_value=0) as exit_code,
+            ):
+                result = process_windows._wait("job", "child", "parent", (), 5)
+                self.assertEqual(result.status, expected)
+                self.assertIs(result.process_ended, True)
+                self.assertTrue(any(args[0] == "child" and 0 < args[1] <= 3000 for args, _ in wait.call_args_list))
+                self.assertEqual(exit_code.call_count, int(expected == "exited"))
+
     def test_shell_timeout_is_certain_when_job_empties_before_root_signal(self):
         import _winapi
 

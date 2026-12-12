@@ -1,3 +1,4 @@
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 import os
@@ -8,7 +9,8 @@ from time import monotonic
 import unittest
 from unittest.mock import Mock, patch
 
-from forja.mission import codex, process, shell
+from forja.mission import codex, process, report, runner, shell
+from forja.mission.cli import _verify_block
 from forja.mission.db import private_directory
 from forja.mission.runner import run_mission
 from forja.mission.state import Outcome
@@ -129,10 +131,11 @@ class MissionAdmissionTest(RunnerFixture):
         self.assertEqual(self.run_cycle(execute, allow_codex="all", observe_quota=Mock(return_value=_QUOTA_OK)), 3)
         self.assertEqual(self.rows("SELECT task_id, number FROM attempt ORDER BY started_at"), [("A", 1), ("B", 1)])
 
-    def producer(self):
+    def producer(self, *, max_attempts=1, idempotent=False):
         reference = self.reference("informe", "a/origen.txt")
         self.add(self.task("M", agent="claude", outputs=[(reference.kind, reference.path)]),
-                 self.task("A", depends_on=["M"], root="b", outputs=[("validación", "b/resultado.txt")]))
+                 self.task("A", depends_on=["M"], root="b", max_attempts=max_attempts,
+                           idempotent=idempotent, outputs=[("validación", "b/resultado.txt")]))
         self.store.complete_manual("M", evidence=[reference])
         return self.project / reference.path
 
@@ -179,6 +182,102 @@ class MissionAdmissionTest(RunnerFixture):
         self.assertEqual(self.states()[-1], ("A", "blocked", "evidence"))
         self.assertEqual(self.rows("SELECT task_id FROM attempt"), [("M",)])
         execute.assert_not_called()
+
+    def test_slow_report_does_not_prevent_attempt_commit_or_cause_reexecution(self):
+        self.producer(max_attempts=2, idempotent=True)
+        reading = Event()
+        resume_report = Event()
+        executing = Event()
+        evidence_issue = report.evidence_issue
+
+        def slow_read(*args, **kwargs):
+            reading.set()
+            self.await_event(resume_report)
+            return evidence_issue(*args, **kwargs)
+
+        def produce(command, receipt, qualification):
+            executing.set()
+            self.await_event(reading)
+            (command.cwd / "resultado.txt").write_bytes(b"resultado")
+            return _OK
+
+        execute = Mock(side_effect=produce)
+        with patch.object(report, "evidence_issue", side_effect=slow_read), ThreadPoolExecutor(2) as pool:
+            cycle = pool.submit(self.run_cycle, execute)
+            self.await_event(executing)
+            snapshot = pool.submit(report.mission_report, self.store)
+            try:
+                self.assertEqual(cycle.result(timeout=10), 0)
+            finally:
+                resume_report.set()
+            self.assertIn("A · running", snapshot.result(timeout=10))
+        self.assertEqual(self.run_cycle(execute), 0)
+        execute.assert_called_once()
+        self.assertEqual(self.rows("SELECT state FROM attempt WHERE task_id = 'A'"), [("completed",)])
+
+    def test_reference_changed_during_receipt_preparation_blocks_before_claim(self):
+        artifact = self.producer()
+        prepare = process.prepare_receipt
+
+        def prepare_receipt(directory):
+            receipt = prepare(directory)
+            artifact.write_bytes(b"modificada al preparar el recibo")
+            return receipt
+
+        execute = Mock(return_value=_OK)
+        with patch.object(process, "prepare_receipt", side_effect=prepare_receipt):
+            self.assertEqual(self.run_cycle(execute), 2)
+        execute.assert_not_called()
+        self.assertEqual(self.states()[-1], ("A", "blocked", "evidence"))
+        self.assertEqual(self.rows("SELECT task_id FROM attempt"), [("M",)])
+        self.assertEqual(list(self.private.glob("*.forja-job")), [])
+
+    def test_reference_changed_after_claim_blocks_in_worker_before_launch(self):
+        artifact = self.producer(max_attempts=2)
+        original = artifact.read_bytes()
+        claim = MissionRun.claim
+
+        def change_after_claim(cycle, *args, **kwargs):
+            permit = claim(cycle, *args, **kwargs)
+            artifact.write_bytes(b"modificada tras reclamar")
+            return permit
+
+        execute = Mock(return_value=_OK)
+        with patch.object(MissionRun, "claim", change_after_claim):
+            self.assertEqual(self.run_cycle(execute), 2)
+        execute.assert_not_called()
+        self.assertEqual(self.states()[-1], ("A", "blocked", "evidence"))
+        state, reason = self.rows("SELECT state, reason FROM attempt WHERE task_id = 'A'")[0]
+        self.assertEqual(state, "failed")
+        self.assertIn("a/origen.txt (digest_distinto)", reason)
+        artifact.write_bytes(original)
+        self.store.resolve("A", "insumo restaurado", verify=lambda blocked: _verify_block(self.store, blocked))
+        self.assertEqual(self.states()[-1], ("A", "pending", None))
+
+    def test_reference_changed_while_collecting_output_blocks_completion(self):
+        artifact = self.producer()
+        collect = runner.collect_outputs
+
+        def collect_outputs(*args, **kwargs):
+            outputs = collect(*args, **kwargs)
+            artifact.write_bytes(b"modificada durante la recogida")
+            return outputs
+
+        (self.project / "b/resultado.txt").write_bytes(b"salida")
+        with patch.object(runner, "collect_outputs", side_effect=collect_outputs):
+            self.assertEqual(self.run_cycle(Mock(return_value=_OK)), 2)
+        self.assertEqual(self.states()[-1], ("A", "blocked", "evidence"))
+        reason, = self.rows("SELECT reason FROM attempt WHERE task_id = 'A'")[0]
+        self.assertIn("a/origen.txt (digest_distinto)", reason)
+
+    def test_ended_non_idempotent_timeout_blocks_for_reconciliation(self):
+        self.add(self.task("A", max_attempts=2))
+        execute = Mock(return_value=process.ProcessResult("timed_out", True, "Timeout y árbol cerrado"))
+        self.assertEqual(self.run_cycle(execute), 2)
+        self.assertEqual(self.run_cycle(execute), 2)
+        execute.assert_called_once()
+        self.assertEqual(self.states(), [("A", "blocked", "effect_uncertain")])
+        self.assertEqual(self.rows("SELECT state FROM attempt WHERE task_id = 'A'"), [("failed",)])
 
     def test_missing_output_blocks_success(self):
         self.add(self.task("A", outputs=[("informe", "a/ausente.txt")]))
@@ -404,7 +503,9 @@ class MissionProcessIntegrationTest(StoreFixture):
         slow = self.task("B", root="b", depends_on=["A"])
         slow["config"]["argv"] = [sys.executable, "-I", "-c", "import time; time.sleep(20)"]
         self.add(slow)
-        self.assertEqual(run_mission(self.store), 1)
+        self.assertEqual(run_mission(self.store), 2)
+        self.assertEqual(self.rows("SELECT state, block_reason FROM task WHERE id = 'B'"),
+                         [("blocked", "effect_uncertain")])
         attempt, = self.rows("SELECT reason, process_receipt FROM attempt WHERE task_id = 'B'")
         self.assertIn("Timeout y árbol cerrado", attempt[0])
         self.assertTrue(Path(attempt[1]).read_bytes().endswith(b"armed\nended\n"))

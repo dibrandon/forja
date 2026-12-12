@@ -71,6 +71,12 @@ def _policy(policy, provider):
     return age, by_id, by_duration
 
 
+def validate_policy(policy):
+    """Comprueba las reglas de todos los proveedores sin consultar sus cuotas."""
+    for provider in service.PROVIDERS:
+        _policy(policy, provider)
+
+
 def _window_problem(window, now, max_age):
     observed = _epoch(window.get("observed_at"))
     reset_text = window.get("resets_at")

@@ -1,0 +1,27 @@
+test(mission): add the A1 DW Forge independence kit
+
+Context:
+- A1 needs reproducible evidence for the exported FORJA mission workflow
+  under standard Windows user permissions.
+
+Changes:
+- Run shell, scripted manual completion and a validating shell with the
+  real mission CLI from an archived HEAD and a clean, temporary runtime.
+- Record CPython audit events and native process and image events, check
+  Job Object counts, and attempt a profileless LPAC or AppContainer run.
+- Compare operating-system access controls and mission artifacts, inventory
+  visible scheduled tasks and services, and emit JSON and Markdown verdicts.
+
+Validation:
+- Eight A1 unit tests passed and the output contract smoke test passed.
+- The clean synthetic run completed all three tasks. Native events and
+  Job accounting agreed on 38 processes, with 19 of 19 Python starts audited.
+- OpenSpec strict validation passed for all six items.
+- Full suite: 201 tests, six skipped and three errors from two existing
+  subprocess cases reproduced on the baseline in this sandbox.
+
+Notes:
+- The isolation launch and inventory were inconclusive inside the current
+  sandbox. A1-RUN owns host validation and the independence verdict.
+- The optional Codex task is omitted. Native data I/O and IPC remain
+  outside the trace.

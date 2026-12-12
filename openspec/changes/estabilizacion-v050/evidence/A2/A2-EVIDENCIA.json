@@ -1,0 +1,629 @@
+{
+  "schema": "forja.a2/1",
+  "timestamp": "2026-12-12T02:19:35.671033+00:00",
+  "mission_id": "a2-referencia-obsoleta",
+  "commands": [
+    {
+      "name": "SHA de FORJA",
+      "argv": [
+        "git",
+        "--no-optional-locks",
+        "rev-parse",
+        "--verify",
+        "HEAD"
+      ],
+      "cwd": "D:\\dev\\worktrees\\forja-estabilizacion",
+      "exit": 0,
+      "stdout": "1e2e278e3ea2a27ea1bc1184919d8924066dec89\n",
+      "stderr": ""
+    },
+    {
+      "name": "Git temporal",
+      "argv": [
+        "git",
+        "--no-optional-locks",
+        "init",
+        "--template=",
+        "."
+      ],
+      "cwd": "C:\\Users\\kuro\\AppData\\Local\\Temp\\forja-a2-hubbyy45\\git",
+      "exit": 0,
+      "stdout": "Initialized empty Git repository in C:/Users/kuro/AppData/Local/Temp/forja-a2-hubbyy45/git/.git/\n",
+      "stderr": "hint: Using 'master' as the name for the initial branch. This default branch name\nhint: is subject to change. To configure the initial branch name to use in all\nhint: of your new repositories, which will suppress this warning, call:\nhint: \nhint: \tgit config --global init.defaultBranch <name>\nhint: \nhint: Names commonly chosen instead of 'master' are 'main', 'trunk' and\nhint: 'development'. The just-created branch can be renamed via this command:\nhint: \nhint: \tgit branch -m <name>\n"
+    },
+    {
+      "name": "Commit sintético",
+      "argv": [
+        "git",
+        "--no-optional-locks",
+        "-c",
+        "user.name=FORJA A2",
+        "-c",
+        "user.email=a2@example.invalid",
+        "-c",
+        "commit.gpgsign=false",
+        "commit",
+        "--allow-empty",
+        "-m",
+        "Base sintética de A2"
+      ],
+      "cwd": "C:\\Users\\kuro\\AppData\\Local\\Temp\\forja-a2-hubbyy45\\git",
+      "exit": 0,
+      "stdout": "[master (root-commit) 19d13b2] Base sintética de A2\n",
+      "stderr": ""
+    },
+    {
+      "name": "SHA de la misión",
+      "argv": [
+        "git",
+        "--no-optional-locks",
+        "rev-parse",
+        "--verify",
+        "HEAD"
+      ],
+      "cwd": "C:\\Users\\kuro\\AppData\\Local\\Temp\\forja-a2-hubbyy45\\git",
+      "exit": 0,
+      "stdout": "19d13b2170dd8ae58fbb8892fae39746ad6faa61\n",
+      "stderr": ""
+    },
+    {
+      "name": "Inicialización",
+      "argv": [
+        "C:\\Python314\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\dev\\worktrees\\forja-estabilizacion\\bin\\forja.py",
+        "mission",
+        "--db",
+        "C:\\Users\\kuro\\AppData\\Local\\Temp\\forja-a2-hubbyy45\\mission.sqlite3",
+        "init",
+        "a2-referencia-obsoleta",
+        "--manifest",
+        "C:\\Users\\kuro\\AppData\\Local\\Temp\\forja-a2-hubbyy45\\manifest.json"
+      ],
+      "cwd": "C:\\Users\\kuro\\AppData\\Local\\Temp\\forja-a2-hubbyy45",
+      "exit": 0,
+      "stdout": "Misión a2-referencia-obsoleta registrada\r\n",
+      "stderr": ""
+    },
+    {
+      "name": "Alta de P",
+      "argv": [
+        "C:\\Python314\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\dev\\worktrees\\forja-estabilizacion\\bin\\forja.py",
+        "mission",
+        "--db",
+        "C:\\Users\\kuro\\AppData\\Local\\Temp\\forja-a2-hubbyy45\\mission.sqlite3",
+        "add",
+        "a2-referencia-obsoleta",
+        "--file",
+        "C:\\Users\\kuro\\AppData\\Local\\Temp\\forja-a2-hubbyy45\\P.json"
+      ],
+      "cwd": "C:\\Users\\kuro\\AppData\\Local\\Temp\\forja-a2-hubbyy45",
+      "exit": 0,
+      "stdout": "Tareas registradas: 1\r\n",
+      "stderr": ""
+    },
+    {
+      "name": "Ciclo de P",
+      "argv": [
+        "C:\\Python314\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\dev\\worktrees\\forja-estabilizacion\\bin\\forja.py",
+        "mission",
+        "--db",
+        "C:\\Users\\kuro\\AppData\\Local\\Temp\\forja-a2-hubbyy45\\mission.sqlite3",
+        "run",
+        "a2-referencia-obsoleta"
+      ],
+      "cwd": "C:\\Users\\kuro\\AppData\\Local\\Temp\\forja-a2-hubbyy45",
+      "exit": 0,
+      "stdout": "Misión a2-referencia-obsoleta · Todas las tareas están completadas\r\n",
+      "stderr": ""
+    },
+    {
+      "name": "Alta de X e Y",
+      "argv": [
+        "C:\\Python314\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\dev\\worktrees\\forja-estabilizacion\\bin\\forja.py",
+        "mission",
+        "--db",
+        "C:\\Users\\kuro\\AppData\\Local\\Temp\\forja-a2-hubbyy45\\mission.sqlite3",
+        "add",
+        "a2-referencia-obsoleta",
+        "--file",
+        "C:\\Users\\kuro\\AppData\\Local\\Temp\\forja-a2-hubbyy45\\X.json"
+      ],
+      "cwd": "C:\\Users\\kuro\\AppData\\Local\\Temp\\forja-a2-hubbyy45",
+      "exit": 0,
+      "stdout": "Tareas registradas: 2\r\n",
+      "stderr": ""
+    },
+    {
+      "name": "Handoff vigente",
+      "argv": [
+        "C:\\Python314\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\dev\\worktrees\\forja-estabilizacion\\bin\\forja.py",
+        "mission",
+        "--db",
+        "C:\\Users\\kuro\\AppData\\Local\\Temp\\forja-a2-hubbyy45\\mission.sqlite3",
+        "handoff",
+        "a2-referencia-obsoleta",
+        "X"
+      ],
+      "cwd": "C:\\Users\\kuro\\AppData\\Local\\Temp\\forja-a2-hubbyy45",
+      "exit": 0,
+      "stdout": "{\r\n  \"schema\": \"forja.mission-handoff/1\",\r\n  \"mission_id\": \"a2-referencia-obsoleta\",\r\n  \"scope_root\": \"C:\\\\Users\\\\kuro\\\\AppData\\\\Local\\\\Temp\\\\forja-a2-hubbyy45\\\\git\",\r\n  \"task_id\": \"X\",\r\n  \"block_id\": \"A2\",\r\n  \"base_sha\": \"19d13b2170dd8ae58fbb8892fae39746ad6faa61\",\r\n  \"event_seq\": 6,\r\n  \"references\": [\r\n    {\r\n      \"id\": 1,\r\n      \"task_id\": \"P\",\r\n      \"block_id\": \"A2\",\r\n      \"attempt_id\": \"91056a7a-05dd-476a-ada0-1a6c03b2dd55\",\r\n      \"kind\": \"resultado\",\r\n      \"path\": \"P.txt\",\r\n      \"sha256\": \"c7b74e21983ccc7a7dc203a013a576c8402c29b580cc982a70f07d3f9af9c858\",\r\n      \"base_sha\": \"19d13b2170dd8ae58fbb8892fae39746ad6faa61\",\r\n      \"authority\": \"forja:runner:shell\",\r\n      \"status\": \"current\",\r\n      \"issue\": null\r\n    }\r\n  ],\r\n  \"missing_outputs\": []\r\n}\r\n",
+      "stderr": ""
+    },
+    {
+      "name": "Ciclo con referencia alterada",
+      "argv": [
+        "C:\\Python314\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\dev\\worktrees\\forja-estabilizacion\\bin\\forja.py",
+        "mission",
+        "--db",
+        "C:\\Users\\kuro\\AppData\\Local\\Temp\\forja-a2-hubbyy45\\mission.sqlite3",
+        "run",
+        "a2-referencia-obsoleta"
+      ],
+      "cwd": "C:\\Users\\kuro\\AppData\\Local\\Temp\\forja-a2-hubbyy45",
+      "exit": 2,
+      "stdout": "Misión a2-referencia-obsoleta · Hay un bloqueo persistente\r\n",
+      "stderr": ""
+    },
+    {
+      "name": "Estado bloqueado",
+      "argv": [
+        "C:\\Python314\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\dev\\worktrees\\forja-estabilizacion\\bin\\forja.py",
+        "mission",
+        "--db",
+        "C:\\Users\\kuro\\AppData\\Local\\Temp\\forja-a2-hubbyy45\\mission.sqlite3",
+        "status",
+        "a2-referencia-obsoleta",
+        "--json"
+      ],
+      "cwd": "C:\\Users\\kuro\\AppData\\Local\\Temp\\forja-a2-hubbyy45",
+      "exit": 0,
+      "stdout": "{\r\n  \"schema\": \"forja.mission-status/1\",\r\n  \"mission_id\": \"a2-referencia-obsoleta\",\r\n  \"base_sha\": \"19d13b2170dd8ae58fbb8892fae39746ad6faa61\",\r\n  \"paused\": false,\r\n  \"event_seq\": 8,\r\n  \"tasks\": [\r\n    {\r\n      \"id\": \"P\",\r\n      \"block_id\": \"A2\",\r\n      \"base_sha\": \"19d13b2170dd8ae58fbb8892fae39746ad6faa61\",\r\n      \"agent\": \"shell\",\r\n      \"executor\": \"shell\",\r\n      \"state\": \"completed\",\r\n      \"priority\": 0,\r\n      \"block_reason\": null,\r\n      \"unmet_dependencies\": [],\r\n      \"waiting\": null\r\n    },\r\n    {\r\n      \"id\": \"X\",\r\n      \"block_id\": \"A2\",\r\n      \"base_sha\": \"19d13b2170dd8ae58fbb8892fae39746ad6faa61\",\r\n      \"agent\": \"shell\",\r\n      \"executor\": \"shell\",\r\n      \"state\": \"blocked\",\r\n      \"priority\": 0,\r\n      \"block_reason\": \"evidence\",\r\n      \"unmet_dependencies\": [],\r\n      \"waiting\": null\r\n    },\r\n    {\r\n      \"id\": \"Y\",\r\n      \"block_id\": \"A2\",\r\n      \"base_sha\": \"19d13b2170dd8ae58fbb8892fae39746ad6faa61\",\r\n      \"agent\": \"shell\",\r\n      \"executor\": \"shell\",\r\n      \"state\": \"pending\",\r\n      \"priority\": 0,\r\n      \"block_reason\": null,\r\n      \"unmet_dependencies\": [\r\n        {\r\n          \"prerequisite_id\": \"X\",\r\n          \"state\": \"blocked\",\r\n          \"block_reason\": \"evidence\"\r\n        }\r\n      ],\r\n      \"waiting\": \"dependencies\"\r\n    }\r\n  ]\r\n}\r\n",
+      "stderr": ""
+    },
+    {
+      "name": "Handoff obsoleto",
+      "argv": [
+        "C:\\Python314\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\dev\\worktrees\\forja-estabilizacion\\bin\\forja.py",
+        "mission",
+        "--db",
+        "C:\\Users\\kuro\\AppData\\Local\\Temp\\forja-a2-hubbyy45\\mission.sqlite3",
+        "handoff",
+        "a2-referencia-obsoleta",
+        "X"
+      ],
+      "cwd": "C:\\Users\\kuro\\AppData\\Local\\Temp\\forja-a2-hubbyy45",
+      "exit": 0,
+      "stdout": "{\r\n  \"schema\": \"forja.mission-handoff/1\",\r\n  \"mission_id\": \"a2-referencia-obsoleta\",\r\n  \"scope_root\": \"C:\\\\Users\\\\kuro\\\\AppData\\\\Local\\\\Temp\\\\forja-a2-hubbyy45\\\\git\",\r\n  \"task_id\": \"X\",\r\n  \"block_id\": \"A2\",\r\n  \"base_sha\": \"19d13b2170dd8ae58fbb8892fae39746ad6faa61\",\r\n  \"event_seq\": 8,\r\n  \"references\": [\r\n    {\r\n      \"id\": 1,\r\n      \"task_id\": \"P\",\r\n      \"block_id\": \"A2\",\r\n      \"attempt_id\": \"91056a7a-05dd-476a-ada0-1a6c03b2dd55\",\r\n      \"kind\": \"resultado\",\r\n      \"path\": \"P.txt\",\r\n      \"sha256\": \"c7b74e21983ccc7a7dc203a013a576c8402c29b580cc982a70f07d3f9af9c858\",\r\n      \"base_sha\": \"19d13b2170dd8ae58fbb8892fae39746ad6faa61\",\r\n      \"authority\": \"forja:runner:shell\",\r\n      \"status\": \"obsolete\",\r\n      \"issue\": \"digest_distinto\"\r\n    }\r\n  ],\r\n  \"missing_outputs\": []\r\n}\r\n",
+      "stderr": ""
+    },
+    {
+      "name": "Informe bloqueado",
+      "argv": [
+        "C:\\Python314\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\dev\\worktrees\\forja-estabilizacion\\bin\\forja.py",
+        "mission",
+        "--db",
+        "C:\\Users\\kuro\\AppData\\Local\\Temp\\forja-a2-hubbyy45\\mission.sqlite3",
+        "report",
+        "a2-referencia-obsoleta"
+      ],
+      "cwd": "C:\\Users\\kuro\\AppData\\Local\\Temp\\forja-a2-hubbyy45",
+      "exit": 0,
+      "stdout": "# Informe de misión a2-referencia-obsoleta\r\n\r\n- Instantánea operativa · secuencia de eventos 8 · UTC 2026-12-12T02:19:40.033082+00:00\r\n- SHA base · 19d13b2170dd8ae58fbb8892fae39746ad6faa61\r\n- Admisión · sin pausa\r\n- Autoridad de alcance, autorizaciones, decisiones y reservas · «Misión activa» en MISION.md\r\n\r\n## Tareas\r\n\r\n### P · completed\r\n\r\n- Bloque A2 · base 19d13b2170dd8ae58fbb8892fae39746ad6faa61 · agente shell · ejecutor shell\r\n- Intento 1 · 91056a7a-05dd-476a-ada0-1a6c03b2dd55 · completed · inicio 2026-12-12T02:19:37.385569+00:00 · fin 2026-12-12T02:19:37.766958+00:00 · código de salida 0\r\n  - Detalle del intento · [redactado]\r\n  - Tokens · entrada desconocido, entrada en caché desconocido, salida desconocido, razonamiento desconocido · fuente desconocido\r\n  - Cuota registrada · desconocido\r\n  - Evidencia #1 · P.txt · tipo resultado · SHA-256 c7b74e21983ccc7a7dc203a013a576c8402c29b580cc982a70f07d3f9af9c858 · base 19d13b2170dd8ae58fbb8892fae39746ad6faa61 · autoridad forja:runner:shell · obsoleta (digest&#95;distinto)\r\n\r\n### X · blocked\r\n\r\n- Bloque A2 · base 19d13b2170dd8ae58fbb8892fae39746ad6faa61 · agente shell · ejecutor shell\r\n- Causa del bloqueo · evidence\r\n- Predecesoras · P (completed)\r\n\r\n### Y · pending\r\n\r\n- Bloque A2 · base 19d13b2170dd8ae58fbb8892fae39746ad6faa61 · agente shell · ejecutor shell\r\n- Predecesoras · X (blocked)\r\n\r\n## Eventos\r\n\r\n- #1 · 2026-12-12T02:19:36.661547+00:00 · task&#95;added · tarea P · intento desconocido\r\n- #2 · 2026-12-12T02:19:37.384159+00:00 · task&#95;ready · tarea P · intento desconocido\r\n- #3 · 2026-12-12T02:19:37.385754+00:00 · task&#95;running · tarea P · intento 91056a7a-05dd-476a-ada0-1a6c03b2dd55\r\n- #4 · 2026-12-12T02:19:37.768045+00:00 · task&#95;completed · tarea P · intento 91056a7a-05dd-476a-ada0-1a6c03b2dd55\r\n- #5 · 2026-12-12T02:19:38.154079+00:00 · task&#95;added · tarea X · intento desconocido\r\n- #6 · 2026-12-12T02:19:38.154180+00:00 · task&#95;added · tarea Y · intento desconocido\r\n- #7 · 2026-12-12T02:19:38.913048+00:00 · task&#95;ready · tarea X · intento desconocido\r\n- #8 · 2026-12-12T02:19:38.913200+00:00 · task&#95;blocked · tarea X · intento desconocido\r\n  - Causa · evidence\r\n",
+      "stderr": ""
+    },
+    {
+      "name": "Resolve con referencia alterada",
+      "argv": [
+        "C:\\Python314\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\dev\\worktrees\\forja-estabilizacion\\bin\\forja.py",
+        "mission",
+        "--db",
+        "C:\\Users\\kuro\\AppData\\Local\\Temp\\forja-a2-hubbyy45\\mission.sqlite3",
+        "resolve",
+        "a2-referencia-obsoleta",
+        "X",
+        "--reason",
+        "Control A2 con la referencia todavía alterada"
+      ],
+      "cwd": "C:\\Users\\kuro\\AppData\\Local\\Temp\\forja-a2-hubbyy45",
+      "exit": 2,
+      "stdout": "",
+      "stderr": "forja mission resolve: Evidencia obsoleta: P.txt (digest_distinto)\r\n"
+    },
+    {
+      "name": "Estado tras el rechazo de resolve",
+      "argv": [
+        "C:\\Python314\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\dev\\worktrees\\forja-estabilizacion\\bin\\forja.py",
+        "mission",
+        "--db",
+        "C:\\Users\\kuro\\AppData\\Local\\Temp\\forja-a2-hubbyy45\\mission.sqlite3",
+        "status",
+        "a2-referencia-obsoleta",
+        "--json"
+      ],
+      "cwd": "C:\\Users\\kuro\\AppData\\Local\\Temp\\forja-a2-hubbyy45",
+      "exit": 0,
+      "stdout": "{\r\n  \"schema\": \"forja.mission-status/1\",\r\n  \"mission_id\": \"a2-referencia-obsoleta\",\r\n  \"base_sha\": \"19d13b2170dd8ae58fbb8892fae39746ad6faa61\",\r\n  \"paused\": false,\r\n  \"event_seq\": 8,\r\n  \"tasks\": [\r\n    {\r\n      \"id\": \"P\",\r\n      \"block_id\": \"A2\",\r\n      \"base_sha\": \"19d13b2170dd8ae58fbb8892fae39746ad6faa61\",\r\n      \"agent\": \"shell\",\r\n      \"executor\": \"shell\",\r\n      \"state\": \"completed\",\r\n      \"priority\": 0,\r\n      \"block_reason\": null,\r\n      \"unmet_dependencies\": [],\r\n      \"waiting\": null\r\n    },\r\n    {\r\n      \"id\": \"X\",\r\n      \"block_id\": \"A2\",\r\n      \"base_sha\": \"19d13b2170dd8ae58fbb8892fae39746ad6faa61\",\r\n      \"agent\": \"shell\",\r\n      \"executor\": \"shell\",\r\n      \"state\": \"blocked\",\r\n      \"priority\": 0,\r\n      \"block_reason\": \"evidence\",\r\n      \"unmet_dependencies\": [],\r\n      \"waiting\": null\r\n    },\r\n    {\r\n      \"id\": \"Y\",\r\n      \"block_id\": \"A2\",\r\n      \"base_sha\": \"19d13b2170dd8ae58fbb8892fae39746ad6faa61\",\r\n      \"agent\": \"shell\",\r\n      \"executor\": \"shell\",\r\n      \"state\": \"pending\",\r\n      \"priority\": 0,\r\n      \"block_reason\": null,\r\n      \"unmet_dependencies\": [\r\n        {\r\n          \"prerequisite_id\": \"X\",\r\n          \"state\": \"blocked\",\r\n          \"block_reason\": \"evidence\"\r\n        }\r\n      ],\r\n      \"waiting\": \"dependencies\"\r\n    }\r\n  ]\r\n}\r\n",
+      "stderr": ""
+    },
+    {
+      "name": "Resolve tras restaurar",
+      "argv": [
+        "C:\\Python314\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\dev\\worktrees\\forja-estabilizacion\\bin\\forja.py",
+        "mission",
+        "--db",
+        "C:\\Users\\kuro\\AppData\\Local\\Temp\\forja-a2-hubbyy45\\mission.sqlite3",
+        "resolve",
+        "a2-referencia-obsoleta",
+        "X",
+        "--reason",
+        "A2 restauró los bytes originales de P.txt"
+      ],
+      "cwd": "C:\\Users\\kuro\\AppData\\Local\\Temp\\forja-a2-hubbyy45",
+      "exit": 0,
+      "stdout": "Tarea X desbloqueada\r\n",
+      "stderr": ""
+    },
+    {
+      "name": "Handoff restaurado",
+      "argv": [
+        "C:\\Python314\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\dev\\worktrees\\forja-estabilizacion\\bin\\forja.py",
+        "mission",
+        "--db",
+        "C:\\Users\\kuro\\AppData\\Local\\Temp\\forja-a2-hubbyy45\\mission.sqlite3",
+        "handoff",
+        "a2-referencia-obsoleta",
+        "X"
+      ],
+      "cwd": "C:\\Users\\kuro\\AppData\\Local\\Temp\\forja-a2-hubbyy45",
+      "exit": 0,
+      "stdout": "{\r\n  \"schema\": \"forja.mission-handoff/1\",\r\n  \"mission_id\": \"a2-referencia-obsoleta\",\r\n  \"scope_root\": \"C:\\\\Users\\\\kuro\\\\AppData\\\\Local\\\\Temp\\\\forja-a2-hubbyy45\\\\git\",\r\n  \"task_id\": \"X\",\r\n  \"block_id\": \"A2\",\r\n  \"base_sha\": \"19d13b2170dd8ae58fbb8892fae39746ad6faa61\",\r\n  \"event_seq\": 9,\r\n  \"references\": [\r\n    {\r\n      \"id\": 1,\r\n      \"task_id\": \"P\",\r\n      \"block_id\": \"A2\",\r\n      \"attempt_id\": \"91056a7a-05dd-476a-ada0-1a6c03b2dd55\",\r\n      \"kind\": \"resultado\",\r\n      \"path\": \"P.txt\",\r\n      \"sha256\": \"c7b74e21983ccc7a7dc203a013a576c8402c29b580cc982a70f07d3f9af9c858\",\r\n      \"base_sha\": \"19d13b2170dd8ae58fbb8892fae39746ad6faa61\",\r\n      \"authority\": \"forja:runner:shell\",\r\n      \"status\": \"current\",\r\n      \"issue\": null\r\n    }\r\n  ],\r\n  \"missing_outputs\": []\r\n}\r\n",
+      "stderr": ""
+    },
+    {
+      "name": "Estado tras restaurar y resolver",
+      "argv": [
+        "C:\\Python314\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\dev\\worktrees\\forja-estabilizacion\\bin\\forja.py",
+        "mission",
+        "--db",
+        "C:\\Users\\kuro\\AppData\\Local\\Temp\\forja-a2-hubbyy45\\mission.sqlite3",
+        "status",
+        "a2-referencia-obsoleta",
+        "--json"
+      ],
+      "cwd": "C:\\Users\\kuro\\AppData\\Local\\Temp\\forja-a2-hubbyy45",
+      "exit": 0,
+      "stdout": "{\r\n  \"schema\": \"forja.mission-status/1\",\r\n  \"mission_id\": \"a2-referencia-obsoleta\",\r\n  \"base_sha\": \"19d13b2170dd8ae58fbb8892fae39746ad6faa61\",\r\n  \"paused\": false,\r\n  \"event_seq\": 9,\r\n  \"tasks\": [\r\n    {\r\n      \"id\": \"P\",\r\n      \"block_id\": \"A2\",\r\n      \"base_sha\": \"19d13b2170dd8ae58fbb8892fae39746ad6faa61\",\r\n      \"agent\": \"shell\",\r\n      \"executor\": \"shell\",\r\n      \"state\": \"completed\",\r\n      \"priority\": 0,\r\n      \"block_reason\": null,\r\n      \"unmet_dependencies\": [],\r\n      \"waiting\": null\r\n    },\r\n    {\r\n      \"id\": \"X\",\r\n      \"block_id\": \"A2\",\r\n      \"base_sha\": \"19d13b2170dd8ae58fbb8892fae39746ad6faa61\",\r\n      \"agent\": \"shell\",\r\n      \"executor\": \"shell\",\r\n      \"state\": \"pending\",\r\n      \"priority\": 0,\r\n      \"block_reason\": null,\r\n      \"unmet_dependencies\": [],\r\n      \"waiting\": null\r\n    },\r\n    {\r\n      \"id\": \"Y\",\r\n      \"block_id\": \"A2\",\r\n      \"base_sha\": \"19d13b2170dd8ae58fbb8892fae39746ad6faa61\",\r\n      \"agent\": \"shell\",\r\n      \"executor\": \"shell\",\r\n      \"state\": \"pending\",\r\n      \"priority\": 0,\r\n      \"block_reason\": null,\r\n      \"unmet_dependencies\": [\r\n        {\r\n          \"prerequisite_id\": \"X\",\r\n          \"state\": \"pending\",\r\n          \"block_reason\": null\r\n        }\r\n      ],\r\n      \"waiting\": \"dependencies\"\r\n    }\r\n  ]\r\n}\r\n",
+      "stderr": ""
+    },
+    {
+      "name": "Ciclo de continuación",
+      "argv": [
+        "C:\\Python314\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\dev\\worktrees\\forja-estabilizacion\\bin\\forja.py",
+        "mission",
+        "--db",
+        "C:\\Users\\kuro\\AppData\\Local\\Temp\\forja-a2-hubbyy45\\mission.sqlite3",
+        "run",
+        "a2-referencia-obsoleta"
+      ],
+      "cwd": "C:\\Users\\kuro\\AppData\\Local\\Temp\\forja-a2-hubbyy45",
+      "exit": 0,
+      "stdout": "Misión a2-referencia-obsoleta · Todas las tareas están completadas\r\n",
+      "stderr": ""
+    },
+    {
+      "name": "Estado final",
+      "argv": [
+        "C:\\Python314\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\dev\\worktrees\\forja-estabilizacion\\bin\\forja.py",
+        "mission",
+        "--db",
+        "C:\\Users\\kuro\\AppData\\Local\\Temp\\forja-a2-hubbyy45\\mission.sqlite3",
+        "status",
+        "a2-referencia-obsoleta",
+        "--json"
+      ],
+      "cwd": "C:\\Users\\kuro\\AppData\\Local\\Temp\\forja-a2-hubbyy45",
+      "exit": 0,
+      "stdout": "{\r\n  \"schema\": \"forja.mission-status/1\",\r\n  \"mission_id\": \"a2-referencia-obsoleta\",\r\n  \"base_sha\": \"19d13b2170dd8ae58fbb8892fae39746ad6faa61\",\r\n  \"paused\": false,\r\n  \"event_seq\": 15,\r\n  \"tasks\": [\r\n    {\r\n      \"id\": \"P\",\r\n      \"block_id\": \"A2\",\r\n      \"base_sha\": \"19d13b2170dd8ae58fbb8892fae39746ad6faa61\",\r\n      \"agent\": \"shell\",\r\n      \"executor\": \"shell\",\r\n      \"state\": \"completed\",\r\n      \"priority\": 0,\r\n      \"block_reason\": null,\r\n      \"unmet_dependencies\": [],\r\n      \"waiting\": null\r\n    },\r\n    {\r\n      \"id\": \"X\",\r\n      \"block_id\": \"A2\",\r\n      \"base_sha\": \"19d13b2170dd8ae58fbb8892fae39746ad6faa61\",\r\n      \"agent\": \"shell\",\r\n      \"executor\": \"shell\",\r\n      \"state\": \"completed\",\r\n      \"priority\": 0,\r\n      \"block_reason\": null,\r\n      \"unmet_dependencies\": [],\r\n      \"waiting\": null\r\n    },\r\n    {\r\n      \"id\": \"Y\",\r\n      \"block_id\": \"A2\",\r\n      \"base_sha\": \"19d13b2170dd8ae58fbb8892fae39746ad6faa61\",\r\n      \"agent\": \"shell\",\r\n      \"executor\": \"shell\",\r\n      \"state\": \"completed\",\r\n      \"priority\": 0,\r\n      \"block_reason\": null,\r\n      \"unmet_dependencies\": [],\r\n      \"waiting\": null\r\n    }\r\n  ]\r\n}\r\n",
+      "stderr": ""
+    },
+    {
+      "name": "Informe final",
+      "argv": [
+        "C:\\Python314\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\dev\\worktrees\\forja-estabilizacion\\bin\\forja.py",
+        "mission",
+        "--db",
+        "C:\\Users\\kuro\\AppData\\Local\\Temp\\forja-a2-hubbyy45\\mission.sqlite3",
+        "report",
+        "a2-referencia-obsoleta"
+      ],
+      "cwd": "C:\\Users\\kuro\\AppData\\Local\\Temp\\forja-a2-hubbyy45",
+      "exit": 0,
+      "stdout": "# Informe de misión a2-referencia-obsoleta\r\n\r\n- Instantánea operativa · secuencia de eventos 15 · UTC 2026-12-12T02:19:44.180861+00:00\r\n- SHA base · 19d13b2170dd8ae58fbb8892fae39746ad6faa61\r\n- Admisión · sin pausa\r\n- Autoridad de alcance, autorizaciones, decisiones y reservas · «Misión activa» en MISION.md\r\n\r\n## Tareas\r\n\r\n### P · completed\r\n\r\n- Bloque A2 · base 19d13b2170dd8ae58fbb8892fae39746ad6faa61 · agente shell · ejecutor shell\r\n- Intento 1 · 91056a7a-05dd-476a-ada0-1a6c03b2dd55 · completed · inicio 2026-12-12T02:19:37.385569+00:00 · fin 2026-12-12T02:19:37.766958+00:00 · código de salida 0\r\n  - Detalle del intento · [redactado]\r\n  - Tokens · entrada desconocido, entrada en caché desconocido, salida desconocido, razonamiento desconocido · fuente desconocido\r\n  - Cuota registrada · desconocido\r\n  - Evidencia #1 · P.txt · tipo resultado · SHA-256 c7b74e21983ccc7a7dc203a013a576c8402c29b580cc982a70f07d3f9af9c858 · base 19d13b2170dd8ae58fbb8892fae39746ad6faa61 · autoridad forja:runner:shell · vigente al consultar\r\n\r\n### X · completed\r\n\r\n- Bloque A2 · base 19d13b2170dd8ae58fbb8892fae39746ad6faa61 · agente shell · ejecutor shell\r\n- Predecesoras · P (completed)\r\n- Intento 1 · 0667712b-8f6e-4e54-af88-52a2967cfef6 · completed · inicio 2026-12-12T02:19:42.602726+00:00 · fin 2026-12-12T02:19:42.999320+00:00 · código de salida 0\r\n  - Detalle del intento · [redactado]\r\n  - Tokens · entrada desconocido, entrada en caché desconocido, salida desconocido, razonamiento desconocido · fuente desconocido\r\n  - Cuota registrada · desconocido\r\n  - Evidencias de entrada · #1\r\n  - Evidencia #2 · X.txt · tipo resultado · SHA-256 3769fd4cdc6d94c17244edd4f153448f74aa5ac1bb8ba334ba66211c135802de · base 19d13b2170dd8ae58fbb8892fae39746ad6faa61 · autoridad forja:runner:shell · vigente al consultar\r\n\r\n### Y · completed\r\n\r\n- Bloque A2 · base 19d13b2170dd8ae58fbb8892fae39746ad6faa61 · agente shell · ejecutor shell\r\n- Predecesoras · X (completed)\r\n- Intento 1 · 6b746450-1d23-4d7a-a857-64b8a0217af9 · completed · inicio 2026-12-12T02:19:43.040205+00:00 · fin 2026-12-12T02:19:43.439083+00:00 · código de salida 0\r\n  - Detalle del intento · [redactado]\r\n  - Tokens · entrada desconocido, entrada en caché desconocido, salida desconocido, razonamiento desconocido · fuente desconocido\r\n  - Cuota registrada · desconocido\r\n  - Evidencias de entrada · #2\r\n  - Evidencia #3 · Y.txt · tipo resultado · SHA-256 864daba8b420def8d2faf8066cde8a19d16de31d7ac15bcc5bcf1abb33dc75c1 · base 19d13b2170dd8ae58fbb8892fae39746ad6faa61 · autoridad forja:runner:shell · vigente al consultar\r\n\r\n## Eventos\r\n\r\n- #1 · 2026-12-12T02:19:36.661547+00:00 · task&#95;added · tarea P · intento desconocido\r\n- #2 · 2026-12-12T02:19:37.384159+00:00 · task&#95;ready · tarea P · intento desconocido\r\n- #3 · 2026-12-12T02:19:37.385754+00:00 · task&#95;running · tarea P · intento 91056a7a-05dd-476a-ada0-1a6c03b2dd55\r\n- #4 · 2026-12-12T02:19:37.768045+00:00 · task&#95;completed · tarea P · intento 91056a7a-05dd-476a-ada0-1a6c03b2dd55\r\n- #5 · 2026-12-12T02:19:38.154079+00:00 · task&#95;added · tarea X · intento desconocido\r\n- #6 · 2026-12-12T02:19:38.154180+00:00 · task&#95;added · tarea Y · intento desconocido\r\n- #7 · 2026-12-12T02:19:38.913048+00:00 · task&#95;ready · tarea X · intento desconocido\r\n- #8 · 2026-12-12T02:19:38.913200+00:00 · task&#95;blocked · tarea X · intento desconocido\r\n  - Causa · evidence\r\n- #9 · 2026-12-12T02:19:41.139321+00:00 · task&#95;pending · tarea X · intento desconocido\r\n- #10 · 2026-12-12T02:19:42.601083+00:00 · task&#95;ready · tarea X · intento desconocido\r\n- #11 · 2026-12-12T02:19:42.602977+00:00 · task&#95;running · tarea X · intento 0667712b-8f6e-4e54-af88-52a2967cfef6\r\n- #12 · 2026-12-12T02:19:43.000628+00:00 · task&#95;completed · tarea X · intento 0667712b-8f6e-4e54-af88-52a2967cfef6\r\n- #13 · 2026-12-12T02:19:43.038751+00:00 · task&#95;ready · tarea Y · intento desconocido\r\n- #14 · 2026-12-12T02:19:43.040446+00:00 · task&#95;running · tarea Y · intento 6b746450-1d23-4d7a-a857-64b8a0217af9\r\n- #15 · 2026-12-12T02:19:43.440233+00:00 · task&#95;completed · tarea Y · intento 6b746450-1d23-4d7a-a857-64b8a0217af9\r\n",
+      "stderr": ""
+    }
+  ],
+  "points": [
+    {
+      "id": 1,
+      "title": "Detecta el cambio",
+      "verdict": "PASS",
+      "steps": [
+        "Handoff vigente",
+        "Handoff obsoleto"
+      ],
+      "observed": {
+        "sha256_registrado": "c7b74e21983ccc7a7dc203a013a576c8402c29b580cc982a70f07d3f9af9c858",
+        "sha256_modificado": "9274074b044ab9952423f3905ae1ea99a7bacf16019d3ca7c79b2ab036b2361f",
+        "vigencia": "obsolete",
+        "motivo": "digest_distinto"
+      }
+    },
+    {
+      "id": 2,
+      "title": "Identifica la referencia obsoleta",
+      "verdict": "PASS",
+      "steps": [
+        "Handoff vigente",
+        "Handoff obsoleto"
+      ],
+      "observed": {
+        "referencia_antes": {
+          "id": 1,
+          "task_id": "P",
+          "block_id": "A2",
+          "attempt_id": "91056a7a-05dd-476a-ada0-1a6c03b2dd55",
+          "kind": "resultado",
+          "path": "P.txt",
+          "sha256": "c7b74e21983ccc7a7dc203a013a576c8402c29b580cc982a70f07d3f9af9c858",
+          "base_sha": "19d13b2170dd8ae58fbb8892fae39746ad6faa61",
+          "authority": "forja:runner:shell",
+          "status": "current",
+          "issue": null
+        },
+        "referencias_despues": [
+          {
+            "id": 1,
+            "task_id": "P",
+            "block_id": "A2",
+            "attempt_id": "91056a7a-05dd-476a-ada0-1a6c03b2dd55",
+            "kind": "resultado",
+            "path": "P.txt",
+            "sha256": "c7b74e21983ccc7a7dc203a013a576c8402c29b580cc982a70f07d3f9af9c858",
+            "base_sha": "19d13b2170dd8ae58fbb8892fae39746ad6faa61",
+            "authority": "forja:runner:shell",
+            "status": "obsolete",
+            "issue": "digest_distinto"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "title": "Bloquea X antes de ejecutarla",
+      "verdict": "PASS",
+      "steps": [
+        "Ciclo con referencia alterada",
+        "Estado bloqueado",
+        "Informe bloqueado"
+      ],
+      "observed": {
+        "codigo_ciclo": 2,
+        "tarea": {
+          "id": "X",
+          "block_id": "A2",
+          "base_sha": "19d13b2170dd8ae58fbb8892fae39746ad6faa61",
+          "agent": "shell",
+          "executor": "shell",
+          "state": "blocked",
+          "priority": 0,
+          "block_reason": "evidence",
+          "unmet_dependencies": [],
+          "waiting": null
+        },
+        "inicio_registrado": false,
+        "salida_existe": false
+      }
+    },
+    {
+      "id": 4,
+      "title": "Mantiene Y sin ejecutar",
+      "verdict": "PASS",
+      "steps": [
+        "Ciclo con referencia alterada",
+        "Estado bloqueado",
+        "Informe bloqueado"
+      ],
+      "observed": {
+        "tarea": {
+          "id": "Y",
+          "block_id": "A2",
+          "base_sha": "19d13b2170dd8ae58fbb8892fae39746ad6faa61",
+          "agent": "shell",
+          "executor": "shell",
+          "state": "pending",
+          "priority": 0,
+          "block_reason": null,
+          "unmet_dependencies": [
+            {
+              "prerequisite_id": "X",
+              "state": "blocked",
+              "block_reason": "evidence"
+            }
+          ],
+          "waiting": "dependencies"
+        },
+        "inicio_registrado": false,
+        "salida_existe": false
+      }
+    },
+    {
+      "id": 5,
+      "title": "Informa del motivo del bloqueo",
+      "verdict": "PASS",
+      "steps": [
+        "Estado bloqueado",
+        "Informe bloqueado"
+      ],
+      "observed": {
+        "causa_status": "evidence",
+        "causa_informe": "- Causa del bloqueo · evidence",
+        "evidencia_informe": "  - Evidencia #1 · P.txt · tipo resultado · SHA-256 c7b74e21983ccc7a7dc203a013a576c8402c29b580cc982a70f07d3f9af9c858 · base 19d13b2170dd8ae58fbb8892fae39746ad6faa61 · autoridad forja:runner:shell · obsoleta (digest_distinto)"
+      }
+    },
+    {
+      "id": 6,
+      "title": "Resuelve el bloqueo por el procedimiento autorizado",
+      "verdict": "PASS",
+      "steps": [
+        "Resolve con referencia alterada",
+        "Estado tras el rechazo de resolve",
+        "Resolve tras restaurar",
+        "Handoff restaurado",
+        "Estado tras restaurar y resolver"
+      ],
+      "observed": {
+        "sha256_restaurado": "c7b74e21983ccc7a7dc203a013a576c8402c29b580cc982a70f07d3f9af9c858",
+        "referencia_restaurada": {
+          "id": 1,
+          "task_id": "P",
+          "block_id": "A2",
+          "attempt_id": "91056a7a-05dd-476a-ada0-1a6c03b2dd55",
+          "kind": "resultado",
+          "path": "P.txt",
+          "sha256": "c7b74e21983ccc7a7dc203a013a576c8402c29b580cc982a70f07d3f9af9c858",
+          "base_sha": "19d13b2170dd8ae58fbb8892fae39746ad6faa61",
+          "authority": "forja:runner:shell",
+          "status": "current",
+          "issue": null
+        },
+        "tarea": {
+          "id": "X",
+          "block_id": "A2",
+          "base_sha": "19d13b2170dd8ae58fbb8892fae39746ad6faa61",
+          "agent": "shell",
+          "executor": "shell",
+          "state": "pending",
+          "priority": 0,
+          "block_reason": null,
+          "unmet_dependencies": [],
+          "waiting": null
+        }
+      }
+    },
+    {
+      "id": 7,
+      "title": "Continúa hasta completar la misión",
+      "verdict": "PASS",
+      "steps": [
+        "Ciclo de continuación",
+        "Estado final",
+        "Informe final"
+      ],
+      "observed": {
+        "estados": {
+          "P": "completed",
+          "X": "completed",
+          "Y": "completed"
+        },
+        "inicios": {
+          "P": 1,
+          "X": 1,
+          "Y": 1
+        },
+        "sha256_salidas": {
+          "P": "c7b74e21983ccc7a7dc203a013a576c8402c29b580cc982a70f07d3f9af9c858",
+          "X": "3769fd4cdc6d94c17244edd4f153448f74aa5ac1bb8ba334ba66211c135802de",
+          "Y": "864daba8b420def8d2faf8066cde8a19d16de31d7ac15bcc5bcf1abb33dc75c1"
+        }
+      }
+    }
+  ],
+  "run_dir": "forja-a2-hubbyy45",
+  "forja_sha": "1e2e278e3ea2a27ea1bc1184919d8924066dec89",
+  "mission_base_sha": "19d13b2170dd8ae58fbb8892fae39746ad6faa61",
+  "verdict": "PASS"
+}

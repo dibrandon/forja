@@ -1,0 +1,50 @@
+# E ? Qu? explica el 43,9 % frente al 2,2 %
+
+[HECHO] I10G seleccion? **9.515 frente a 16.963 bytes** en seis casos sint?ticos, sin invocar un modelo. El denominador inclu?a la representaci?n JSONL compacta de los fragmentos seleccionados, marcas, referencias y contexto de arranque L0/L1. El volumen consultado se midi? aparte. Los dos brazos recuperaron los 9 cr?ticos de I10G. En E el denominador fue la **suma de tokens de entrada de todas las solicitudes al modelo** en una sesi?n real, incluidas las lecturas, el contexto com?n y el historial acumulado. Los dos experimentos usaron tareas, corpus, unidades y reglas de c?mputo diferentes. `I10G/05-EXPERIMENTO.md:3?20,84?92`; `E-PROTOCOLO.md:1?33` @ `8312736`.
+
+## Intentos y contadores
+
+[HECHO] SQLite de E abierta con URI `mode=ro`. Se cruzaron `task`, `attempt` y sus capturas; el SHA-256 de los tres stdout coincide con `usage_json` y no hay truncamiento de la captura por FORJA. Para los registros locales se uni? `thread.started.thread_id` con el nombre de archivo correspondiente de `.codex/sessions/2026/12/11/`. Solo se extrajeron contadores y tama?os agregados, sin reproducir texto de los registros. En E1/E2 coinciden las tres fuentes: suma de `token_usage_record.usage` por solicitud, `turn.completed` en stdout y `attempt.usage_json`. En E3 FORJA carece de cierre; el registro local permite recuperar los contadores **observados hasta la octava solicitud**. `E-EJECUCION.md:11?25` @ `91324d4`; `E-RESULTADO.md:33?51` @ `19a51af`.
+
+| Intento | Resultado | Solicitudes con contador | Entrada total | Cach? | Sin cach? | Salida | Razonamiento | Duraci?n SQLite |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| E1 ? A | Completo | 10 | 467.218 | 420.352 | 46.866 | 4.232 | 117 | 121,34 s |
+| E2 ? B | Completo | 9 | 457.149 | 410.240 | 46.909 | 5.621 | 269 | 136,67 s |
+| E3 ? B | Timeout; contadores parciales | 8 | 339.238 | 282.880 | 56.358 | 7.498 | 185 | 180,27 s |
+| E4 ? A | Sin intento | ? | ? | ? | ? | ? | ? | ? |
+
+[HECHO] Los tres registros locales contienen un solo turno de usuario iniciado cada uno. Dentro de ese turno Codex hizo varias solicitudes al modelo. La primera y ?ltima entrada observada fueron **27.460 ? 61.660** en A, **28.285 ? 62.234** en B, y **28.315 ? 55.374** en E3. La primera solicitud de cada una ya registraba 15.488 tokens de cach?. Los valores acumulados de la tabla suman solicitudes, mientras que los valores de primera y ?ltima describen entradas individuales. En estos logs la salida incluye razonamiento; el razonamiento es un desglose y no se suma de nuevo. `token_count.info.last_usage_includes_reasoning` y `token_usage_record.usage` de los tres registros privados.
+
+[HECHO] La diferencia de entrada B?A se puede descomponer aritm?ticamente como `?27.460 + 9 ? 825 + 9.966 = ?10.069`. El primer t?rmino quita una solicitud al tama?o inicial de A. El segundo recoge la mayor entrada inicial de B aplicada a sus nueve solicitudes. El tercero compara `?(entrada por solicitud ? entrada inicial)` de ambos brazos (202.584 en B frente a 192.618 en A). Esa descomposici?n describe **frecuencia y crecimiento**, sin asignar tokens a una instrucci?n concreta. E3 lleg? al l?mite de 180 s y el supervisor dej? `blocked/process_uncertain`; su archivo puntuable y sus contadores parciales no acreditan un intento completado. E4 qued? sin lanzar. `E-EJECUCION.md:13?26` @ `91324d4`; `E-RESULTADO.md:31?51,72?82` @ `19a51af`.
+
+## Origen del contenido visible
+
+[HECHO] Medici?n en bytes UTF-8 de campos decodificados de `response_item`, una vez por aparici?n en el registro local; no es el tama?o del JSONL ni un recuento de tokens. Se sum? `content[].text` por rol, `input` de invocaciones y `output[].text` de resultados. La lista `additional_tools.tools` se midi? como JSON compacto UTF-8 (`ensure_ascii=False`, separadores `,` y `:`), antes de otros envoltorios. El texto de `session_meta.base_instructions.text` (27.768 bytes cada sesi?n) tiene la misma longitud que el primer mensaje developer; se dej? como dato de contraste y fuera de la suma para evitar contarlo dos veces. Se excluyeron los metadatos de logging y los campos cifrados de razonamiento. Las instrucciones y definiciones de herramientas visibles se agrupan con los otros mensajes developer enviados por el cliente; el texto de sistema del servicio y la expansi?n en servidor quedan [NO VERIFICADO].
+
+Los resultados de herramientas se subdividieron buscando coincidencias literales de una l?nea de fuente, desambiguadas por ruta y posici?n en los archivos congelados y el ?ndice de E. Se excluyeron saltos, espacios laterales y prefijos de n?mero de l?nea (`1:`, `1 |` o `1 `); solo se atribuyeron l?neas de 12 caracteres o m?s con una ?nica posici?n candidata. Una posici?n ya observada en esa sesi?n se contabiliz? como relectura. Cualquier otro byte permanece en el residual. Las celdas son bytes y porcentaje sobre el total visible medido en esa misma columna.
+
+| Origen en el registro del cliente | E1 ? A | E2 ? B | E3 ? B parcial |
+| --- | ---: | ---: | ---: |
+| Instrucciones visibles y esquemas de herramientas | 121.672 (48,87 %) | 121.672 (48,95 %) | 121.672 (53,32 %) |
+| `AGENTS.md` del corpus, primera observaci?n atribuida | 3.991 (1,60 %) | 0 atribuidos | 0 atribuidos |
+| Documentaci?n de proyecto, primeras l?neas atribuidas | 40.575 (16,30 %) | 38.414 (15,45 %) | 16.145 (7,07 %) |
+| Handoff, JSON de FORJA + l?neas del archivo hist?rico | 4.500 (1,81 %) | 7.231 (2,91 %) | 7.234 (3,17 %) |
+| ?ndice local, l?neas atribuidas | 0 | 256 (0,10 %) | 0 atribuidos |
+| Relecturas literales atribuidas | 9.357 (3,76 %) | 0 atribuidos | 0 atribuidos |
+| Resultados de herramientas, residual sin atribuir | 49.985 (20,08 %) | 57.782 (23,25 %) | 51.951 (22,76 %) |
+| Argumentos de herramientas | 14.736 (5,92 %) | 19.160 (7,71 %) | 27.485 (12,04 %) |
+| Encargo y otros mensajes iniciales | 3.443 (1,38 %) | 3.413 (1,37 %) | 3.413 (1,50 %) |
+| Mensajes visibles del asistente, incluida salida final si figura | 700 (0,28 %) | 640 (0,26 %) | 308 (0,13 %) |
+| **Suma visible medida** | **248.959** | **248.568** | **228.208** |
+
+[HECHO] El JSON de handoff interior por s? solo pas? de **294 a 2.167 bytes** entre A y B (2.170 en E3). Los resultados de herramientas, sumando sus subcategor?as, fueron **108.114, 101.516 y 73.160 bytes** en los registros de sesi?n. El residual incluye envoltorios, diagn?sticos, texto transformado o truncado y coincidencias d?biles o ambiguas. Un cero en la atribuci?n significa que la regla de coincidencia no encontr? una l?nea adjudicable; E2 y E3 s? devolvieron texto de `AGENTS.md` en stdout. Las capturas muestran **84.167, 122.564 y 93.829 bytes** en `item.completed` ? `command_execution.aggregated_output`, respectivamente. Esos bytes son de otra superficie y se mantienen fuera del total del cliente. El recuento archivado de comandos de lectura expl?cita fue 8, 2 y 7; B agrup? lecturas de varios archivos y su stdout agregado fue mayor. El tama?o capturado por el CLI y lo conservado como resultado de herramienta pueden divergir aunque FORJA no trunque el archivo de captura. `E-RESULTADO.md:39?51` @ `19a51af` y capturas privadas de los tres intentos.
+
+[INFERENCIA] Tres efectos observables explican que el ahorro sea peque?o en esta pareja. El arranque visible de instrucciones y herramientas aporta cerca de la mitad del volumen ?nico medido y es igual en ambos brazos por tama?o. El handoff B a?adi? texto al arranque y llev? a lecturas agrupadas con material de las mismas fuentes, incluidas consultas posteriores; el volumen visible total qued? casi igual (?391 bytes). Finalmente, con el historial acumulado dentro del turno, el n?mero de solicitudes y el momento en que entra cada fragmento alteran cu?ntas veces cuenta ese contexto. En este caso B tuvo una solicitud menos y acab? con una entrada individual ligeramente mayor. La diferencia acumulada admite esa explicaci?n operacional, pero la contribuci?n exacta por origen, incluido el porcentaje de tokens de conversaci?n reinyectado por solicitud, queda [NO VERIFICADO]. Har?an falta el prompt renderizado de cada solicitud y un desglose de tokens del proveedor. Los bytes de una lectura repetida y la repetici?n impl?cita de un mismo bloque en solicitudes sucesivas miden fen?menos distintos.
+
+## Bytes, tokens, cach? y cuota
+
+[HECHO] Los bytes miden la codificaci?n de texto y los tokens dependen de la tokenizaci?n, la representaci?n y las envolturas del modelo. Los tokens cacheados son un subconjunto de la entrada total. La cach? puede reutilizar un prefijo compatible y sus tokens siguen formando parte del contexto medido. En E, A registr? 89,97 % de entrada cacheada; B, 89,74 %. B redujo la entrada total en **2,16 %** y la entrada cacheada en **10.112 tokens**, mientras que aument? la no cacheada en **43 tokens**. B tambi?n gener? **1.389 tokens m?s de salida**, con **152 adicionales de razonamiento**, y tard? **15,33 s m?s**. [Documentaci?n de OpenAI sobre cach? de prompts](https://developers.openai.com/api/docs/guides/prompt-caching).
+
+[HECHO] La cuota observada corresponde a ventanas de cuenta. Las tres admisiones de E fueron favorables y frescas, y las muestras agregadas de 5 h incluyeron otra actividad de V.2. Faltan muestras individualizadas antes/despu?s con la misma ventana y sin actividad concurrente. El precio de entrada cacheada de la API no permite inferir cu?nto cambi? la cuota de esta suscripci?n por intento. El consumo por brazo queda [NO VERIFICADO]. `E-EJECUCION.md:18?22` @ `91324d4`; `E-RESULTADO.md:53?70` @ `19a51af`. [Uso de Codex con un plan de ChatGPT](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan).
+
+[HECHO] La evaluaci?n archivada puntu? 6/6 cr?ticos en ambas salidas completas, con 23/25 citas correctas en A y 20/21 en B. El tiempo humano por brazo qued? sin medir y los textos pod?an revelar la modalidad al revisor. La segunda pareja no se complet?. Se conserva la decisi?n de E: resultado inconcluso y sin adopci?n sobre esa base. `E-RESULTADO.md:3?29,66?82` @ `19a51af`.

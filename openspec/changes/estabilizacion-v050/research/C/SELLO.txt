@@ -1,0 +1,2 @@
+rubrica.json sellada fuera del alcance: D:\dev\forja-misiones\estabilizacion-v050\c-privado\rubrica.json
+SHA-256 c641780ca357db9b92da3544d5af3e8d6a7b1709d2f2e60b488b8ce6f636624e

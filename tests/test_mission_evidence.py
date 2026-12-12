@@ -7,7 +7,7 @@ from unittest.mock import patch
 from forja.mission import MissionError
 from forja.mission.db import mission_transaction, read_mission
 from forja.mission.evidence import EvidenceError, collect_outputs, evidence_issue, read_verified
-from forja.mission.handoff import HANDOFF_SCHEMA, bound_inputs_current, build_handoff, verified_input_ids
+from forja.mission.handoff import HANDOFF_SCHEMA, bound_input_issue, build_handoff, verified_input_ids
 from forja.mission.state import Outcome, task_row
 from tests.test_mission_state import MISSION, StoreFixture
 
@@ -34,8 +34,7 @@ class MissionEvidenceTest(StoreFixture):
             return self.finish(permit, Outcome(True, True, "correcto", evidence=refs))
 
     def handoff(self, task="Relevo"):
-        with self.store.read() as conn:
-            return build_handoff(conn, task)
+        return build_handoff(self.store, task)
 
     def test_handoff_has_only_direct_references_and_binds_ids_without_consuming_instructions(self):
         self.assertEqual(self.complete_producer(), "completed")
@@ -65,11 +64,9 @@ class MissionEvidenceTest(StoreFixture):
         self.assertEqual(self.rows("SELECT evidence_id FROM attempt_input"), [(ref["id"],)])
         self.assertEqual(self.rows("SELECT id FROM attempt WHERE task_id = 'Fuente'"), [(ref["attempt_id"],)])
         self.assertEqual([r["task_id"] for r in self.handoff("Final")["references"]], ["Relevo"])
-        with self.store.read() as conn:
-            self.assertTrue(bound_inputs_current(conn, attempt.id))
+        self.assertIsNone(bound_input_issue(self.store, attempt.id))
         self.artifact.write_bytes(b"cambio")
-        with self.store.read() as conn:
-            self.assertFalse(bound_inputs_current(conn, attempt.id))
+        self.assertIn("a/fuente.txt (digest_distinto)", bound_input_issue(self.store, attempt.id))
 
     def test_changed_or_missing_file_keeps_digest_and_blocks_materialization(self):
         self.complete_producer()

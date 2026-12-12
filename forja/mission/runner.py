@@ -8,18 +8,12 @@ from pathlib import Path
 from . import MissionError, codex, process, quota, shell
 from .db import private_directory, read_mission
 from .evidence import EvidenceError, collect_outputs
-from .handoff import bound_inputs_current, build_handoff, verified_input_ids
+from .handoff import bound_input_issue, build_handoff, verified_input_ids
 from .lock import RunnerBusy
 from .state import Outcome
 
 
 _PRECONDITION_ERRORS = (MissionError, OSError, RuntimeError)
-
-
-def _handoff(store, task_id):
-    with store.read() as conn:
-        handoff = build_handoff(conn, task_id)
-    return handoff, verified_input_ids(handoff)
 
 
 def _quota_for(run, task_id, policy, observe):
@@ -34,10 +28,11 @@ def _admit(run, task, mission, supervisor, observe):
     task_id = task["id"]
     scope = Path(mission["scope_root"])
     config = json.loads(task["config_json"])
-    profile = decision = None
+    profile = decision = receipt = None
     cause = "evidence"
     try:
-        handoff, input_ids = _handoff(run.store, task_id)
+        handoff = build_handoff(run.store, task_id)
+        input_ids = verified_input_ids(handoff)
         if task["executor"] == "codex":
             policy = json.loads(mission["quota_policy_json"])
             cause = "quota"
@@ -65,12 +60,16 @@ def _admit(run, task, mission, supervisor, observe):
             decision = _quota_for(run, task_id, policy, observe)
             if decision is None:
                 return None
-        if input_ids:
-            cause = "evidence"
-            _, input_ids = _handoff(run.store, task_id)
         cause = "process_receipt"
         receipt = process.prepare_receipt(private_directory(run.store.path))
+        if input_ids:
+            cause = "evidence"
+            current_ids = verified_input_ids(build_handoff(run.store, task_id))
+            if current_ids != input_ids:
+                raise MissionError("Los insumos cambiaron durante la preparación del comando")
     except _PRECONDITION_ERRORS as exc:
+        if receipt is not None:
+            Path(receipt).unlink(missing_ok=True)
         run.block_candidate(task_id, cause, str(exc) or "No se acreditó la precondición")
         return None
 
@@ -105,6 +104,12 @@ def _write_captures(store, attempt, result, profile):
 
 
 def _execute_attempt(store, mission, task, attempt, command, qualification, profile, execute):
+    input_issue = bound_input_issue(store, attempt.id)
+    if input_issue is not None:
+        store.finish(attempt.id, attempt.run_id, Outcome(
+            False, True, input_issue, input_issue=input_issue, usage={"process_status": "not_started"},
+        ))
+        return
     try:
         result = execute(command, attempt.process_receipt, qualification)
     except (OSError, MissionError) as exc:
@@ -125,16 +130,17 @@ def _execute_attempt(store, mission, task, attempt, command, qualification, prof
         succeeded = retryable = False
 
     if succeeded:
-        with store.read() as conn:
-            inputs_current = bound_inputs_current(conn, attempt.id)
         try:
             evidence = collect_outputs(mission, task, authority=f"forja:runner:{task['executor']}")
         except EvidenceError as exc:
             usage["evidence_issue"] = str(exc)
+        input_issue = bound_input_issue(store, attempt.id)
+        inputs_current = input_issue is None
     store.finish(
         attempt.id, attempt.run_id,
         Outcome(succeeded, result.process_ended, reason, exit_code=result.exit_code,
-                retryable=retryable, inputs_current=inputs_current, evidence=evidence, usage=usage),
+                retryable=retryable, effect_uncertain=result.status == "timed_out" and not task["idempotent"],
+                inputs_current=inputs_current, evidence=evidence, usage=usage, input_issue=input_issue),
     )
 
 

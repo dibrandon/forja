@@ -1,0 +1,39 @@
+# Guardia ante una referencia de entrada modificada
+
+**Instantánea del 11/12/2026.** Misión `estabilizacion-v050`, SHA común `31efd084ac1e4535f814c4f5b96b59c027c545b7`. La copia identifica a Claude Code como coordinador vigente desde las 20:52 y a `15fcfd6` como base de `main`. El motor estable de `D:\dev\forja` opera sobre `D:\dev\worktrees\forja-estabilizacion`, rama `feat/estabilizacion-v050`, con SQLite y registros privados en `D:\dev\forja-misiones\estabilizacion-v050`. La publicación figura sin autorización. `corpus/handoffs/2026-12-11-estabilizacion-v050.md:24–44`
+
+1. **Confirmar el incidente.** El coordinador vigente contrasta «Misión activa» con Git y SQLite. Comprueba identidad, base, rama, raíces y reservas. El operador usa el lanzador estable y la base registrada. Anota estado, motivo, intentos, pausa y secuencia de evento. Identifica las dependientes directas e indirectas y, en el handoff de la tarea bloqueada, localiza la predecesora, la ruta, el SHA-256 registrado y la vigencia de la referencia. Comprueba el hash del archivo en la ruta registrada bajo el alcance. Si el motivo vigente es otro, detén este procedimiento y diagnostica esa causa. Las consultas son de solo lectura y prescinden de cuota. `corpus/docs/MISSIONS.md:7–26` · `corpus/docs/MISSIONS.md:82–101` · `corpus/docs/MISSIONS.md:175–190` · `corpus/docs/COLLABORATION.md:84–90`
+
+   ```powershell
+   $forja = 'D:\dev\forja\bin\forja.cmd'
+   $db = 'D:\dev\forja-misiones\estabilizacion-v050\mission.sqlite3'
+   $id = 'estabilizacion-v050'
+   & $forja mission --db $db status $id --json
+   & $forja mission --db $db handoff $id '<TAREA>'
+   & $forja mission --db $db handoff $id '<DEPENDIENTE>'
+   & $forja mission --db $db report $id --output '<INFORME>.md'
+   ```
+
+2. **Controlar la concurrencia antes de intervenir.** El coordinador registra el bloqueo, el motivo y el punto de continuación en «Misión activa». Ante el bloqueo, el ciclo cierra admisión y drena lo admitido. Si hace falta mantener cerrado el paso a otros ciclos durante la intervención, el operador pausa con `& $forja mission --db $db pause $id --reason '<MOTIVO>'`. Espera al runner activo y vuelve a consultar `status`. Conserva el lock y verifica el cierre del árbol de los intentos admitidos con el resultado del supervisor. Si hay huérfanos, un ciclo autorizado con la base pausada permite conciliarlos sin admitir trabajo nuevo. Si el fin de un árbol sigue incierto, conserva la pausa y el bloqueo hasta acreditarlo. Si queda un efecto incierto, reúne evidencia de reconciliación dentro de la raíz de escritura de la tarea. `corpus/docs/MISSIONS.md:103–117` · `corpus/docs/MISSIONS.md:204–217`
+
+3. **Si se recuperan los bytes registrados, restaurar y recomprobar.** El titular de la reserva o quien tenga autorización de escritura restaura en la ruta registrada una copia cuyos bytes tengan el mismo SHA-256, verificándolo antes y después. Si el hash difiere o hay una escritura concurrente, detente. El operador pide la recomprobación con `& $forja mission --db $db resolve $id '<TAREA>' --reason '<RESTAURACIÓN Y HASH VERIFICADO>'` y revisa `status` y `handoff`. Si también procede reconciliar un efecto incierto, aporta `--evidence '<EVIDENCIA_EN_RAÍZ_DE_ESCRITURA>'`. Sigue solo cuando la referencia vuelva a figurar vigente (`current`), la causa esté resuelta y la tarea pueda optar a un intento dentro de su límite. `resolve` conserva ese límite. Si persiste el bloqueo, comprueba el motivo antes de decidir el siguiente paso. `corpus/docs/MISSIONS.md:88–117` · `corpus/docs/MISSIONS.md:175–190` · `corpus/docs/COLLABORATION.md:117–131`
+
+4. **Si faltan los bytes o debe usarse otro contenido, acordar un plan nuevo.** El coordinador registra la discrepancia, su impacto, el plan revisado y el alcance en «Misión activa». Eleva a Dirección cualquier ampliación de alcance. Conserva el historial, los hashes y las tareas originales, que son inmutables. Define nuevas tareas con IDs únicos y dependencias válidas, incluida una predecesora que entregue y registre el nuevo insumo y, cuando proceda, reemplazos para las consumidoras afectadas. El operador puede cancelar las tareas pendientes, listas o bloqueadas que el plan sustituya y dar de alta el lote aprobado. Para cancelar con efecto incierto se exige evidencia de reconciliación, y con proceso incierto también se debe acreditar el fin del árbol. Comprueba con `status` que el grafo revisado apunte a las predecesoras correctas y mantén detenida toda rama afectada cuyo plan o insumo siga pendiente. `corpus/docs/MISSIONS.md:33–50` · `corpus/docs/MISSIONS.md:84–98` · `corpus/docs/MISSIONS.md:111–117` · `corpus/docs/COLLABORATION.md:248–265`
+
+   ```powershell
+   & $forja mission --db $db cancel $id '<TAREA_SUSTITUIDA>' --reason '<MOTIVO>'
+   & $forja mission --db $db add $id --file '<LOTE_REVISADO.json>'
+   & $forja mission --db $db status $id --json
+   ```
+
+5. **Autorizar y abrir el siguiente ciclo.** El coordinador comprueba que las tareas a admitir tengan sus predecesoras completadas, referencias vigentes, intentos disponibles y escrituras compatibles con las reservas. En esta misión el código va en serie sobre el worktree y la investigación tiene raíces propias, con hasta dos tareas en paralelo. Comprueba cuota fresca con `& $forja quota status` y `& $forja quota check codex`. Rigen la reserva QA del 10 %, el mínimo semanal del 30 % y el 15 % en 5 h. El motor aplica la política de misión antes de cada inicio. Una observación insuficiente, ausente, antigua o inválida deja `blocked/quota` sin consumir intento. Si el plan incluye una tarea manual de Claude, su responsable comprueba autoridad y cuota de Claude, con reserva semanal del 3 % y sin abrir tareas por debajo del 5 %. `corpus/docs/MISSIONS.md:27–45` · `corpus/docs/MISSIONS.md:52–78` · `corpus/AGENTS.md:50–56` · `corpus/handoffs/2026-12-11-estabilizacion-v050.md:25–29` · `corpus/handoffs/2026-12-11-estabilizacion-v050.md:39–53`
+
+   Con autorización vigente, el operador levanta la pausa si estaba activa y abre un ciclo aparte. Cada intento Codex, incluido un reintento, necesita concesión explícita en ese ciclo. El driver documentado usa `--allow-codex all`, que concede un intento por tarea Codex registrada. Úsalo solo si la autorización cubre ese conjunto. Con autorización acotada, concede por ID. Al terminar, consulta `status`: 2 indica bloqueo persistente, 3 espera, 4 base ocupada, 1 fallo terminal o cancelación y 0 todas las tareas completadas. Las dependientes avanzan cuando se completa su predecesora aplicable y cumplen sus propias condiciones de admisión. `corpus/docs/MISSIONS.md:14–20` · `corpus/docs/MISSIONS.md:54–69` · `corpus/docs/MISSIONS.md:84–117` · `corpus/docs/COLLABORATION.md:104–109` · `corpus/handoffs/2026-12-11-estabilizacion-v050.md:39–44`
+
+   ```powershell
+   & $forja mission --db $db resume $id --reason '<MOTIVO>'
+   & $forja mission --db $db run $id --allow-codex '<TAREA_AUTORIZADA>'
+   & $forja mission --db $db status $id
+   ```
+
+6. **Mantener la reserva y registrar el relevo.** La reserva sigue con el titular registrado durante el bloqueo, la pausa, la falta de cuota y el cierre en SQLite. El coordinador usa SQLite para el estado operativo y registra en «Misión activa» la aceptación del bloque y cualquier liberación o transferencia explícita, con estado de entrega, SHA y trabajo restante. Antes de transferir, verifica que no haya ejecución concurrente y conserva los cambios sin confirmar. Si el titular está ausente, el coordinador registra la transferencia legítima. Si la concurrencia sigue incierta, el alcance permanece reservado. Deja anotados la decisión, la evidencia fechada y su secuencia, las dependientes pendientes y el siguiente paso. `corpus/AGENTS.md:40–46` · `corpus/docs/COLLABORATION.md:46–64` · `corpus/docs/COLLABORATION.md:117–131` · `corpus/handoffs/2026-12-11-estabilizacion-v050.md:46–53`
