@@ -1,0 +1,280 @@
+{
+ "openspec": {
+  "package": "@fission-ai/openspec",
+  "version": "2.2.0",
+  "license": "MIT",
+  "license_head": [
+   "MIT License",
+   "",
+   "Copyright (c) 2025 FISSION AI INC"
+  ],
+  "dependencies": {
+   "@inquirer/core": "^12.0.0",
+   "@inquirer/prompts": "^8.5.2",
+   "brace-expansion": "^5.0.12",
+   "chalk": "^6.0.1",
+   "commander": "^14.0.0",
+   "cross-spawn": "7.0.6",
+   "diff": "^9.0.0",
+   "ora": "^9.4.1",
+   "picomatch": "^4.0.4",
+   "skills": "1.8.1",
+   "tinyglobby": "^0.2.17",
+   "yaml": "^2.8.3",
+   "zod": "^4.4.3"
+  },
+  "engines": {
+   "node": ">=22.20.0"
+  },
+  "bin": {
+   "openspec": "./bin/openspec.js"
+  },
+  "install_path": "C:\\Users\\kuro\\AppData\\Roaming\\npm\\node_modules\\@fission-ai\\openspec",
+  "node": "v24.11.1"
+ },
+ "commands": {
+  "(raíz)": "Usage: openspec [options] [command]\n\nAI-native system for spec-driven development\n\nOptions:\n  -V, --version                      output the version number\n  --no-color                         Disable color output\n  -h, --help                         display help for command\n\nCommands:\n  version [options]                  Report the installed OpenSpec version and\n                                     update availability\n  init [options] [path]              Initialize OpenSpec in your project\n  update [options] [path]            Update OpenSpec instruction files\n  install [version]                  Install the standalone openspec, which runs\n                                     without Node.js (latest release unless\n                                     [version] is given)\n  list [options]                     List items (changes by default). Use\n                                     --specs to list specs.\n  view [options]                     Display an interactive dashboard of specs\n                                     and changes\n  change                             Manage OpenSpec change proposals\n  archive [options] [change-name]    Archive a completed change and update main\n                                     specs\n  spec                               Manage and view OpenSpec specifications\n  config [options]                   View and modify global OpenSpec\n                                     configuration\n  schema                             Manage workflow schemas [experimental]\n  store                              Create and manage stores - standalone\n                                     OpenSpec repos you register on this machine\n  doctor [options]                   Report relationship health for the resolved\n                                     OpenSpec root\n  context [options]                  Print the working context for the resolved\n                                     OpenSpec root\n  workset [options]                  Compose, keep, and open personal working\n                                     views (purely local)\n  validate [options] [item-name]     Validate changes and specs\n  show [options] [item-name]         Show a change or spec\n  feedback [options] <message>       Submit feedback about OpenSpec\n  completion                         Manage shell completions for OpenSpec CLI\n  status [options]                   Display artifact completion status for a\n                                     change\n  instructions [options] [artifact]  Output enriched instructions for artifacts,\n                                     apply, or archive\n  templates [options]                Show resolved template paths for all\n                                     artifacts in a schema\n  schemas [options]                  List available workflow schemas with\n                                     descriptions\n  new                                Create new items\n  help [command]                     display help for command\n",
+  "init": "Usage: openspec init [options] [path]\n\nInitialize OpenSpec in your project\n\nOptions:\n  --tools <tools>        Configure all, none, or a comma-separated list of tool\n                         IDs\n  --language <language>  Write new OpenSpec artifacts in this language\n  --force                Auto-cleanup legacy files without prompting\n  --profile <profile>    Override global config profile (core or custom)\n  --no-animation         Show a static welcome screen instead of the animated\n                         one\n  --copilot-cloud        Set up GitHub Copilot cloud coding-agent files without\n                         prompting\n  --no-copilot-cloud     Skip GitHub Copilot cloud coding-agent files without\n                         prompting\n  --scope <scope>        Where the skills go: global (this machine, for every\n                         project) or project\n  -h, --help             display help for command\n\nUse \"all\", \"none\", or a comma-separated list of: amp, antigravity, atomcode, auggie, bob, claude, cline, command-code, codeartsagent, codex, dsh, devin, forgecode, codebuddy, codestudio, continue, costrict, crush, cursor, easycode, factory, gemini, github-copilot, gigacode, grok, gsd, hermes, iflow, junie, kilocode, kimi, kiro, lingma, minimax-code, vibe, oh-my-pi, opencode, pi, codeassistant, qoder, qwen, rovodev, roocode, trae, veai, warp, zed, zcode, agents, aider-desk, antigravity-cli, astrbot, autohand-code, openclaw, codemaker, cortex, deepagents, dexto, eve, firebender, fx, goose, inference-sh, jazz, kimchi, kode, loaf, mcpjam, moxby, mux, openhands, ona, posit-assistant, qoder-cn, replit, reasonix, sarvam-code, tabnine-cli, terramind, tinycloud, trae-cn, zencoder, zenflow, neovate, pochi, promptscript, adal. Also accepted: windsurf (now devin).\n",
+  "update": "Usage: openspec update [options] [path]\n\nUpdate OpenSpec instruction files\n\nOptions:\n  --force     Force update even when tools are up to date\n  --dry-run   Report what the update would change without writing anything\n  --json      With --dry-run, print the planned changes as JSON\n  -h, --help  display help for command\n",
+  "change": "Usage: openspec change [options] [command]\n\nManage OpenSpec change proposals\n\nOptions:\n  -h, --help                        display help for command\n\nCommands:\n  show [options] [change-name]      Show a change proposal in JSON or markdown\n                                    format\n  list [options]                    List all active changes (DEPRECATED: use\n                                    \"openspec list\" instead)\n  validate [options] [change-name]  Validate a change proposal\n  help [command]                    display help for command\n",
+  "archive": "Usage: openspec archive [options] [change-name]\n\nArchive a completed change and update main specs\n\nOptions:\n  -y, --yes      Skip confirmation prompts\n  --skip-specs   Skip spec update operations (useful for infrastructure,\n                 tooling, or doc-only changes)\n  --no-validate  Skip validation (not recommended, requires confirmation)\n  --json         Output as JSON (non-interactive)\n  --store <id>   Store id to use as the OpenSpec root (a store is a standalone\n                 OpenSpec repo you've registered)\n  -h, --help     display help for command\n",
+  "spec": "Usage: openspec spec [options] [command]\n\nManage and view OpenSpec specifications\n\nOptions:\n  -h, --help                    display help for command\n\nCommands:\n  show [options] [spec-id]      Display a specific specification\n  list [options]                List all available specifications\n  validate [options] [spec-id]  Validate a specification structure\n  help [command]                display help for command\n",
+  "validate": "Usage: openspec validate [options] [item-name]\n\nValidate changes and specs\n\nOptions:\n  --all                     Validate all changes and specs\n  --changes                 Validate all changes\n  --specs                   Validate all specs\n  --archived                Validate that archived changes have all tasks\n                            completed (for pre-commit linting)\n  --report <full|findings>  Select bulk report content: full|findings; combine\n                            with --json for JSON\n  --type <type>             Specify item type when ambiguous: change|spec\n  --strict                  Enable strict validation mode\n  --json                    Output validation results as JSON\n  --concurrency <n>         Max concurrent validations (defaults to env\n                            OPENSPEC_CONCURRENCY or 6)\n  --no-interactive          Disable interactive prompts\n  --store <id>              Store id to use as the OpenSpec root (a store is a\n                            standalone OpenSpec repo you've registered)\n  -h, --help                display help for command\n",
+  "show": "Usage: openspec show [options] [item-name]\n\nShow a change or spec\n\nOptions:\n  --json                  Output as JSON\n  --type <type>           Specify item type when ambiguous: change|spec\n  --no-interactive        Disable interactive prompts\n  --deltas-only           Show only deltas (JSON only, change)\n  --requirements-only     Alias for --deltas-only (deprecated, change)\n  --diff                  Show per-requirement diffs for delta specs (change)\n  --requirements          JSON only: Show only requirements (exclude scenarios)\n  --no-scenarios          JSON only: Exclude scenario content\n  -r, --requirement <id>  JSON only: Show specific requirement by ID (1-based)\n  --store <id>            Store id to use as the OpenSpec root (a store is a\n                          standalone OpenSpec repo you've registered)\n  -h, --help              display help for command\n",
+  "status": "Usage: openspec status [options]\n\nDisplay artifact completion status for a change\n\nOptions:\n  --change <id>    Change name to show status for\n  --all            Show status for all active changes\n  --schema <name>  Schema override (auto-detected from config.yaml)\n  --json           Output as JSON\n  --store <id>     Store id to use as the OpenSpec root (a store is a standalone\n                   OpenSpec repo you've registered)\n  -h, --help       display help for command\n",
+  "instructions": "Usage: openspec instructions [options] [artifact]\n\nOutput enriched instructions for artifacts, apply, or archive\n\nOptions:\n  --change <id>    Change name\n  --schema <name>  Schema override (auto-detected from config.yaml)\n  --json           Output as JSON\n  --store <id>     Store id to use as the OpenSpec root (a store is a standalone\n                   OpenSpec repo you've registered)\n  -h, --help       display help for command\n",
+  "new change": "Usage: openspec new change [options] <name>\n\nCreate a new change directory\n\nOptions:\n  --description <text>  Description to add to README.md\n  --goal <text>         Optional goal metadata to store with the change\n  --schema <name>       Workflow schema to use (default: spec-driven)\n  --json                Output as JSON\n  --store <id>          Store id to use as the OpenSpec root (a store is a\n                        standalone OpenSpec repo you've registered)\n  -h, --help            display help for command\n",
+  "list": "Usage: openspec list [options]\n\nList items (changes by default). Use --specs to list specs.\n\nOptions:\n  --specs         List specs instead of changes\n  --changes       List changes explicitly (default)\n  --archived      Show only archived changes\n  --all           Show both active and archived changes\n  --sort <order>  Sort order: \"recent\" (default) or \"name\" (default: \"recent\")\n  --json          Output as JSON (for programmatic use)\n  --store <id>    Store id to use as the OpenSpec root (a store is a standalone\n                  OpenSpec repo you've registered)\n  -h, --help      display help for command\n",
+  "schema": "Usage: openspec schema [options] [command]\n\nManage workflow schemas [experimental]\n\nOptions:\n  -h, --help                      display help for command\n\nCommands:\n  which [options] [name]          Show where a schema resolves from\n  validate [options] [name]       Validate a schema structure and templates\n  fork [options] <source> [name]  Copy an existing schema to project for\n                                  customization\n  init [options] <name>           Create a new project-local schema\n  help [command]                  display help for command\n",
+  "schemas": "Usage: openspec schemas [options]\n\nList available workflow schemas with descriptions\n\nOptions:\n  --json        Output as JSON (for agent use)\n  --store <id>  Store id to use as the OpenSpec root (a store is a standalone\n                OpenSpec repo you've registered)\n  -h, --help    display help for command\n",
+  "templates": "Usage: openspec templates [options]\n\nShow resolved template paths for all artifacts in a schema\n\nOptions:\n  --schema <name>  Schema to use (default: spec-driven)\n  --json           Output as JSON mapping artifact IDs to template paths\n  -h, --help       display help for command\n",
+  "context": "Usage: openspec context [options]\n\nPrint the working context for the resolved OpenSpec root\n\nOptions:\n  --store <id>             Store id to use as the OpenSpec root (a store is a\n                           standalone OpenSpec repo you've registered)\n  --json                   Output the agent brief as JSON\n  --code-workspace <path>  Also write a VS Code workspace file for the set\n  --force                  Overwrite an existing --code-workspace file\n  -h, --help               display help for command\n",
+  "doctor": "Usage: openspec doctor [options]\n\nReport relationship health for the resolved OpenSpec root\n\nOptions:\n  --store <id>  Store id to use as the OpenSpec root (a store is a standalone\n                OpenSpec repo you've registered)\n  --json        Output as JSON\n  -h, --help    display help for command\n",
+  "store": "Usage: openspec store [options] [command]\n\nCreate and manage stores - standalone OpenSpec repos you register on this\nmachine\n\nOptions:\n  -h, --help                 display help for command\n\nCommands:\n  setup [options] [id]       Create and register a local store\n  register [options] [path]  Register an existing local store\n  unregister [options] <id>  Forget a local store registration without deleting\n                             files\n  remove [options] <id>      Forget a local store registration and delete its\n                             local folder\n  list|ls [options]          List locally registered stores\n  doctor [options] [id]      Check local store registration and metadata\n",
+  "workset": "Usage: openspec workset [options] [command]\n\nCompose, keep, and open personal working views (purely local)\n\nOptions:\n  -h, --help               display help for command\n\nCommands:\n  create [options] [name]  Compose and save a named working view of folders you\n                           choose\n  list|ls [options]        Show saved worksets with their members\n  open [options] <name>    Open a saved workset in your tool (editor window or\n                           agent session)\n  remove [options] <name>  Delete a saved workset (member folders are never\n                           touched)\n",
+  "config": "Usage: openspec config [options] [command]\n\nView and modify global OpenSpec configuration\n\nOptions:\n  --scope <scope>              Config scope (only \"global\" supported currently)\n  -h, --help                   display help for command\n\nCommands:\n  path                         Show config file location\n  list [options]               Show all current settings\n  get <key>                    Get a specific value (raw, scriptable)\n  set [options] <key> <value>  Set a value (auto-coerce types)\n  unset <key>                  Remove a key (revert to default)\n  reset [options]              Reset configuration to defaults\n  edit                         Open config in $EDITOR\n  profile [preset]             Configure workflow profile (interactive picker or\n                               preset shortcut)\n  help [command]               display help for command\n",
+  "install": "Usage: openspec install [options] [version]\n\nInstall the standalone openspec, which runs without Node.js (latest release\nunless [version] is given)\n\nOptions:\n  -h, --help  display help for command\n"
+ },
+ "repo_state": {
+  "list_changes": {
+   "args": [
+    "list",
+    "--json"
+   ],
+   "code": 0,
+   "stdout": "{\n  \"changes\": [\n    {\n      \"name\": \"ingenieria-unificada\",\n      \"completedTasks\": 0,\n      \"totalTasks\": 12,\n      \"lastModified\": \"2026-12-12T14:02:19.493Z\",\n      \"status\": \"in-progress\"\n    }\n  ],\n  \"root\": {\n    \"path\": \"D:\\\\dev\\\\worktrees\\\\forja-v060\",\n    \"source\": \"nearest\"\n  }\n}\n",
+   "stderr": ""
+  },
+  "list_specs": {
+   "args": [
+    "list",
+    "--specs",
+    "--json"
+   ],
+   "code": 0,
+   "stdout": "{\n  \"specs\": [\n    {\n      \"id\": \"agent-collaboration\",\n      \"requirementCount\": 4\n    },\n    {\n      \"id\": \"forja-adoption\",\n      \"requirementCount\": 9\n    },\n    {\n      \"id\": \"git-workflow\",\n      \"requirementCount\": 6\n    },\n    {\n      \"id\": \"knowledge-management\",\n      \"requirementCount\": 8\n    },\n    {\n      \"id\": \"mission-authority\",\n      \"requirementCount\": 6\n    },\n    {\n      \"id\": \"mission-continuity\",\n      \"requirementCount\": 10\n    },\n    {\n      \"id\": \"mission-execution\",\n      \"requirementCount\": 15\n    },\n    {\n      \"id\": \"mission-handoff\",\n      \"requirementCount\": 5\n    },\n    {\n      \"id\": \"quota-monitor\",\n      \"requirementCount\": 11\n    }\n  ],\n  \"root\": {\n    \"path\": \"D:\\\\dev\\\\worktrees\\\\forja-v060\",\n    \"source\": \"nearest\"\n  }\n}\n",
+   "stderr": ""
+  },
+  "status_all": {
+   "args": [
+    "status",
+    "--all",
+    "--json"
+   ],
+   "code": 0,
+   "stdout": "{\n  \"changes\": [\n    {\n      \"changeName\": \"ingenieria-unificada\",\n      \"schemaName\": \"spec-driven\",\n      \"planningHome\": {\n        \"kind\": \"repo\",\n        \"root\": \"D:\\\\dev\\\\worktrees\\\\forja-v060\",\n        \"changesDir\": \"D:\\\\dev\\\\worktrees\\\\forja-v060\\\\openspec\\\\changes\",\n        \"defaultSchema\": \"spec-driven\"\n      },\n      \"changeRoot\": \"D:\\\\dev\\\\worktrees\\\\forja-v060\\\\openspec\\\\changes\\\\ingenieria-unificada\",\n      \"artifactPaths\": {\n        \"proposal\": {\n          \"outputPath\": \"proposal.md\",\n          \"resolvedOutputPath\": \"D:\\\\dev\\\\worktrees\\\\forja-v060\\\\openspec\\\\changes\\\\ingenieria-unificada\\\\proposal.md\",\n          \"existingOutputPaths\": [\n            \"D:\\\\dev\\\\worktrees\\\\forja-v060\\\\openspec\\\\changes\\\\ingenieria-unificada\\\\proposal.md\"\n          ]\n        },\n        \"specs\": {\n          \"outputPath\": \"specs/**/*.md\",\n          \"resolvedOutputPath\": \"D:\\\\dev\\\\worktrees\\\\forja-v060\\\\openspec\\\\changes\\\\ingenieria-unificada\\\\specs\\\\**\\\\*.md\",\n          \"existingOutputPaths\": []\n        },\n        \"design\": {\n          \"outputPath\": \"design.md\",\n          \"resolvedOutputPath\": \"D:\\\\dev\\\\worktrees\\\\forja-v060\\\\openspec\\\\changes\\\\ingenieria-unificada\\\\design.md\",\n          \"existingOutputPaths\": []\n        },\n        \"tasks\": {\n          \"outputPath\": \"tasks.md\",\n          \"resolvedOutputPath\": \"D:\\\\dev\\\\worktrees\\\\forja-v060\\\\openspec\\\\changes\\\\ingenieria-unificada\\\\tasks.md\",\n          \"existingOutputPaths\": [\n            \"D:\\\\dev\\\\worktrees\\\\forja-v060\\\\openspec\\\\changes\\\\ingenieria-unificada\\\\tasks.md\"\n          ]\n        }\n      },\n      \"isPlanningComplete\": false,\n      \"isComplete\": false,\n      \"applyRequires\": [\n        \"tasks\"\n      ],\n      \"nextSteps\": [\n        \"Run openspec instructions specs --change \\\"ingenieria-unificada\\\" --json before writing that artifact.\"\n      ],\n      \"actionContext\": {\n        \"mode\": \"repo-local\",\n        \"sourceOfTruth\": \"repo\",\n        \"planningArtifacts\": [\n          \"proposal\",\n          \"specs\",\n          \"design\",\n          \"tasks\"\n        ],\n        \"linkedContext\": [],\n        \"allowedEditRoots\": [\n          \"D:\\\\dev\\\\worktrees\\\\forja-v060\"\n        ],\n        \"requiresAffectedAreaSelection\": false,\n        \"constraints\": [\n          \"Repo-local change artifacts and implementation edits are scoped to this project.\"\n        ]\n      },\n      \"artifacts\": [\n        {\n          \"id\": \"proposal\",\n          \"outputPath\": \"proposal.md\",\n          \"status\": \"done\",\n          \"requires\": []\n        },\n        {\n          \"id\": \"specs\",\n          \"outputPath\": \"specs/**/*.md\",\n          \"status\": \"ready\",\n          \"requires\": [\n            \"proposal\"\n          ]\n        },\n        {\n          \"id\": \"design\",\n          \"outputPath\": \"design.md\",\n          \"status\": \"ready\",\n          \"requires\": [\n            \"proposal\"\n          ]\n        },\n        {\n          \"id\": \"tasks\",\n          \"outputPath\": \"tasks.md\",\n          \"status\": \"done\",\n          \"requires\": [\n            \"specs\",\n            \"design\"\n          ]\n        }\n      ]\n    }\n  ],\n  \"root\": {\n    \"path\": \"D:\\\\dev\\\\worktrees\\\\forja-v060\",\n    \"source\": \"nearest\"\n  }\n}\n",
+   "stderr": ""
+  },
+  "validate_all": {
+   "args": [
+    "validate",
+    "--all",
+    "--strict",
+    "--json"
+   ],
+   "code": 1,
+   "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"agent-collaboration\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 13\n    },\n    {\n      \"id\": \"forja-adoption\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 6\n    },\n    {\n      \"id\": \"git-workflow\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 4\n    },\n    {\n      \"id\": \"ingenieria-unificada\",\n      \"type\": \"change\",\n      \"valid\": false,\n      \"issues\": [\n        {\n          \"level\": \"ERROR\",\n          \"path\": \"file\",\n          \"message\": \"Change must have at least one delta. No deltas found. Ensure your change has a specs/ directory with capability folders (e.g. specs/http-server/spec.md) containing .md files that use delta headers (## ADDED/MODIFIED/REMOVED/RENAMED Requirements) and that each requirement includes at least one \\\"#### Scenario:\\\" block. If this change intentionally modifies no specs (pure refactor, tooling, docs), set \\\"skip_specs: true\\\" in the change's .openspec.yaml instead. Tip: run \\\"openspec change show <change-id> --json --deltas-only\\\" to inspect parsed deltas.\"\n        }\n      ],\n      \"durationMs\": 40\n    },\n    {\n      \"id\": \"knowledge-management\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 3\n    },\n    {\n      \"id\": \"mission-authority\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 1\n    },\n    {\n      \"id\": \"mission-continuity\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 6\n    },\n    {\n      \"id\": \"mission-execution\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 5\n    },\n    {\n      \"id\": \"mission-handoff\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 3\n    },\n    {\n      \"id\": \"quota-monitor\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 2\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 10,\n      \"passed\": 9,\n      \"failed\": 1\n    },\n    \"byType\": {\n      \"change\": {\n        \"items\": 1,\n        \"passed\": 0,\n        \"failed\": 1\n      },\n      \"spec\": {\n        \"items\": 9,\n        \"passed\": 9,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"D:\\\\dev\\\\worktrees\\\\forja-v060\",\n    \"source\": \"nearest\"\n  }\n}\n",
+   "stderr": ""
+  },
+  "schemas": {
+   "args": [
+    "schemas",
+    "--json"
+   ],
+   "code": 0,
+   "stdout": "[\n  {\n    \"name\": \"spec-driven\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"package\"\n  }\n]\n",
+   "stderr": ""
+  },
+  "instructions_tasks": {
+   "args": [
+    "instructions",
+    "tasks",
+    "--change",
+    "ingenieria-unificada",
+    "--json"
+   ],
+   "code": 0,
+   "stdout": "{\n  \"changeName\": \"ingenieria-unificada\",\n  \"artifactId\": \"tasks\",\n  \"schemaName\": \"spec-driven\",\n  \"changeDir\": \"D:\\\\dev\\\\worktrees\\\\forja-v060\\\\openspec\\\\changes\\\\ingenieria-unificada\",\n  \"planningHome\": {\n    \"kind\": \"repo\",\n    \"root\": \"D:\\\\dev\\\\worktrees\\\\forja-v060\",\n    \"changesDir\": \"D:\\\\dev\\\\worktrees\\\\forja-v060\\\\openspec\\\\changes\",\n    \"defaultSchema\": \"spec-driven\"\n  },\n  \"outputPath\": \"tasks.md\",\n  \"resolvedOutputPath\": \"D:\\\\dev\\\\worktrees\\\\forja-v060\\\\openspec\\\\changes\\\\ingenieria-unificada\\\\tasks.md\",\n  \"existingOutputPaths\": [\n    \"D:\\\\dev\\\\worktrees\\\\forja-v060\\\\openspec\\\\changes\\\\ingenieria-unificada\\\\tasks.md\"\n  ],\n  \"description\": \"Implementation checklist with trackable tasks\",\n  \"instruction\": \"Create the task list that breaks down the implementation work.\\n\\nBefore writing tasks, check design.md for Open Questions. If any of them\\nwould change what gets built, resolve them with the user first - do not\\nbake an unstated assumption into the task list.\\n\\n**IMPORTANT: Follow the template below for tracked tasks.** The apply phase parses\\ncheckbox format to track progress. A box holding only `x` counts as done,\\nupper or lower case and with any spacing, so `- [ x]` is done too. Every\\nother marker, including `- [~]`, `- [-]` and an empty `- []`, reads as\\nunfinished. A line with no checkbox is not tracked at all.\\n\\nGuidelines:\\n- Group related tracked tasks under ## numbered headings\\n- Each tracked task MUST be a checkbox: `- [ ] X.Y Task description`\\n- Tasks should be small enough to complete in one session\\n- Order tasks by dependency (what must be done first?)\\n- Track implementation and verification work that can be completed before\\n  archive. If the requested workflow includes archive or work that requires\\n  this change to be archived, preserve those steps as plain bullets in an\\n  optional `## Workflow follow-up` section at the end of tasks.md. These\\n  bullets are reference information outside tracked task progress.\\n- Each task MUST state how to verify completion (a test, command,\\n  observable behavior, or delivered artifact). Put the verification in\\n  that task's checkbox description. Use a separate verification task only\\n  when it checks broader integration or system behavior that spans\\n  multiple implementation tasks.\\n- Each task group MUST land the tests and documentation its own work\\n  calls for. Do NOT collect testing or documentation into a final group -\\n  when a late group first exercises work from an early one, the failures\\n  cascade back through every group in between and force rework. A group\\n  whose work calls for neither, such as scaffolding or dependency setup,\\n  carries neither. A final group is for integration checks only, not for\\n  the tests and docs an earlier group owed.\\n\\nExample:\\n```\\n# Tasks\\n\\n## 1. Setup\\n\\n- [ ] 1.1 Create new module structure and verify expected files are present\\n- [ ] 1.2 Add dependencies to package.json and verify package installation succeeds\\n\\n## 2. Core Implementation\\n\\n- [ ] 2.1 Implement data export function and verify the export test passes\\n- [ ] 2.2 Add CSV formatting utilities and verify unit tests cover quoting and delimiters\\n- [ ] 2.3 Document the export API in docs/export.md and verify the documented command runs as written\\n```\\n\\nWhen applicable, append workflow follow-up as plain bullets, for example:\\n```\\n## Workflow follow-up\\n\\n- Archive the change after the project's review requirements are satisfied.\\n- Verify the archived result.\\n```\\n\\nReference specs for what needs to be built, design for how to build it.\\n\",\n  \"context\": \"Language: es\\nAll artifacts must be written in es.\\nKeep OpenSpec structural headings and SHALL/MUST keywords in English.\\n\\nProyecto: FORJA, sistema común para el desarrollo asistido por Claude Code y Codex con\\nherramientas deterministas, metodología de colaboración y conocimiento transversal.\\nD-021 incorpora orquestación local con cola SQLite por misión y ciclos finitos iniciados\\npor un operador autorizado. El alcance y las exclusiones se rigen por AGENTS.md.\\nFuentes de verdad: OpenSpec (cambios y especificaciones de FORJA), Git en `main`\\n(implementación), docs/ (metodología y conocimiento), handoffs/ (continuidad).\\n«Misión activa» rige alcance, autorizaciones, decisiones, bloques y reservas.\\nSQLite rige estados de tareas e intentos encolados. D-009 y D-013 siguen vigentes.\\nClaude Code y Codex tienen la misma responsabilidad; cualquiera puede iniciar una misión.\\nHerramientas: Python y biblioteca estándar; Windows, PowerShell y Git Bash.\\nUn dato desconocido se representa como desconocido, nunca con un valor por defecto que\\nparezca real. No se declara validado nada que no se haya comprobado.\\nGit: docs/GIT-WORKFLOW.md (ramas, merges --no-ff, commits con Context/Changes/Validation/Notes).\",\n  \"rules\": [\n    \"Cada tarea termina con la prueba o la comprobación que la verifica.\",\n    \"Nunca usar datos privados, registros reales de cuentas ni credenciales como fixtures.\",\n    \"Cerrar el cambio con la evidencia en el apartado Validation de los commits y en el handoff.\"\n  ],\n  \"template\": \"# Tasks\\n\\n## 1. <!-- Task Group Name -->\\n\\n- [ ] 1.1 <!-- Task description -->\\n- [ ] 1.2 <!-- Task description -->\\n\\n## 2. <!-- Task Group Name -->\\n\\n- [ ] 2.1 <!-- Task description -->\\n- [ ] 2.2 <!-- Task description -->\\n\",\n  \"dependencies\": [\n    {\n      \"id\": \"specs\",\n      \"done\": false,\n      \"path\": \"specs/**/*.md\",\n      \"description\": \"Detailed specifications for the change\"\n    },\n    {\n      \"id\": \"design\",\n      \"done\": false,\n      \"path\": \"design.md\",\n      \"description\": \"Technical design document with implementation details\"\n    }\n  ],\n  \"unlocks\": [],\n  \"root\": {\n    \"path\": \"D:\\\\dev\\\\worktrees\\\\forja-v060\",\n    \"source\": \"nearest\"\n  }\n}\n",
+   "stderr": ""
+  },
+  "instructions_apply": {
+   "args": [
+    "instructions",
+    "apply",
+    "--change",
+    "ingenieria-unificada",
+    "--json"
+   ],
+   "code": 0,
+   "stdout": "{\n  \"changeName\": \"ingenieria-unificada\",\n  \"changeDir\": \"D:\\\\dev\\\\worktrees\\\\forja-v060\\\\openspec\\\\changes\\\\ingenieria-unificada\",\n  \"schemaName\": \"spec-driven\",\n  \"contextFiles\": {\n    \"proposal\": [\n      \"D:\\\\dev\\\\worktrees\\\\forja-v060\\\\openspec\\\\changes\\\\ingenieria-unificada\\\\proposal.md\"\n    ],\n    \"tasks\": [\n      \"D:\\\\dev\\\\worktrees\\\\forja-v060\\\\openspec\\\\changes\\\\ingenieria-unificada\\\\tasks.md\"\n    ]\n  },\n  \"progress\": {\n    \"total\": 12,\n    \"complete\": 0,\n    \"remaining\": 12\n  },\n  \"tasks\": [\n    {\n      \"id\": \"1\",\n      \"description\": \"1.1 Preflight: cierre de v0.5.1, Git, reservas, cuotas, punto de recuperación, rama, hoja de ruta y registro de la misión (forja: P0)\",\n      \"done\": false,\n      \"sourcePath\": \"D:\\\\dev\\\\worktrees\\\\forja-v060\\\\openspec\\\\changes\\\\ingenieria-unificada\\\\tasks.md\",\n      \"line\": 6\n    },\n    {\n      \"id\": \"2\",\n      \"description\": \"1.2 Inventario determinista de OpenSpec y FORJA (forja: A0)\",\n      \"done\": false,\n      \"sourcePath\": \"D:\\\\dev\\\\worktrees\\\\forja-v060\\\\openspec\\\\changes\\\\ingenieria-unificada\\\\tasks.md\",\n      \"line\": 7\n    },\n    {\n      \"id\": \"3\",\n      \"description\": \"1.3 Matriz de capacidades y recomendación (forja: A1)\",\n      \"done\": false,\n      \"sourcePath\": \"D:\\\\dev\\\\worktrees\\\\forja-v060\\\\openspec\\\\changes\\\\ingenieria-unificada\\\\tasks.md\",\n      \"line\": 8\n    },\n    {\n      \"id\": \"4\",\n      \"description\": \"2.1 Modelo unificado, decisión tecnológica, autoridad por tipo de información, interfaz y migración en `design.md`; deltas de especificación (forja: DIS)\",\n      \"done\": false,\n      \"sourcePath\": \"D:\\\\dev\\\\worktrees\\\\forja-v060\\\\openspec\\\\changes\\\\ingenieria-unificada\\\\tasks.md\",\n      \"line\": 12\n    },\n    {\n      \"id\": \"5\",\n      \"description\": \"3.1 Interfaz `forja change` sobre OpenSpec gestionado y sincronización desde SQLite (forja: IMPL-CHANGE)\",\n      \"done\": false,\n      \"sourcePath\": \"D:\\\\dev\\\\worktrees\\\\forja-v060\\\\openspec\\\\changes\\\\ingenieria-unificada\\\\tasks.md\",\n      \"line\": 16\n    },\n    {\n      \"id\": \"6\",\n      \"description\": \"3.2 Adopción y migración automatizadas, skill única de FORJA (forja: IMPL-ADOPT)\",\n      \"done\": false,\n      \"sourcePath\": \"D:\\\\dev\\\\worktrees\\\\forja-v060\\\\openspec\\\\changes\\\\ingenieria-unificada\\\\tasks.md\",\n      \"line\": 17\n    },\n    {\n      \"id\": \"7\",\n      \"description\": \"4.1 Simplificación documental y nueva decisión sobre OpenSpec (forja: DOC)\",\n      \"done\": false,\n      \"sourcePath\": \"D:\\\\dev\\\\worktrees\\\\forja-v060\\\\openspec\\\\changes\\\\ingenieria-unificada\\\\tasks.md\",\n      \"line\": 21\n    },\n    {\n      \"id\": \"8\",\n      \"description\": \"4.2 Plantillas de proyecto (forja: TPL)\",\n      \"done\": false,\n      \"sourcePath\": \"D:\\\\dev\\\\worktrees\\\\forja-v060\\\\openspec\\\\changes\\\\ingenieria-unificada\\\\tasks.md\",\n      \"line\": 22\n    },\n    {\n      \"id\": \"9\",\n      \"description\": \"5.1 Recorridos integrales en copias aisladas con datos sintéticos (forja: E2E-KIT, VAL-E2E)\",\n      \"done\": false,\n      \"sourcePath\": \"D:\\\\dev\\\\worktrees\\\\forja-v060\\\\openspec\\\\changes\\\\ingenieria-unificada\\\\tasks.md\",\n      \"line\": 26\n    },\n    {\n      \"id\": \"10\",\n      \"description\": \"5.2 Pruebas y validación de especificaciones (forja: VAL-UNIT, VAL-SPEC)\",\n      \"done\": false,\n      \"sourcePath\": \"D:\\\\dev\\\\worktrees\\\\forja-v060\\\\openspec\\\\changes\\\\ingenieria-unificada\\\\tasks.md\",\n      \"line\": 27\n    },\n    {\n      \"id\": \"11\",\n      \"description\": \"5.3 Revisión técnica independiente de Codex (forja: REV)\",\n      \"done\": false,\n      \"sourcePath\": \"D:\\\\dev\\\\worktrees\\\\forja-v060\\\\openspec\\\\changes\\\\ingenieria-unificada\\\\tasks.md\",\n      \"line\": 28\n    },\n    {\n      \"id\": \"12\",\n      \"description\": \"5.4 Correcciones, versión 0.6.0, integración, tag, release e informe final (forja: REL)\",\n      \"done\": false,\n      \"sourcePath\": \"D:\\\\dev\\\\worktrees\\\\forja-v060\\\\openspec\\\\changes\\\\ingenieria-unificada\\\\tasks.md\",\n      \"line\": 29\n    }\n  ],\n  \"taskTrackingConfigured\": true,\n  \"state\": \"ready\",\n  \"missingPrerequisites\": [\n    \"specs\",\n    \"design\"\n  ],\n  \"warnings\": [\n    \"This change has no delta specs and does not declare `skip_specs: true`, so `openspec validate ingenieria-unificada` fails on it. Write the delta specs before implementing (`openspec instructions specs --change ingenieria-unificada`), or add `skip_specs: true` to D:\\\\dev\\\\worktrees\\\\forja-v060\\\\openspec\\\\changes\\\\ingenieria-unificada\\\\.openspec.yaml if this change really changes no specified behavior.\"\n  ],\n  \"instruction\": \"Read context files, work through pending tasks, mark complete as you go.\\nPause if you hit blockers or need clarification.\",\n  \"context\": \"Language: es\\nAll artifacts must be written in es.\\nKeep OpenSpec structural headings and SHALL/MUST keywords in English.\\n\\nProyecto: FORJA, sistema común para el desarrollo asistido por Claude Code y Codex con\\nherramientas deterministas, metodología de colaboración y conocimiento transversal.\\nD-021 incorpora orquestación local con cola SQLite por misión y ciclos finitos iniciados\\npor un operador autorizado. El alcance y las exclusiones se rigen por AGENTS.md.\\nFuentes de verdad: OpenSpec (cambios y especificaciones de FORJA), Git en `main`\\n(implementación), docs/ (metodología y conocimiento), handoffs/ (continuidad).\\n«Misión activa» rige alcance, autorizaciones, decisiones, bloques y reservas.\\nSQLite rige estados de tareas e intentos encolados. D-009 y D-013 siguen vigentes.\\nClaude Code y Codex tienen la misma responsabilidad; cualquiera puede iniciar una misión.\\nHerramientas: Python y biblioteca estándar; Windows, PowerShell y Git Bash.\\nUn dato desconocido se representa como desconocido, nunca con un valor por defecto que\\nparezca real. No se declara validado nada que no se haya comprobado.\\nGit: docs/GIT-WORKFLOW.md (ramas, merges --no-ff, commits con Context/Changes/Validation/Notes).\\n\",\n  \"operationGuidance\": [\n    \"Trabajar en una rama propia (docs/GIT-WORKFLOW.md); dos agentes nunca editan a la vez los mismos archivos.\",\n    \"Si un criterio depende de un dato, una prueba real o una decisión ausente, dejarlo pendiente y nombrarlo.\"\n  ],\n  \"root\": {\n    \"path\": \"D:\\\\dev\\\\worktrees\\\\forja-v060\",\n    \"source\": \"nearest\"\n  }\n}\n",
+   "stderr": ""
+  }
+ },
+ "skills": {
+  ".claude/skills": {
+   "openspec/references/answers.md": "ffa8c242ba1a5cea9e0f16c9ca2641ddecc0a7de0a7c4d2dca7aab2b321cb806",
+   "openspec/references/where-things-stand.md": "7abd5d2b62a3818a7a8e920d2207e609150564b7fd9c26043e922463380f8371",
+   "openspec/references/without-skills.md": "43bb917fb50249b066efb711a4dc1c8bf2ea982ca490d9a475e6a88cacf9ed1d",
+   "openspec/SKILL.md": "d1a7bc41fef98ad98c3b69fa926901908f7b3e95be38b9ade39287056cb3b0b3",
+   "openspec-apply-change/SKILL.md": "a8933b263ab01b4ce0a04ac805bd5321cadab78c84b6717b8617fea7eb2dc7dc",
+   "openspec-archive-change/SKILL.md": "8ea5eb23ac050a781616c7b951228c9763f62fccb7e0a6537f286679f1c01a08",
+   "openspec-explore/SKILL.md": "8eb7074d34277cf09e630ebd189a127154b8007d48445824b2c4c676806d501a",
+   "openspec-propose/SKILL.md": "e353e74472fdef44af4af2c646348085b5b87df60efe06949ca401ff00c972e6",
+   "openspec-sync-specs/SKILL.md": "75556d2ca69892525698a0c681e0c3deead1e25f3b7b9be5449eaaf1621f026b",
+   "openspec-update-change/SKILL.md": "ca7ef061078b2260be47c2654e7df29b4c81ac1173dc73cbd565c3ea40879e87"
+  },
+  ".agents/skills": {
+   ".openspec-target": "cab0980ed654a08e22e0f42f0a17f3d7df6d4801c5de9bc6c2810d46ac3546da",
+   "openspec/references/answers.md": "ffa8c242ba1a5cea9e0f16c9ca2641ddecc0a7de0a7c4d2dca7aab2b321cb806",
+   "openspec/references/where-things-stand.md": "7abd5d2b62a3818a7a8e920d2207e609150564b7fd9c26043e922463380f8371",
+   "openspec/references/without-skills.md": "43bb917fb50249b066efb711a4dc1c8bf2ea982ca490d9a475e6a88cacf9ed1d",
+   "openspec/SKILL.md": "d1a7bc41fef98ad98c3b69fa926901908f7b3e95be38b9ade39287056cb3b0b3",
+   "openspec-apply-change/SKILL.md": "a8933b263ab01b4ce0a04ac805bd5321cadab78c84b6717b8617fea7eb2dc7dc",
+   "openspec-archive-change/SKILL.md": "8ea5eb23ac050a781616c7b951228c9763f62fccb7e0a6537f286679f1c01a08",
+   "openspec-explore/SKILL.md": "8eb7074d34277cf09e630ebd189a127154b8007d48445824b2c4c676806d501a",
+   "openspec-propose/SKILL.md": "e353e74472fdef44af4af2c646348085b5b87df60efe06949ca401ff00c972e6",
+   "openspec-sync-specs/SKILL.md": "75556d2ca69892525698a0c681e0c3deead1e25f3b7b9be5449eaaf1621f026b",
+   "openspec-update-change/SKILL.md": "ca7ef061078b2260be47c2654e7df29b4c81ac1173dc73cbd565c3ea40879e87"
+  }
+ },
+ "templates": {
+  "global/forja-discovery.md": "070fedbceb656e1249a78418eea454c21b79ae3125f3976e4f60977fa80f5472",
+  "project/.codex/rules/forja-git.rules": "b37c0c1347b3c8f7ddbd7c99b48db1a97459f378c7b3104d0a3b06d1ca262f40",
+  "project/AGENTS.md": "d8e3c83a3a1aed7a236c0ad095f20ce780865570949164e0c8e7980e55d677d0",
+  "project/CLAUDE.md": "13cde345f117745a65123d62b1decb9ad79a126243f0b5414709efc486bb85ce",
+  "project/codex/forja-permissions.config.toml": "609662cf0da197ab8a7779a3c52a7045f4a290cc51918610d9e37f47c179d50f",
+  "project/coordination/BRIEF.md": "e6da873ead38100d9d94fd2023ac35b49fe610af7d42f6ff0f7b9419df625458",
+  "project/coordination/REVIEW.md": "2e12dd05f7c6be34dcd47e36a5559d329dc8627ef63901e9170ba913ef5f69bb",
+  "project/docs/FORJA.md": "8d976ab7c95171e389db155a2425563640714f09af802e97ecbc6e7ed412c534",
+  "project/docs/HANDOFF.md": "5334f25fc0aa87673ffa216652efb591febcb67d9a15c6589a14027f2d5080cb",
+  "project/openspec/config.yaml": "9a7ee9c2ec65319ab123fed2dbc8fd48b95767a5f2862eaf27180932531b6b0a",
+  "README.md": "4c314a2226fe7bf78f6850f3bf62c94f18a84e582b6b70ec4200c3649cb10bb7"
+ },
+ "specs": [
+  "agent-collaboration",
+  "forja-adoption",
+  "git-workflow",
+  "knowledge-management",
+  "mission-authority",
+  "mission-continuity",
+  "mission-execution",
+  "mission-handoff",
+  "quota-monitor"
+ ],
+ "archived_changes": [
+  ".gitkeep",
+  "2026-12-06-adopcion-universal-0612",
+  "2026-12-06-claude-usage-quota-0612",
+  "2026-12-06-quota-monitor-0612",
+  "2026-12-11-unificacion-dwforge-1112",
+  "2026-12-12-cierre-fundacional",
+  "2026-12-12-estabilizacion-v050",
+  "2026-12-12-fix-unico-0812"
+ ],
+ "generated_init_claude_codex": {
+  "args": [
+   "init",
+   "--tools",
+   "claude,codex",
+   "--language",
+   "es",
+   "--scope",
+   "project",
+   "--no-animation",
+   "C:\\Users\\kuro\\AppData\\Local\\Temp\\forja-a0-st8_428p\\gen"
+  ],
+  "code": 0,
+  "stdout": "- Creating OpenSpec structure...\n▌ OpenSpec structure created\n\nOpenSpec Setup Complete\n\nCreated: Claude Code, Codex\n7 skills in .agents/skills/ (also in .claude/skills/)\nConfig: openspec/config.yaml (schema: spec-driven)\n\nGetting started:\n  Start your first change: /openspec-propose \"your idea\" (Claude Code)\n  Start your first change: $openspec-propose \"your idea\" (Codex CLI or IDE); in the Codex desktop app, select openspec-propose from Skills in the sidebar (Codex)\n\nNote: 6 more workflows are available (new, continue, ff, bulk-archive, verify, onboard).\nAdd them with `openspec config profile`.\n\nLearn more: https://github.com/Fission-AI/OpenSpec\nFeedback:   https://github.com/Fission-AI/OpenSpec/issues\n\n",
+  "stderr": "- Setting up Claude Code...\n✔ Setup complete for Claude Code\n- Setting up Codex...\n✔ Setup complete for Codex\n"
+ },
+ "generated_init_none": {
+  "args": [
+   "init",
+   "--tools",
+   "none",
+   "--language",
+   "es",
+   "--scope",
+   "project",
+   "--no-animation",
+   "C:\\Users\\kuro\\AppData\\Local\\Temp\\forja-a0-st8_428p\\none"
+  ],
+  "code": 0,
+  "stdout": "- Creating OpenSpec structure...\n▌ OpenSpec structure created\n\nOpenSpec Setup Complete\n\nConfig: openspec/config.yaml (schema: spec-driven)\n\nGetting started:\n  Start your first change: /openspec-propose \"your idea\"\n\nLearn more: https://github.com/Fission-AI/OpenSpec\nFeedback:   https://github.com/Fission-AI/OpenSpec/issues\n\n",
+  "stderr": ""
+ },
+ "generated_files_claude_codex": {
+  ".agents/skills/.openspec-target": "cab0980ed654a08e22e0f42f0a17f3d7df6d4801c5de9bc6c2810d46ac3546da",
+  ".agents/skills/openspec/references/answers.md": "ffa8c242ba1a5cea9e0f16c9ca2641ddecc0a7de0a7c4d2dca7aab2b321cb806",
+  ".agents/skills/openspec/references/where-things-stand.md": "7abd5d2b62a3818a7a8e920d2207e609150564b7fd9c26043e922463380f8371",
+  ".agents/skills/openspec/references/without-skills.md": "43bb917fb50249b066efb711a4dc1c8bf2ea982ca490d9a475e6a88cacf9ed1d",
+  ".agents/skills/openspec/SKILL.md": "d1a7bc41fef98ad98c3b69fa926901908f7b3e95be38b9ade39287056cb3b0b3",
+  ".agents/skills/openspec-apply-change/SKILL.md": "a8933b263ab01b4ce0a04ac805bd5321cadab78c84b6717b8617fea7eb2dc7dc",
+  ".agents/skills/openspec-archive-change/SKILL.md": "8ea5eb23ac050a781616c7b951228c9763f62fccb7e0a6537f286679f1c01a08",
+  ".agents/skills/openspec-explore/SKILL.md": "8eb7074d34277cf09e630ebd189a127154b8007d48445824b2c4c676806d501a",
+  ".agents/skills/openspec-propose/SKILL.md": "e353e74472fdef44af4af2c646348085b5b87df60efe06949ca401ff00c972e6",
+  ".agents/skills/openspec-sync-specs/SKILL.md": "75556d2ca69892525698a0c681e0c3deead1e25f3b7b9be5449eaaf1621f026b",
+  ".agents/skills/openspec-update-change/SKILL.md": "ca7ef061078b2260be47c2654e7df29b4c81ac1173dc73cbd565c3ea40879e87",
+  ".claude/skills/openspec/references/answers.md": "ffa8c242ba1a5cea9e0f16c9ca2641ddecc0a7de0a7c4d2dca7aab2b321cb806",
+  ".claude/skills/openspec/references/where-things-stand.md": "7abd5d2b62a3818a7a8e920d2207e609150564b7fd9c26043e922463380f8371",
+  ".claude/skills/openspec/references/without-skills.md": "43bb917fb50249b066efb711a4dc1c8bf2ea982ca490d9a475e6a88cacf9ed1d",
+  ".claude/skills/openspec/SKILL.md": "d1a7bc41fef98ad98c3b69fa926901908f7b3e95be38b9ade39287056cb3b0b3",
+  ".claude/skills/openspec-apply-change/SKILL.md": "a8933b263ab01b4ce0a04ac805bd5321cadab78c84b6717b8617fea7eb2dc7dc",
+  ".claude/skills/openspec-archive-change/SKILL.md": "8ea5eb23ac050a781616c7b951228c9763f62fccb7e0a6537f286679f1c01a08",
+  ".claude/skills/openspec-explore/SKILL.md": "8eb7074d34277cf09e630ebd189a127154b8007d48445824b2c4c676806d501a",
+  ".claude/skills/openspec-propose/SKILL.md": "e353e74472fdef44af4af2c646348085b5b87df60efe06949ca401ff00c972e6",
+  ".claude/skills/openspec-sync-specs/SKILL.md": "75556d2ca69892525698a0c681e0c3deead1e25f3b7b9be5449eaaf1621f026b",
+  ".claude/skills/openspec-update-change/SKILL.md": "ca7ef061078b2260be47c2654e7df29b4c81ac1173dc73cbd565c3ea40879e87",
+  "openspec/changes/archive/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "openspec/config.yaml": "98ccd4b24ab3b4130a5bddbf7750bf1e36d80153fc974d36f62bdd2df1b62db0",
+  "openspec/specs/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "generated_files_none": {
+  "openspec/changes/archive/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "openspec/config.yaml": "98ccd4b24ab3b4130a5bddbf7750bf1e36d80153fc974d36f62bdd2df1b62db0",
+  "openspec/specs/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "skills_vs_generated": {
+  ".claude/skills/openspec/references/answers.md": "idéntico",
+  ".claude/skills/openspec/references/where-things-stand.md": "idéntico",
+  ".claude/skills/openspec/references/without-skills.md": "idéntico",
+  ".claude/skills/openspec/SKILL.md": "idéntico",
+  ".claude/skills/openspec-apply-change/SKILL.md": "idéntico",
+  ".claude/skills/openspec-archive-change/SKILL.md": "idéntico",
+  ".claude/skills/openspec-explore/SKILL.md": "idéntico",
+  ".claude/skills/openspec-propose/SKILL.md": "idéntico",
+  ".claude/skills/openspec-sync-specs/SKILL.md": "idéntico",
+  ".claude/skills/openspec-update-change/SKILL.md": "idéntico",
+  ".agents/skills/.openspec-target": "idéntico",
+  ".agents/skills/openspec/references/answers.md": "idéntico",
+  ".agents/skills/openspec/references/where-things-stand.md": "idéntico",
+  ".agents/skills/openspec/references/without-skills.md": "idéntico",
+  ".agents/skills/openspec/SKILL.md": "idéntico",
+  ".agents/skills/openspec-apply-change/SKILL.md": "idéntico",
+  ".agents/skills/openspec-archive-change/SKILL.md": "idéntico",
+  ".agents/skills/openspec-explore/SKILL.md": "idéntico",
+  ".agents/skills/openspec-propose/SKILL.md": "idéntico",
+  ".agents/skills/openspec-sync-specs/SKILL.md": "idéntico",
+  ".agents/skills/openspec-update-change/SKILL.md": "idéntico"
+ }
+}

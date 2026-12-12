@@ -15,6 +15,18 @@ from statistics import quantiles
 SCHEMA = "forja.mission-eta/1"
 _OPEN = ("pending", "ready", "running", "blocked")
 _AGENT_EXECUTORS = ("codex", "claude")
+WORK_CLASSES = ("motor", "ejecutores", "coordinador", "humano")
+_CLASS_LABELS = {"motor": "motor", "ejecutores": "ejecutores automáticos",
+                 "coordinador": "coordinador directo", "humano": "intervención humana"}
+
+
+def work_class(executor, agent):
+    """Clase de trabajo: motor (shell), ejecutores automáticos, coordinador directo o persona."""
+    if executor == "shell":
+        return "motor"
+    if executor in _AGENT_EXECUTORS:
+        return "ejecutores"
+    return "coordinador" if agent in _AGENT_EXECUTORS else "humano"
 
 
 def _stamp(value):
@@ -97,18 +109,30 @@ def estimate(conn, *, now=None):
     now = now or datetime.now(timezone.utc)
     mission = conn.execute("SELECT max_parallel, paused FROM mission").fetchone()
     tasks = {row["id"]: dict(row) for row in conn.execute(
-        "SELECT id, block_id, executor, state, block_reason FROM task ORDER BY seq")}
+        "SELECT id, block_id, agent, executor, state, block_reason FROM task ORDER BY seq")}
     deps = {task_id: [] for task_id in tasks}
     for row in conn.execute("SELECT task_id, prerequisite_id FROM dependency"):
         deps[row["task_id"]].append(row["prerequisite_id"])
     attempts = conn.execute(
-        """SELECT a.task_id, a.state, a.started_at, a.finished_at, t.executor, t.block_id
+        """SELECT a.task_id, a.state, a.started_at, a.finished_at, t.executor, t.agent, t.block_id
            FROM attempt a JOIN task t ON t.id = a.task_id""").fetchall()
     first = conn.execute("SELECT MIN(at) FROM event").fetchone()[0]
     blocks = {}
     for row in conn.execute(
             "SELECT task_id, data_json FROM event WHERE kind = 'task_blocked' ORDER BY seq"):
         blocks[row["task_id"]] = _object(row["data_json"])
+    quota_waits, waiting = [], {}
+    for row in conn.execute(
+            "SELECT at, kind, task_id, data_json FROM event "
+            "WHERE task_id IS NOT NULL AND kind LIKE 'task\\_%' ESCAPE '\\' ORDER BY seq"):
+        stamp = _stamp(row["at"])
+        begun = waiting.pop(row["task_id"], None)
+        if begun is not None and stamp is not None and stamp >= begun:
+            quota_waits.append((begun, stamp))
+        if row["kind"] == "task_blocked" and _object(row["data_json"]).get("block_reason") == "quota" \
+                and stamp is not None:
+            waiting[row["task_id"]] = stamp
+    quota_waits.extend((begun, max(now, begun)) for begun in waiting.values())
 
     counted = [t for t in tasks.values() if t["state"] != "cancelled"]
     done = sum(t["state"] == "completed" for t in counted)
@@ -121,26 +145,50 @@ def estimate(conn, *, now=None):
         "effective_work_seconds": None, "remaining_work_seconds": None,
         "estimated_wait_seconds": None, "eta": None, "confidence": None,
         "available": False, "reasons": [],
+        "work_by_class": None, "unmeasured_direct_work": [],
     }
     reasons = result["reasons"]
 
     intervals, samples, running = [], {}, {}
+    by_class = {name: [] for name in WORK_CLASSES}
     for attempt in attempts:
         start, finish = _stamp(attempt["started_at"]), _stamp(attempt["finished_at"])
         if start is None:
             continue
+        kind = work_class(attempt["executor"], attempt["agent"])
         if attempt["state"] == "running":
             running[attempt["task_id"]] = (now - start).total_seconds()
             intervals.append((start, max(now, start)))
+            by_class[kind].append((start, max(now, start)))
             continue
-        if finish is None or finish < start or attempt["executor"] == "manual":
+        if finish is None or finish < start:
+            continue
+        if attempt["executor"] == "manual":
+            # Un cierre manual sin `start` no tiene duración medida: no se infiere.
+            if finish == start:
+                result["unmeasured_direct_work"].append(attempt["task_id"])
+            else:
+                intervals.append((start, finish))
+                by_class[kind].append((start, finish))
             continue
         intervals.append((start, finish))
+        by_class[kind].append((start, finish))
         if attempt["state"] == "completed":
             seconds = (finish - start).total_seconds()
             samples.setdefault((attempt["executor"], attempt["block_id"]), []).append(seconds)
             samples.setdefault((attempt["executor"], None), []).append(seconds)
+    # Trabajo manual iniciado con `start` y aún abierto: intervalo en curso hasta ahora.
+    for row in conn.execute(
+            "SELECT task_id, MAX(at) AS at FROM event WHERE kind = 'manual_started' GROUP BY task_id"):
+        task = tasks.get(row["task_id"])
+        start = _stamp(row["at"])
+        if task is None or start is None or task["executor"] != "manual" or task["state"] not in _OPEN:
+            continue
+        intervals.append((start, max(now, start)))
+        by_class[work_class(task["executor"], task["agent"])].append((start, max(now, start)))
     result["effective_work_seconds"] = _union(intervals)
+    result["work_by_class"] = {name: _union(spans) for name, spans in by_class.items()}
+    result["work_by_class"]["espera_cuota"] = _union(quota_waits)
 
     remaining = [t for t in tasks.values() if t["state"] in _OPEN]
     if not remaining:
@@ -166,9 +214,10 @@ def estimate(conn, *, now=None):
         return result
 
     cost, sample_sizes, humans, unknown, waits = {}, [], [], [], []
+    direct = []
     for task in remaining:
         if task["executor"] == "manual":
-            humans.append(task["id"])
+            (direct if task["agent"] in _AGENT_EXECUTORS else humans).append(task["id"])
             cost[task["id"]] = (0.0, 0.0)
             continue
         pool = samples.get((task["executor"], task["block_id"])) or samples.get((task["executor"], None))
@@ -193,11 +242,14 @@ def estimate(conn, *, now=None):
                 reasons.append(f"{task['id']}: bloqueo {task['block_reason']} que requiere al operador")
                 waits.append(None)
 
+    if direct:
+        reasons.append("Trabajo directo del coordinador pendiente, sin duración estimable: "
+                       + ", ".join(direct))
     if humans:
         reasons.append("Intervención humana pendiente, sin duración estimable: " + ", ".join(humans))
     if unknown:
         reasons.append("Sin histórico comparable: " + ", ".join(unknown))
-    if len(unknown) * 2 > len(remaining) - len(humans) or not sample_sizes:
+    if len(unknown) * 2 > len(remaining) - len(humans) - len(direct) or not sample_sizes:
         reasons.append("Estimación no disponible: faltan duraciones comparables")
         return result
 
@@ -229,12 +281,13 @@ def estimate(conn, *, now=None):
                    " supone plazas intercambiables (las raíces solapadas se ejecutan en serie)")
     if None in waits:
         reasons.append("El ETA excluye esperas sin fin conocido")
-    if humans:
-        reasons.append("El ETA excluye el tiempo de las intervenciones humanas")
+    if humans or direct:
+        reasons.append("El ETA excluye el tiempo del trabajo manual (coordinador directo o persona)")
+    manual = humans or direct
     minimum = min(sample_sizes)
-    if minimum >= 5 and not (humans or unknown or None in waits):
+    if minimum >= 5 and not (manual or unknown or None in waits):
         result["confidence"] = "alta"
-    elif minimum >= 2 and not humans and None not in waits:
+    elif minimum >= 2 and not manual and None not in waits:
         result["confidence"] = "media"
     else:
         result["confidence"] = "baja"
@@ -265,5 +318,13 @@ def lines(eta):
             f"{span(eta['estimated_wait_seconds'])} · ETA {when} · confianza {eta['confidence']}")
     else:
         out.append("ETA todavía no disponible")
+    by_class = eta.get("work_by_class")
+    if by_class:
+        out.append("Trabajo por clase · " + " · ".join(
+            f"{_CLASS_LABELS[name]} {human(by_class[name])}" for name in WORK_CLASSES)
+            + f" · espera de cuota {human(by_class['espera_cuota'])}")
+    if eta.get("unmeasured_direct_work"):
+        out.append("  · Sin duración medida (cerradas sin start): "
+                   + ", ".join(eta["unmeasured_direct_work"]))
     out.extend(f"  · {reason}" for reason in eta["reasons"])
     return out

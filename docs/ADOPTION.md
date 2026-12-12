@@ -5,6 +5,9 @@ Documento canónico. Lo ejecuta igual Claude Code o Codex cuando el responsable 
 proyecto todavía no mencione FORJA. No hace falta ningún otro prompt: si algo no está aquí ni en
 los documentos que se enlazan, no está decidido y se pregunta.
 
+`forja adopt` hace la parte determinista; el agente, la que exige criterio. Cómo se trabaja
+después de adoptar: [ENGINEERING.md](ENGINEERING.md).
+
 FORJA aporta metodología, herramientas y plantillas. Cada proyecto conserva sus especificaciones,
 código, documentación, handoffs y reglas funcionales; FORJA no guarda copias de los proyectos.
 
@@ -16,9 +19,8 @@ código, documentación, handoffs y reglas funcionales; FORJA no guarda copias d
 | --- | --- | --- | --- | --- |
 | Reparto Bike 2 (RP2) | v0.3.0 (`bbbba66`) | 06/12/2026 · Claude Code | `docs/FORJA.md` del proyecto; encargo del responsable «RP2 — Sprint 2 · Misión de desarrollo FORJA» (06/12/2026) | Adoptado. v0.4.0-rc.1 (antes «v0.3.1 candidata»): instalada en local, pendiente de validar en el Sprint 3 (misión `fix-unico-0812`) |
 
-En un proyecto adoptado, «Implementa FORJA en este proyecto» sigue la **actualización controlada**
-(abajo). Una versión candidata preparada en una rama no se registra como adoptada hasta que se
-valida.
+En un proyecto adoptado, «Implementa FORJA en este proyecto» es una **actualización**. Una versión
+candidata preparada en una rama no se registra como adoptada hasta que se valida.
 
 ### Proyectos en espera
 
@@ -28,15 +30,17 @@ mayúsculas: `nensgo`, `brunomath`, `callejero`). Ante la duda, se tratan como p
 presencia de archivos aislados de FORJA no significa que estén adoptados.
 
 Ningún agente los adopta por iniciativa propia. Si Dirección pide expresamente adoptar FORJA en
-uno de ellos, esa invocación es la autorización (D-022): adóptalo y retíralo de esta lista en el
-mismo cambio. Ante una instrucción ambigua o indirecta, no modifiques nada y pregunta.
+uno de ellos, esa invocación es la autorización (D-022): adóptalo con `--allow-protected` y
+retíralo de esta lista en el mismo cambio. Ante una instrucción ambigua o indirecta, no modifiques
+nada y pregunta.
 
 ## Reglas durante la adopción
 
 - **FORJA solo se lee.** Las mejoras que descubras van al informe final; nunca se editan durante
   la adopción.
-- **Nada se sobrescribe ni se borra.** Lo que FORJA añade a un archivo existente va en un bloque
-  con marcas estables (sección «Bloques delimitados») o en un archivo nuevo.
+- **Preservación.** Lo que FORJA añade a un archivo existente va en un bloque con marcas estables
+  o en un archivo nuevo. No se borra nada del proyecto, salvo las skills de OpenSpec idénticas a
+  las generadas, que sustituye la skill `forja`.
 - **Precedencia**: las reglas funcionales y las decisiones explícitas del proyecto prevalecen. La
   metodología de FORJA se aplica donde el proyecto no dice nada. Si chocan, no cambies la regla del
   proyecto: regístrala como desviación e infórmalo.
@@ -51,33 +55,30 @@ mismo cambio. Ante una instrucción ambigua o indirecta, no modifiques nada y pr
 | --- | --- | --- |
 | FORJA | `D:\dev\forja` | `/d/dev/forja` |
 | Lanzador | `D:\dev\forja\bin\forja.cmd` | `/d/dev/forja/bin/forja` |
-| OpenSpec | `openspec.cmd` (en PowerShell, `openspec` puede fallar por la política de scripts) | `openspec` |
 
 En este documento `forja` significa el lanzador por ruta absoluta (no está en el PATH, D-005).
 
 ## Instalación y actualización del ejecutable
 
-Usa Git y Python 3.11 o superior. FORJA se ejecuta desde un checkout y usa la biblioteca
-estándar. Para instalarlo, obtén el repositorio central desde la copia o el remoto autorizado
-y prepara un checkout del tag publicado (`git clone https://github.com/dibrandon/forja.git`
-y `git checkout v0.5.1`). La operación habitual usa `D:\dev\forja` en `main`.
-
-Desde el checkout elegido, comprueba los comandos básicos en PowerShell o con el lanzador
-equivalente `bin/forja` en Bash.
+Se hace una vez por equipo. Necesita Git, Python 3.11 o superior y, para las especificaciones,
+Node 22.20 o superior con npm. Obtén el repositorio central desde la copia o el remoto autorizado
+y prepara un checkout del tag publicado (`git clone https://github.com/dibrandon/forja.git` y
+`git checkout v0.6.0`). La operación habitual usa `D:\dev\forja` en `main`.
 
 ```powershell
 python --version
 git rev-parse --verify HEAD
 .\bin\forja.cmd --version
-.\bin\forja.cmd mission --help
+.\bin\forja.cmd setup           # instala el OpenSpec fijado en FORJA_HOME; usa la red
+.\bin\forja.cmd setup --check
 .\bin\forja.cmd quota status --offline
 ```
 
-La versión estable devuelve `forja 0.5.1`. Usa un `FORJA_HOME` local, privado y escribible,
-fuera de Git. Si necesitas seleccionar otro intérprete, configura `FORJA_PYTHON` con
-su ruta completa para esa sesión. La lectura offline comprueba la CLI de cuota con
-las observaciones locales disponibles. Los arranques necesitan la comprobación de
-cuota y la autorización indicadas en la [guía de operación](MISSIONS.md).
+La versión estable devuelve `forja 0.6.0`. Usa un `FORJA_HOME` local, privado y escribible,
+fuera de Git. Si necesitas otro intérprete, configura `FORJA_PYTHON` con su ruta completa para
+esa sesión. La lectura offline comprueba la CLI de cuota con las observaciones locales. Los
+arranques necesitan la comprobación de cuota y la autorización indicadas en la
+[guía de operación](MISSIONS.md).
 
 Para actualizar una instalación en uso:
 
@@ -89,220 +90,201 @@ Para actualizar una instalación en uso:
    base y con el lanzador nuevo, comprueba `mission --db <copia> status <id> --json`.
    Coteja identidad, SHA base, pausa, secuencia y raíces con el informe anterior.
    Usa una base privada nueva para el [ejemplo de operación](MISSIONS.md#ejemplo-en-powershell).
-3. Cambia la ruta del lanzador que usa el operador (`drive` sustituye a los drivers
-   privados). La primera apertura de escritura de una base v1 la migra a v2 y deja una
-   copia `<base>.v1-*.sqlite3` junto a ella. Conserva una sola instancia de ejecución por misión. Verifica
-   `status` sobre la base operativa antes de levantar la pausa. Si falla una
-   comprobación, conserva la pausa y aplica el rollback.
-
-La adopción o actualización de plantillas en un proyecto sigue el protocolo de abajo
-y su [actualización controlada](#segunda-ejecución-actualización-controlada).
+3. Cambia la ruta del lanzador que usa el operador. La primera apertura de escritura de una
+   base v1 la migra a v2 y deja una copia `<base>.v1-*.sqlite3` junto a ella. Conserva una sola
+   instancia de ejecución por misión. Verifica `status` sobre la base operativa antes de
+   levantar la pausa. Si falla una comprobación, conserva la pausa y aplica el rollback.
 
 ## Bloques delimitados
 
 Todo lo que FORJA añade a un archivo que no es suyo va entre marcas con identificador:
 `<!-- forja:start <id> -->` y `<!-- forja:end <id> -->`. Identificadores: `discovery` (archivo
-global de cada agente), `agents` (AGENTS.md), `claude` (CLAUDE.md), `mision-activa` (handoff).
+global de cada agente), `agents` (AGENTS.md), `claude` (CLAUDE.md), `mision-activa` (handoff) y
+`version` (`docs/FORJA.md`).
 
-- `discovery`, `agents` y `claude` son contenido de plantilla: una actualización los sustituye
-  completos, conservando los datos del proyecto ya rellenados en ellos.
-- `mision-activa` contiene estado vivo: nunca se sustituye por la plantilla; solo se añaden los
-  campos que falten y se corrigen los datos que Git contradiga (COLLABORATION.md §2.1).
+- `discovery`, `agents`, `claude` y `version` son contenido de plantilla: una actualización los
+  sustituye completos. Los datos del proyecto van en `docs/FORJA.md`, fuera de ellos.
+- `mision-activa` contiene estado vivo: nunca se sustituye; solo se añaden los campos que falten
+  y se corrigen los datos que Git contradiga (COLLABORATION.md §2.1).
 - `docs/FORJA.md` es el registro de FORJA en el proyecto: sus datos se corrigen cuando dejan de
-  ser ciertos (rama, estado, pendientes resueltos), sin borrar filas del historial.
+  ser ciertos, sin borrar filas del historial.
 - Si un archivo tiene marcas duplicadas, sin cierre o con otro identificador, detente y pregunta.
 
 ## Pasos
 
-### 1. Localizar FORJA, su versión y tus capacidades
+### 1. Comprobar FORJA y tu entorno
 
 1. Comprueba que existe `D:\dev\forja`. Si no existe, detente y pregunta.
-2. Versión: `git -C D:/dev/forja describe --tags --always`, `git -C D:/dev/forja branch
-   --show-current` y `git -C D:/dev/forja status --porcelain` (detecta también archivos sin
-   seguimiento). El detalle de cada versión está en `CHANGELOG.md`. Lo normal es `main` sin cambios
-   locales; si no, no pares: registra la rama y el SHA exactos (`git -C D:/dev/forja rev-parse
-   --short HEAD`) en `docs/FORJA.md` y avísalo al principio del informe.
-3. Lee este documento entero. Consulta [GIT-WORKFLOW.md](GIT-WORKFLOW.md) y
-   [COLLABORATION.md](COLLABORATION.md) cuando un paso lo pida.
+2. Versión: `git -C D:/dev/forja describe --tags --always`, `branch --show-current` y
+   `status --porcelain`. Lo normal es `main` sin cambios locales; si no, registra rama y SHA
+   exactos en `docs/FORJA.md` y avísalo al principio del informe.
+3. `forja setup --check`. Si falta el OpenSpec fijado, `forja setup` (instalación del equipo). Si
+   no puede instalarse (sin Node o sin red), detente y dilo: `forja adopt` lo necesita.
 4. Cuota propia: `forja quota check claude` o `forja quota check codex`. 0: continúa. 1: avisa y
-   para. 2 (desconocido o antiguo) o la consulta no puede ejecutarse en tu entorno: repite con
-   `--offline`, anota el resultado como «no comprobado» y continúa (la adopción no delega trabajo
-   en el otro agente).
-5. Capacidades: ¿puedes escribir en el proyecto y en su `.git` (`git status`; crear la rama es la
-   primera escritura)? ¿Están `openspec` y `node`? Si no puedes escribir archivos, entrega solo el
-   diagnóstico (pasos 2 a 4) y el punto de relevo. Si solo `.git` está bloqueado, sigue y deja los
-   cambios sin commit, diciéndolo en el informe.
+   para. 2 (desconocido o antiguo), o si no puede ejecutarse: repite con `--offline`, anótalo como
+   «no comprobado» y continúa.
+5. Capacidades: ¿puedes escribir en el proyecto y en su `.git`? Sin escritura, entrega solo el
+   diagnóstico. Si solo `.git` está bloqueado, `--apply` exige que el integrador cree antes la
+   rama; deja los cambios sin commit y dilo.
 
-### 2. Identificar el repositorio y elegir modo
+### 2. Diagnosticar
 
-1. `git rev-parse --show-toplevel`. Si no es un repositorio Git, detente y pregunta.
-2. Si el proyecto está en «Proyectos en espera», detente y pide confirmación.
-3. `git status --short` y `git diff --cached --stat`. Si hay cambios sin confirmar que no son de
-   una adopción anterior de FORJA, no los toques: pregunta.
-4. **Modo**:
-   - `docs/FORJA.md` existe: **actualización** (sección «Segunda ejecución»).
-   - No existe, pero hay marcas `forja:start`, una rama `chore/forja-adoption*` o cambios sin
-     confirmar de FORJA: **adopción interrumpida**. Sigue en esa rama, comprueba qué pasos están
-     hechos y reanuda desde el primero incompleto; no rehagas lo hecho.
-   - Ninguna de las anteriores: **adopción inicial**.
-5. Inventario: README, AGENTS.md, CLAUDE.md, `.claude/`, `.agents/`, `.codex/`, `openspec/`,
-   `docs/`, handoffs (`HANDOFF*`, `handoffs/`), carpeta de coordinación, gestor de paquetes,
-   comandos de prueba y CI.
+1. Lee las instrucciones de agentes, `openspec/`, el handoff vigente y la documentación de
+   desarrollo del proyecto. Anota las reglas propias: Git (identidad, integración, idioma),
+   quién integra o publica, cuota, datos prohibidos, revisión y evidencias. Captura el estado
+   previo de la verificación del proyecto.
+2. `forja adopt <ruta>` (sin `--apply`, no escribe nada). Con `--json` enumera acciones,
+   conflictos y pendientes.
 
-### 3. Leer lo existente
+| Código | Significado |
+| --- | --- |
+| 0 | Al día |
+| 1 | Hay cambios pendientes |
+| 2 | Hay conflictos que exigen decisión |
+| 3 | Precondición incumplida |
 
-Lee todas las instrucciones de agentes, la configuración y las specs de OpenSpec, los cambios
-activos, el handoff vigente y la documentación de desarrollo. Anota las reglas del proyecto que
-afectan a la metodología: Git (identidad, integración, idioma de los commits), quién integra o
-publica, políticas de cuota, datos prohibidos, revisión, evidencias. Captura el estado previo:
-`openspec validate --all --strict` y la verificación del proyecto, si existen.
+| Modo que detecta | Condición | Qué hará `--apply` |
+| --- | --- | --- |
+| `nuevo` | Sin `openspec/` ni `docs/FORJA.md` | Prepara `openspec/` sin skills de OpenSpec y su `config.yaml`; instala la skill `forja`, los bloques `agents` y `claude`, `docs/FORJA.md`, el handoff y la coordinación de plantilla |
+| `openspec` | `openspec/` sin `docs/FORJA.md` | Lo anterior sin inicializar: specs, cambios y archivo intactos; retira las skills de OpenSpec generadas |
+| `actualizacion` | Existe `docs/FORJA.md` | Actualiza bloques y skill, retira las skills de OpenSpec generadas y registra la versión |
+| `al-dia` | Nada que cambiar | Nada |
 
-### 4. Detectar incompatibilidades y preparar Git
+El handoff y la coordinación de plantilla solo se crean si el proyecto no tiene ya un bloque
+`mision-activa` ni una carpeta de coordinación.
 
-1. Compara lo anotado con FORJA:
+### 3. Preparar Git
 
-   | Tipo | Ejemplo | Qué hacer |
-   | --- | --- | --- |
-   | Falta en el proyecto | sin flujo Git escrito | Se incorpora la convención de FORJA |
-   | Ya cubierto | AGENTS.md ya exige pruebas antes de commit | No se duplica; se enlaza |
-   | Choque | el proyecto exige squash; usa otra identidad Git | Se conserva lo del proyecto y se registra como desviación |
-   | Duda | no se sabe quién es el responsable | `PENDIENTE` en `docs/FORJA.md` y se pregunta |
+`--apply` exige un repositorio Git, un proyecto no protegido y, si hay acciones, el árbol limpio
+(sin acciones ni conflictos devuelve 0 aunque haya cambios sin confirmar; con conflictos, 2).
 
-2. Identidad efectiva según [GIT-WORKFLOW.md](GIT-WORKFLOW.md) §1: `git config user.name`,
-   `git config user.email`, `git var GIT_AUTHOR_IDENT`, `git var GIT_COMMITTER_IDENT`, firma
-   (`git config commit.gpgsign`) y `gh auth status`. Si falta, configúrala **en el repositorio**
-   con la identidad del responsable que fija GIT-WORKFLOW. Si hay otra configurada, no la cambies:
+1. Si hay cambios sin confirmar que no son tuyos, no los toques: pregunta.
+2. Identidad según [GIT-WORKFLOW.md](GIT-WORKFLOW.md) §1: `git config user.name`,
+   `git config user.email`, `git var GIT_AUTHOR_IDENT`, `git var GIT_COMMITTER_IDENT`, firma y
+   `gh auth status`. Si falta, configúrala **en el repositorio**. Si hay otra, no la cambies:
    pregunta. No toques la firma.
-3. `git config merge.ff false` en el repositorio, salvo que el proyecto tenga otra política
+3. `git config merge.ff false` en el repositorio, salvo política distinta del proyecto
    (entonces, desviación).
 4. Rama: `git switch -c chore/forja-adoption` (actualización: `chore/forja-update`). Si existe y
-   no es una adopción interrumpida, usa un sufijo con la fecha (`-AAMMDD`).
+   no es una adopción interrumpida, añade la fecha (`-AAMMDD`).
 
-### 5. Incorporar las convenciones sin destruir
+### 4. Aplicar y decidir
 
-Plantillas en `D:\dev\forja\templates\project\`. Sustituye cada `{{…}}` con datos reales del
-proyecto; lo que no puedas saber queda como `PENDIENTE: <qué falta>`.
+`forja adopt <ruta> --apply`. En una actualización sustituye enteros los bloques `agents` y
+`claude`: si los de una versión anterior difieren de la plantilla, `adopt` copia su contenido
+literal en la sección «Bloques anteriores preservados por forja adopt» de `docs/FORJA.md`;
+traslada desde ahí los datos del proyecto a sus campos (o desde el diff de Git) y deja la copia
+como historial. Después, el agente resuelve lo que la herramienta no decide:
 
-| Pieza | Si no existe | Si existe |
-| --- | --- | --- |
-| `AGENTS.md` | Copiar la plantilla y completarla | Añadir al final solo el bloque `agents` de la plantilla; no duplicar lo que el archivo ya cubre |
-| `CLAUDE.md` | Copiar la plantilla | Si no contiene la importación `@AGENTS.md` (un enlace no basta: Claude Code solo carga el archivo con `@`), añadir el bloque `claude` de la plantilla, que la incluye |
-| Handoff | `docs/HANDOFF.md` desde la plantilla | Mantener el del proyecto y añadir arriba el bloque `mision-activa`; anotar su ruta en `docs/FORJA.md` |
-| Coordinación | `docs/coordination/` con `BRIEF.md` y `REVIEW.md` | Usar la carpeta existente y añadir las plantillas que falten |
+- **`PENDIENTE` y marcadores** de `docs/FORJA.md`, `AGENTS.md` (fuera del bloque) y `config.yaml`:
+  complétalos con datos reales; lo que no puedas saber queda como `PENDIENTE: <qué falta>`.
+- **Conflictos**: una skill `openspec*` personalizada se conserva; pregunta qué hacer con lo que
+  tenga de propio. No fuerces un conflicto de marcas.
+- **Reglas funcionales y desviaciones.** Compara lo anotado en el paso 2 con FORJA:
 
-Mantén AGENTS.md normativo y breve (unas 120 líneas): el detalle se enlaza.
+  | Tipo | Ejemplo | Qué hacer |
+  | --- | --- | --- |
+  | Falta en el proyecto | Sin flujo Git escrito | Se incorpora la convención de FORJA |
+  | Ya cubierto | AGENTS.md ya exige pruebas antes de commit | No se duplica; se enlaza |
+  | Choque | El proyecto exige squash u otra identidad | Se conserva lo del proyecto y se registra como desviación |
+  | Duda | No se sabe quién es el responsable | `PENDIENTE` y se pregunta |
 
-### 6. OpenSpec
+- **Coordinación y handoffs.** Entre `AGENTS.md` y su bloque deben quedar claros: coordinador
+  vigente intercambiable y autorización de publicación en «Misión activa»; rama por bloque y
+  reservas; revisión cruzada; `--no-ff`; órdenes cortas y contingencia Git. Si una instrucción
+  antigua contradice esto y reconciliarlo exige tocar texto del proyecto fuera de los bloques,
+  regístralo como desviación y pide decisión.
+- **`config.yaml` preexistente**: incorpora solo las reglas de la plantilla que falten y no
+  contradigan las suyas, sin cambiar su idioma.
+- **Cuota**: si el proyecto tiene política propia, consérvala y cítala en `docs/FORJA.md`. Quota
+  Monitor no se copia: se invoca por ruta absoluta.
 
-- **Sin `openspec/`**: `openspec init --tools claude,codex --language es --scope project`; después
-  sustituye el `openspec/config.yaml` generado por la plantilla y complétala.
-- **Con `openspec/`**: **nunca** ejecutes `openspec init` ni `openspec update` en el proyecto (en
-  modo no interactivo pueden migrar o limpiar archivos). No toques `specs/`, `changes/` ni
-  `changes/archive/`. Si faltan las skills de uno de los dos agentes (`.claude/skills/openspec-*`,
-  `.agents/skills/openspec-*`), genera las integraciones en un directorio temporal vacío
-  (`openspec init --tools claude,codex --scope project <tmp>`) y copia al proyecto **solo** los
-  archivos que falten. Incorpora a `openspec/config.yaml` solo las reglas de la plantilla que
-  falten y no contradigan las suyas, sin cambiar su idioma.
-- Si falta la CLI de OpenSpec, no la instales: registra `PENDIENTE` y sigue.
+### 5. Permisos de los agentes
 
-### 7. Quota Monitor
+Preflight de la política efectiva de cada superficie, anotado en `docs/FORJA.md` sin secretos:
+reglas de ejecución de Codex cargadas, política de aprobación y modo de permisos de Claude Code.
 
-Nunca se copia al proyecto: se invoca por ruta absoluta. Anota en el registro `forja quota status`
-(o `--offline` si tu entorno no puede lanzar procesos externos). `forja quota doctor` es opcional:
-diagnostica el equipo, no el proyecto. Si el proyecto tiene su propia política de cuota (por
-ejemplo, «no lanzar bloques si Codex supera el 80 %»), se conserva y se cita en `docs/FORJA.md`.
+- **Hooks.** `git config --show-origin --get core.hooksPath` (y `config.worktree` si
+  `extensions.worktreeConfig` está activo). Si apuntan a una ruta del árbol de trabajo, quien
+  escriba en el árbol puede plantar un hook que otro ejecutará fuera del sandbox: regístralo como
+  riesgo y consulta.
+- **No se conceden permisos globales nuevos.** Si hay reglas globales que escriben, publican,
+  despliegan, tocan credenciales o ejecutan código variable fuera del sandbox, se informa. Solo se
+  sanean con autorización, con copia y restauración (D-016).
+- **Reglas o perfiles de proyecto.** Solo si FORJA tiene una plantilla validada en su piloto. Las
+  candidatas de v0.3.1 (`templates/project/codex/forja-permissions.config.toml` y
+  `templates/project/.codex/rules/forja-git.rules`) fueron **rechazadas por la revisión de
+  seguridad 5 y esperan decisión de Dirección: no se instalan** ([PILOTO-GIT.md](PILOTO-GIT.md)).
+- Sin plantilla validada, registra la capacidad Git de cada superficie y aplica la contingencia de
+  [GIT-WORKFLOW.md](GIT-WORKFLOW.md) §8.
 
-### 7b. Permisos de los agentes
+### 6. Validar y confirmar
 
-Preflight de la política efectiva de cada superficie, registrado por superficie:
-
-- reglas de ejecución de Codex cargadas (archivo global y de proyecto);
-- política de aprobación (plugin y `codex exec`: `never`; VS Code: `on-request`);
-- modo de permisos de Claude Code.
-
-Se registra en `docs/FORJA.md`, sin copiar secretos.
-
-- **Hooks.** Comprueba `git config --show-origin --get core.hooksPath` (y `config.worktree` si
-  `extensions.worktreeConfig` está activo). Si los hooks apuntan a una ruta del árbol de trabajo,
-  cualquier agente que escriba en el árbol podría plantar un hook que otro ejecutará fuera del
-  sandbox. Regístralo como riesgo y consulta al responsable.
-- **No se conceden permisos globales nuevos.** Si el preflight encuentra reglas globales que
-  escriben, publican, despliegan, tocan credenciales o ejecutan código variable fuera del
-  sandbox, se informa al responsable. Solo se sanean con su autorización, con copia y
-  restauración (FORJA D-016).
-- **Reglas o perfiles de proyecto.** Solo se instalan si FORJA tiene una plantilla validada en su
-  piloto. Plantillas candidatas de v0.3.1, **rechazadas por la revisión de seguridad 5 y pendientes de decisión de Dirección: no se instalan**:
-  `templates/project/codex/forja-permissions.config.toml` (perfil, fuera del repositorio) y
-  `templates/project/.codex/rules/forja-git.rules` (reglas solo de restricción). Resultados en
-  FORJA `docs/PILOTO-GIT.md`. En ese caso: copia previa, aplicación idempotente (una segunda ejecución no duplica
-  reglas), verificación por superficie (`codex execpolicy check` y caso real) y procedimiento de
-  restauración documentado en `docs/FORJA.md`.
-- **Mientras no haya plantilla validada**, se registra la capacidad Git de cada superficie y se
-  aplica la contingencia de FORJA `docs/GIT-WORKFLOW.md` §8.
-
-### 8. Coordinación, revisión y handoffs
-
-Comprueba que, entre AGENTS.md y su bloque `agents`, quedan descritos:
-
-- un coordinador vigente intercambiable y la autorización de publicación en «Misión activa»;
-- rama por bloque, worktrees y registro único de reservas con liberación explícita;
-- revisión cruzada en una ronda;
-- integración con `--no-ff`;
-- las órdenes cortas;
-- la contingencia Git con el párrafo de trazabilidad (FORJA GIT-WORKFLOW §1 y §8).
-
-Las instrucciones antiguas del proyecto que contradigan estas reglas comunes se reconcilian **dentro de los bloques
-delimitados**. Por
-ejemplo, «Claude integra siempre» frente a coordinador vigente, o el estado en un archivo distinto
-de «Misión activa». Las responsabilidades particulares legítimas se conservan y se registran como
-particularidad (p. ej., quién escribe en Jira). Si la reconciliación exige tocar texto del proyecto
-fuera de los bloques, se registra como desviación y se pide decisión al responsable, salvo que una
-orden expresa lo autorice.
-
-### 9. Registrar
-
-Crea `docs/FORJA.md` desde la plantilla **antes de validar**, para que entre en el mismo commit:
-versión de FORJA, fecha, agente, modo, ruta del handoff y de la coordinación, estado de OpenSpec,
-particularidades, desviaciones con su motivo, pendientes y una fila de historial.
-
-### 10. Validar y confirmar
-
-1. `openspec validate --all --strict` y la verificación del proyecto; compáralas con el estado
-   previo del paso 3. Si no puedes ejecutar algo, dilo.
-2. Preservación: `git status --short` (incluye archivos nuevos y preparados) muestra solo lo que
-   añadiste; `git diff --diff-filter=D --name-only HEAD` vacío; en cada archivo previo,
-   `git diff HEAD -- <archivo>` solo contiene líneas añadidas, salvo dentro de los bloques
-   delimitados y en `docs/FORJA.md` (modo actualización).
-3. Commit `chore(forja): adopt FORJA <versión> conventions` con Context/Changes/Validation/Notes,
-   la identidad del responsable y el párrafo de trazabilidad según GIT-WORKFLOW §1. Si tu
-   sandbox no puede escribir en `.git`, deja los cambios sin commit y dilo. El agente que después
-   revise y confirme esos cambios (integrador) crea la rama, aplica lo que el sandbox no pudo
-   (por ejemplo, `merge.ff`) y corrige en `docs/FORJA.md` y en «Misión activa» lo que deja de ser
-   cierto (rama, commit pendiente) en el mismo commit.
-4. `git status` limpio tras el commit. Sin push ni integración en `main` salvo autorización.
-5. Informe al responsable: modo, cambios, desviaciones, pendientes, validación real, lo no
+1. `forja change validate --all` y la verificación del proyecto; compáralas con el estado previo.
+   Si no puedes ejecutar algo, dilo.
+2. `forja adopt <ruta>` con los cambios aplicados: no quedan acciones pendientes y cualquier
+   conflicto que siga está registrado en `docs/FORJA.md` como decisión pendiente.
+3. Preservación: `git status --short` muestra solo lo de la adopción;
+   `git diff --diff-filter=D --name-only HEAD` solo lista skills de OpenSpec retiradas (y
+   `.agents/skills/.openspec-target`); en los demás archivos previos, fuera de los bloques, de la
+   skill `forja` y de `docs/FORJA.md`, solo hay líneas añadidas; `openspec/specs/` y
+   `openspec/changes/` no cambian.
+4. Commit `chore(forja): adopt FORJA <versión> conventions` con Context/Changes/Validation/Notes,
+   la identidad del responsable y la trazabilidad de GIT-WORKFLOW §1. Si tu sandbox no puede
+   escribir en `.git`, deja los cambios sin commit y dilo; el integrador los confirma y corrige en
+   `docs/FORJA.md` y «Misión activa» lo que deje de ser cierto, en el mismo commit.
+5. `git status` limpio tras el commit. Sin push ni integración en `main` salvo autorización.
+6. Informe al responsable: modo, cambios, desviaciones, pendientes, validación real, lo no
    comprobado y siguiente paso.
 
-## Segunda ejecución (actualización controlada)
+## Actualización y repetición
 
-Con `docs/FORJA.md` presente, «Implementa FORJA en este proyecto» es una **comprobación**, no una
-reinstalación:
+Los mismos pasos. Si `forja adopt` dice `al-dia` (código 0), no crees rama, commit ni fila de
+historial: informa de lo que comprobaste. Una segunda `--apply` no cambia nada. Una adopción
+interrumpida se reanuda en su rama: confirma o descarta lo aplicado antes de repetir `--apply`,
+que exige el árbol limpio. Si la versión nueva queda en una rama sin integrar ni validar,
+`docs/FORJA.md` la registra como candidata, con su base y la validación pendiente.
 
-1. Pasos 1 a 3 igual, **sin escrituras**: el paso 4 (rama, `merge.ff`) solo se ejecuta si el
-   diagnóstico encuentra algo que cambiar.
-2. Compara la versión registrada con la vigente y lee en `CHANGELOG.md` lo que ha cambiado.
-3. Comprueba las piezas de los pasos 5 a 8. Repara solo lo que falte o esté roto, actualiza los
-   bloques de plantilla y corrige los datos desactualizados de `docs/FORJA.md` y «Misión activa»
-   según «Bloques delimitados». Nunca vuelvas a copiar una plantilla sobre un archivo existente
-   ni dupliques secciones.
-4. **Sin nada que cambiar**: no crees rama, commit ni fila de historial; informa de que está al día
-   y de lo que comprobaste.
-5. **Con cambios**: rama `chore/forja-update`, fila de historial (y versión nueva si cambió),
-   validación y commit como en el paso 10.
-6. **Idempotencia**: repetir la actualización justo después no produce cambios: ni bloques ni
-   reglas duplicados, ni filas de historial nuevas.
-7. **Candidato frente a adoptado**: si la versión nueva queda preparada en una rama sin integrar ni
-   validar, `docs/FORJA.md` la registra como candidata, con su base y la validación pendiente.
+## Migración desde OpenSpec
+
+No se convierten datos: especificaciones, cambios activos y archivo siguen válidos. Sin cola, el
+`tasks.md` de un cambio activo sigue siendo la autoridad (nivel 1); al abrir una misión,
+`forja change plan` lo enlaza.
+
+| Escenario | Punto de partida | Modo | Qué cambia |
+| --- | --- | --- | --- |
+| Proyecto nuevo | Sin OpenSpec ni FORJA | `nuevo` | Se crea `openspec/` y se instala FORJA |
+| Proyecto con OpenSpec | `openspec/` y skills `openspec-*` | `openspec` | Entra FORJA; la skill `forja` sustituye a las skills generadas |
+| Proyecto con FORJA y OpenSpec | Además, `docs/FORJA.md` | `actualizacion` | Bloques, skill y versión; mismo relevo de skills |
+
+El paquete global de OpenSpec, si existe, no se desinstala ni se modifica. Las skills
+personalizadas se conservan y se informan.
+
+**Recuperación con Git.** `adopt` solo escribe dentro del proyecto y con el árbol limpio, así que:
+
+- antes del commit: `git restore --staged --worktree .`, revisa `git status` y retira los archivos
+  nuevos que creó la adopción;
+- con commit sin integrar: vuelve a la rama anterior; la rama de adopción se borra solo con
+  autorización;
+- ya integrado: `git revert -m 1 <merge>` (o `git revert <commit>`).
+
+### RP2 y CallejeroCAT
+
+Procedimiento preparado; **ninguno de los dos se modifica en v0.6.0**.
+
+| Proyecto | Situación registrada | Escenario |
+| --- | --- | --- |
+| RP2 (`D:\dev\nuevo-reparto-v2\reparto-bike-2`) | FORJA v0.3.0 adoptado, OpenSpec con un cambio activo, 7 + 7 skills de OpenSpec | FORJA + OpenSpec (`actualizacion`) |
+| CallejeroCAT (`D:\dev\callejero-cat`) | OpenSpec sin FORJA, 7 + 7 skills | Proyecto con OpenSpec (`openspec`) |
+
+- **RP2**: cuando se encargue, sigue los pasos en `chore/forja-update`. Comprueba que el cambio
+  activo no cambia, traslada a `docs/FORJA.md` los datos que tengan sus bloques `agents` y
+  `claude` y revisa lo pendiente de la v0.4.0-rc.1 antes de registrar la versión. Si sus skills
+  proceden de otra versión de OpenSpec, `adopt` las conservará y habrá que decidir.
+- **CallejeroCAT**: **sigue en proyectos en espera** hasta que Dirección lo ordene. Solo entonces
+  se adopta, con `--allow-protected`.
+
+La situación de la tabla se vuelve a comprobar con el diagnóstico antes de aplicar.
 
 ## Las instrucciones cortas
 
@@ -311,10 +293,10 @@ En un proyecto adoptado, cualquiera de los dos agentes las entiende igual. Detal
 
 | Instrucción | Qué hace el agente |
 | --- | --- |
-| «Implementa FORJA en este proyecto» | Este protocolo (inicial, interrumpida o actualización) |
-| «Inicia <misión>» (p. ej. «Inicia el Sprint 2») | Lee AGENTS.md y el handoff, consulta cuotas, propone en OpenSpec si cambia el comportamiento, divide en bloques con archivos reservados, rellena «Misión activa» como coordinador y empieza o delega |
-| «Continúa la misión» | Lee «Misión activa» y la contrasta con Git (`git worktree list`, ramas, cambios sin confirmar). Comprueba cuota, autorización, reservas y permisos, verifica el punto de continuación y sigue desde ahí |
-| «Asume la coordinación» | Lo mismo, y además registra el relevo en «Coordinador vigente» y en el historial, sin que haya dos coordinadores a la vez. Respeta las reservas del anterior (liberación explícita) |
+| «Implementa FORJA en este proyecto» | Este protocolo |
+| «Inicia <misión>» | Lee AGENTS.md y el handoff, consulta cuotas, elige nivel ([ENGINEERING.md](ENGINEERING.md)), reserva archivos, rellena «Misión activa» como coordinador y empieza o delega |
+| «Continúa la misión» | Lee «Misión activa», la contrasta con Git, comprueba cuota, autorización, reservas y permisos y sigue desde el punto de continuación |
+| «Asume la coordinación» | Lo mismo, y registra el relevo sin que haya dos coordinadores. Respeta las reservas del anterior |
 
 ## Descubrimiento (instalación una vez por equipo)
 

@@ -1,9 +1,9 @@
 # Plantilla FORJA de openspec/config.yaml.
-# Solo para una INSTALACIÓN INICIAL (proyecto sin openspec/):
-# 1. Ejecutar en el proyecto: openspec init --tools claude,codex --language es --scope project
-# 2. Sustituir el config.yaml generado por este archivo y completar los {{…}}.
-# Si el proyecto ya tiene openspec/, NO se ejecuta init ni se sustituye nada: FORJA docs/ADOPTION.md §6.
-# Las reglas proceden de Reparto Bike 2 (comprobadas); las opciones comentadas son propuestas.
+# forja adopt la instala solo en un proyecto sin openspec/, tras preparar la carpeta con
+# openspec init --tools none. El agente completa después los {{…}}.
+# Si el proyecto ya tiene openspec/config.yaml, se conserva: el agente incorpora solo las reglas
+# que falten y no contradigan las suyas (FORJA docs/ADOPTION.md, paso «Aplicar y decidir»).
+# OpenSpec inyecta context y rules en cada forja change instructions: se mantienen breves.
 schema: spec-driven
 
 context: |
@@ -12,36 +12,31 @@ context: |
   Keep OpenSpec structural headings and SHALL/MUST keywords in English.
 
   Proyecto: {{nombre}}, {{qué hace en una frase}}.
-  Lee AGENTS.md antes de proponer cambios. Fuentes de verdad: {{alcance}} (qué y por qué),
-  OpenSpec (cambios), Git (implementación), {{QA}} (aceptación).
+  Lee AGENTS.md y docs/FORJA.md antes de proponer cambios: rigen reglas, autoridad y alcance.
   {{Glosario o reglas de dominio imprescindibles.}}
-  Lo desconocido es dato ausente, nunca un valor por defecto. No inventar reglas ni datos que
-  {{Producto}} no haya aprobado.
-  Colaboración: Claude Code y Codex tienen la misma responsabilidad; quien inicia la misión
-  coordina e integra en main con --no-ff, solo con autorización (FORJA docs/COLLABORATION.md y docs/GIT-WORKFLOW.md).
+  Lo desconocido es dato ausente, nunca un valor por defecto que parezca real. No se declara
+  validado nada que no se haya comprobado.
 
 rules:
   proposal:
-    - Citar el origen del cambio ({{historia, incidencia o decisión}}, con fecha).
-    - Separar decisiones confirmadas de propuestas pendientes de revisión.
+    - Citar el origen del cambio (encargo, historia, incidencia o decisión, con fecha).
+    - Separar lo comprobado de lo propuesto y de lo pendiente de decisión.
     - Indicar explícitamente qué queda fuera de alcance.
-    - Indicar el agente responsable de cada bloque y los archivos que reserva.
   design:
-    - Distinguir las decisiones técnicas de Desarrollo de las decisiones funcionales de Producto.
+    - Distinguir las decisiones técnicas de Desarrollo de las que corresponden a Producto o al responsable.
   tasks:
-    - Cada tarea termina con pruebas que la verifican.
+    - Cada tarea termina con la prueba o la comprobación que la verifica.
+    - "En una misión con cola, cada casilla termina en (forja: ID) y no se marca a mano: la marca forja change sync."
+    - Sin cola, tasks.md es la autoridad y el agente marca las casillas al verificarlas.
     - Nunca usar datos personales ni registros reales como fixtures.
-    - "Cerrar el cambio con evidencias en {{dónde}}, sin marcarlo aceptado: eso corresponde a {{QA}}."
+    - Cerrar el cambio con evidencias verificables, sin marcarlo aceptado; la aceptación corresponde a QA o al responsable.
 
 operations:
   apply:
     guidance:
-      - Trabajar en una rama de bloque propia; dos agentes nunca editan a la vez los mismos archivos.
+      - Trabajar en una rama propia; dos agentes nunca editan a la vez los mismos archivos.
+      - "No marcar a mano las casillas enlazadas con (forja: ID), aunque la guía genérica lo pida."
       - Si un criterio depende de un dato real, una prueba o una decisión ausente, dejarlo pendiente y nombrarlo.
   archive:
     guidance:
-      - Antes de archivar, comprobar que las evidencias reflejan el resultado real.
-
-# Propuestas sin comprobar (NensGo, 22/11/2026). Activar solo tras probarlas:
-#   - Tamaños S/M/L por riesgo; design.md solo en M y L.
-#   - review.md en la carpeta del cambio con hallazgos por gravedad.
+      - Archivar con forja change archive, tras comprobar que las evidencias reflejan el resultado real.

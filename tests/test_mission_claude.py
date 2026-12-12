@@ -274,7 +274,9 @@ class EtaTest(ClaudeFixture):
         low, high = eta["remaining_work_seconds"]
         self.assertEqual((round(low), round(high)), (1200, 2400))
         self.assertEqual(eta["confidence"], "baja")
-        self.assertTrue(any("Intervención humana" in reason for reason in eta["reasons"]))
+        self.assertTrue(any("Trabajo directo del coordinador" in reason and "H" in reason
+                            for reason in eta["reasons"]))
+        self.assertFalse(any("Intervención humana" in reason for reason in eta["reasons"]))
         self.assertTrue(any(line.startswith("Trabajo restante") for line in lines(eta)))
         self.store.cancel("C", "replanificada")
         with self.store.read() as conn:

@@ -183,6 +183,11 @@ def _handoff(store, args):
     _print_json(build_handoff(store, args.task))
 
 
+def _start(store, args):
+    started = store.start_manual(args.task)
+    print(f"Tarea {args.task} iniciada · {started}")
+
+
 def _complete(store, args):
     with store.read() as conn:
         task = task_row(conn, args.task)
@@ -347,6 +352,7 @@ def register_mission(subparsers):
     for name, description in (("pause", "pausar admisiones"), ("resume", "reanudar admisiones")):
         command(name, _set_paused, description).add_argument("--reason", required=True, metavar="TEXT")
     command("handoff", _handoff, "consultar las referencias de entrada", task=True)
+    command("start", _start, "registrar el inicio de una tarea manual lista (mide su duración)", task=True)
     command("complete", _complete, "cerrar una tarea manual", task=True).add_argument(
         "--evidence", action="append", default=[], metavar="PATH",
         help="ruta de una salida declarada, una opción por salida",

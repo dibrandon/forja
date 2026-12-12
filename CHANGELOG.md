@@ -1,5 +1,30 @@
 # Changelog
 
+## v0.6.0 · estable (12/12/2026)
+
+Ingeniería unificada (orden de Dirección del 12/12/2026): FORJA absorbe OpenSpec y pasa a ser el
+único sistema de ingeniería. [Notas de versión](docs/RELEASE-v0.6.0.md) ·
+[Ciclo de ingeniería](docs/ENGINEERING.md) · [Decisiones D-032–D-036](docs/DECISIONS.md)
+
+- **`forja change`**: `new`, `list`, `show`, `instructions`, `status`, `validate` (estricta),
+  `plan`, `sync` y `archive` sobre OpenSpec interno; `forja openspec --` como escape de
+  diagnóstico.
+- **`forja setup`**: instala o comprueba OpenSpec 2.2.0 fijado con lockfile en `FORJA_HOME`
+  (`npm ci --ignore-scripts`); telemetría y comprobación de actualizaciones desactivadas.
+- **Autoridad única del avance:** las casillas `(forja: ID)` de `tasks.md` se proyectan desde
+  SQLite con `sync`, sin desmarcar ni sobrescribir conflictos; `archive` exige validación, cola
+  terminada y casillas cerradas.
+- **`forja adopt`**: adopción, actualización y migración deterministas e idempotentes (nuevo,
+  proyecto con OpenSpec, proyecto con FORJA y OpenSpec); skill única `forja` para Claude Code y
+  Codex; las skills de OpenSpec solo se retiran si son idénticas a las generadas; los bloques
+  anteriores se preservan literalmente en `docs/FORJA.md`.
+- **Medición:** `forja mission start` y desglose del trabajo por clase (motor, ejecutores,
+  coordinador, persona, espera de cuota) en `status` y `report`.
+- **Normativa:** `docs/ENGINEERING.md` canónico, ADOPTION, MISSIONS y COLLABORATION
+  simplificados, `docs/ROADMAP.md`, D-032–D-035 (sustituye «OpenSpec no se modifica ni se
+  sustituye»), plantillas deterministas.
+- Las pruebas son herméticas respecto a la guarda de recursión (`tests/__init__.py`).
+
 ## v0.5.1 · estable (12/12/2026)
 
 - Dirección acepta el cierre de la retirada de DW Forge. Se cierra **DEF-09** con la

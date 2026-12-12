@@ -3,7 +3,22 @@
 `forja mission` registra tareas y dependencias en SQLite. El coordinador vigente (Claude,
 Codex o una persona) abre ciclos finitos con `run`, o los encadena con `drive`, que espera la
 renovación de cuota y se detiene ante cualquier decisión. Claude y Codex son ejecutores
-automáticos. La coordinación por archivos sigue disponible para misiones sin cola.
+automáticos. La coordinación por archivos sigue disponible para misiones sin cola. Cuándo hace
+falta una cola: [niveles de proporcionalidad](ENGINEERING.md#proporcionalidad).
+
+## Misión de un cambio
+
+La misión de un cambio usa **el mismo ID que el cambio**. Recorrido:
+
+1. `forja change plan N --base-sha SHA --write --output lote.json`: genera las tareas desde
+   `tasks.md` y enlaza las casillas. Ajusta ejecutores y salidas en el lote.
+2. `forja mission init N --manifest FILE` y `forja mission add N --file lote.json`.
+3. `forja mission run N` o `drive N`; las tareas manuales, con `start` y `complete`.
+4. `forja change sync N --write` al cerrar cada bloque, y confirma `tasks.md` en Git.
+5. `forja change archive N`, con la cola terminada.
+
+Las casillas enlazadas no se marcan a mano. Reglas de `plan`, `sync` y `archive`:
+[ENGINEERING.md](ENGINEERING.md#autoridad-por-tipo-de-información).
 
 ## Autoridad y configuración
 
@@ -77,9 +92,10 @@ revisado con el coordinador.
   Vertex o Foundry. El intento solo se da por bueno con subtipo `success`, sin error y con
   la sesión lanzada. El coste que informa Claude es una estimación a precio de lista, no un
   cargo con suscripción.
-- **Claude manual.** `agent: claude` con `executor: manual` sigue disponible para una
-  sesión abierta por una persona. Consulta `handoff ID TASK` y cierra con `complete`. Una
-  tarea de persona usa `agent: manual` y `executor: manual`.
+- **Trabajo manual.** `executor: manual` con `agent: claude` o `codex` es trabajo directo de
+  un agente (el coordinador o una sesión abierta por una persona). Consulta `handoff ID TASK`,
+  registra el inicio con `start ID TASK` y cierra con `complete`. Una tarea de persona usa
+  `agent: manual` y `executor: manual`.
 - **Admisión y política de recursos.** Antes de cada inicio de Codex o Claude, FORJA
   consulta Quota Monitor para ese proveedor. `quota_policy` agrupa reglas por proveedor:
   `stale_after_minutes`, `min_remaining_by_window` (por ID), `min_remaining_by_duration`
@@ -117,6 +133,7 @@ Usa `forja mission [--db PATH] <comando> ID …` desde el lanzador habitual.
 | `pause ID --reason TEXT` | Cierra nuevas admisiones y deja terminar los intentos ya admitidos. |
 | `resume ID --reason TEXT` | Levanta la pausa. El siguiente ciclo requiere otro `run`. |
 | `handoff ID TASK` | Consulta JSON versionado con referencias de las predecesoras directas completadas y su vigencia. |
+| `start ID TASK` | Registra el inicio de una tarea manual lista para medir su duración. Repetirlo devuelve el mismo inicio. |
 | `complete ID TASK [--evidence PATH]…` | Cierra una tarea manual lista con los insumos vigentes. Indica una opción por cada salida declarada, incluso durante una pausa. |
 | `resolve ID TASK --reason TEXT [--evidence PATH]…` | Recomprueba la causa de un bloqueo o registra la reconciliación de un efecto incierto y conserva el límite de intentos. |
 | `cancel ID TASK --reason TEXT [--evidence PATH]…` | Cancela una tarea pendiente, lista o bloqueada. Para un efecto incierto exige evidencia de reconciliación. Para un proceso incierto también exige acreditar el fin del árbol. |
@@ -148,8 +165,21 @@ de las tareas abiertas, plazas (`max_parallel`), esperas de cuota con la renovac
 tareas manuales pendientes. Muestran progreso, tiempo transcurrido, trabajo efectivo (unión de
 intentos), trabajo restante y espera como intervalos, ETA, confianza (alta, media o baja) y
 motivos. Sin histórico comparable, o con tareas sin camino de finalización, el ETA queda «no
-disponible». Las intervenciones humanas no se estiman y se excluyen del ETA. Se recalcula en
-cada consulta.
+disponible». El trabajo manual pendiente (coordinador directo o persona) no se estima y se
+excluye del ETA. Se recalcula en cada consulta.
+
+**Trabajo por clase** (D-035). `status` y `report` desglosan el trabajo efectivo:
+
+| Clase | Qué incluye |
+| --- | --- |
+| Motor | Tareas `shell` |
+| Ejecutores automáticos | Tareas `claude` y `codex` |
+| Coordinador directo | Tareas manuales con `agent` `claude` o `codex` |
+| Intervención humana | Tareas con `agent: manual` |
+| Espera de cuota | Tiempo desde un bloqueo por cuota hasta el siguiente cambio de estado |
+
+Una tarea manual cerrada sin `start` aparece como **no medida**: la duración no se infiere. El
+tiempo anterior a `start` (lectura, planificación) tampoco se mide.
 
 ## Abrir y continuar un ciclo
 

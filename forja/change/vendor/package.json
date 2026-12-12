@@ -1,0 +1,8 @@
+{
+  "name": "forja-openspec-runtime",
+  "private": true,
+  "description": "Dependencia interna de FORJA: versión fijada de OpenSpec (MIT). La instala forja setup.",
+  "dependencies": {
+    "@fission-ai/openspec": "2.2.0"
+  }
+}

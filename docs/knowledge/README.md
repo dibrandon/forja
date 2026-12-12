@@ -22,7 +22,8 @@ en una rama `docs/knowledge-<tema>` de FORJA, sin tocar ese otro proyecto. Cada 
 
 Nada se incorpora a la metodología, a AGENTS.md ni a las plantillas mientras esté en `PROPUESTA`
 o `EN PRUEBA`. Una entrada que cambia el comportamiento de una herramienta de FORJA pasa además
-por OpenSpec. Decisiones transversales: [../DECISIONS.md](../DECISIONS.md).
+por un cambio ([ciclo de ingeniería](../ENGINEERING.md)). Decisiones transversales:
+[../DECISIONS.md](../DECISIONS.md).
 
 ## Entradas
 
@@ -36,7 +37,7 @@ por OpenSpec. Decisiones transversales: [../DECISIONS.md](../DECISIONS.md).
 | K-003 | Cuota Codex | VALIDADA | FORJA, 06/12/2026 | `account/rateLimits/read` de Codex App Server devuelve la cuota actual sin crear sesiones; es mejor fuente que el último `rate_limits` de los JSONL, que puede tener horas |
 | K-004 | Windows | VALIDADA | FORJA, 06/12/2026 | La consola de Windows usa cp1252: los scripts Python que imprimen texto no ASCII fallan con `UnicodeEncodeError`. Ejecutar con `python -X utf8` (con `-I` se ignora `PYTHONIOENCODING`) |
 | K-005 | Windows | VALIDADA | RP2 | Vitest carga dos instancias si la ruta empieza por `d:\` en minúscula; usar `Set-Location 'D:\...'` |
-| K-006 | OpenSpec | VALIDADA | FORJA y RP2, 06/12/2026 | Las skills de OpenSpec son estándar; la curación de cada proyecto está en `openspec/config.yaml` y AGENTS.md. Regenerar skills con `openspec update`, no editarlas |
+| K-006 | OpenSpec | VALIDADA | FORJA y RP2, 06/12/2026 | Las skills de OpenSpec son estándar; la curación de cada proyecto está en `openspec/config.yaml` y AGENTS.md. Regenerar skills con `openspec update`, no editarlas. [Sustituida por D-032](../DECISIONS.md) y el [ciclo de ingeniería](../ENGINEERING.md) |
 | K-007 | Plugin Codex | PROPUESTA | Documento OpenSpec de NensGo, 22/11/2026 | No activar el *review gate* del plugin de Codex: puede encadenar revisiones y agotar límites |
 | K-008 | Statusline | EN PRUEBA | FORJA, 06/12/2026 | La extensión de VS Code de Claude Code (2.1.337) no ejecutó `statusLine` tras instalarla; pendiente de comprobar en la CLI interactiva. Desde D-010 la statusline es complementaria (K-012) |
 | K-009 | Trazabilidad | RESUELTA (D-018, 08/12/2026) | Enmienda Git, 06/12/2026 | Estándar para registrar agente autor, ejecutor y revisor, modelo y razonamiento por commit. No implementar hasta evaluar trailers, coautoría y metadatos (docs/GIT-WORKFLOW.md §7) |

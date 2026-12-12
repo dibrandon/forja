@@ -1,15 +1,24 @@
-# Prácticas OpenSpec recuperadas
+# Prácticas OpenSpec recuperadas (histórico)
+
+**Documento histórico.** La forma de trabajar vigente está en [ENGINEERING.md](ENGINEERING.md).
+Se conserva porque estas prácticas son la base de `openspec/config.yaml`.
 
 Análisis de solo lectura del 06/12/2026 sobre Reparto Bike 2 (RP2,
 `D:\dev\nuevo-reparto-v2\reparto-bike-2`) y el documento «Flujo de trabajo con OpenSpec»
-(NensGo, 22/11/2026, propuesta pendiente de confirmación). OpenSpec es nuestra herramienta de
-especificaciones; no se modifica ni se sustituye.
+(NensGo, 22/11/2026, propuesta pendiente de confirmación).
 
-## Qué está comprobado
+> **Sustituido por [D-032](DECISIONS.md) (12/12/2026).** Este documento decía: «OpenSpec es
+> nuestra herramienta de especificaciones; no se modifica ni se sustituye». Ahora FORJA es el
+> único sistema de ingeniería y OpenSpec es un componente interno que FORJA gestiona.
+
+## Qué estaba comprobado (06/12/2026)
+
+Los comandos `openspec` y las skills que aparecen aquí describen cómo se trabajaba entonces. Hoy
+se usa `forja change`, `forja adopt` y la skill `forja`.
 
 | Práctica | Evidencia |
 | --- | --- |
-| `openspec init` con skills para Claude Code (`.claude/skills`) y Codex (`.agents/skills`) | RP2; las skills de OpenSpec 2.2.0 son idénticas byte a byte a las generadas hoy en FORJA |
+| `openspec init` con skills para Claude Code (`.claude/skills`) y Codex (`.agents/skills`) | RP2; las skills de OpenSpec 2.2.0 eran idénticas byte a byte a las generadas en FORJA. **Ya no se hace** |
 | La curación vive en `openspec/config.yaml`: `context` del proyecto, `rules` por artefacto y `operations` de apply/archive | RP2 `openspec/config.yaml` |
 | Artefactos en español con encabezados estructurales y SHALL/MUST en inglés | RP2, 15 cambios |
 | Ciclo propose → apply → archive, con archivo fechado (`archive/AAAA-MM-DD-nombre`) | RP2: 13 cambios archivados entre 02/12 y 06/12 |
@@ -20,7 +29,7 @@ especificaciones; no se modifica ni se sustituye.
 | Antes de archivar, la evidencia refleja el resultado real | regla de RP2, cierre de `operativa-0512` |
 | Cada agente en su rama de bloque; si falta un dato, criterio pendiente con nombre | `operations.apply` de RP2 |
 
-## Qué es solo propuesta (no comprobado)
+## Qué era solo propuesta (no comprobado)
 
 Del documento de NensGo, sin piloto completado:
 
@@ -32,9 +41,10 @@ Del documento de NensGo, sin piloto completado:
 - `CLAUDE.md` con la línea `@AGENTS.md` (RP2 usa un enlace en texto que pide leer AGENTS.md).
 - Traspaso de «una línea»: indicar solo el nombre del cambio al otro agente.
 
-Se incorporan a la plantilla como opciones comentadas, no como reglas.
+Se incorporaron a la plantilla como opciones comentadas, no como reglas. La proporcionalidad
+vigente son los [tres niveles](ENGINEERING.md#proporcionalidad).
 
-## Qué se ha retirado al generalizar
+## Qué se retiró al generalizar
 
 Referencias a Jira `REP`, Confluence `REPARTO`, NACEX, reglas R1–R10, glosario de expediciones,
 PDF reales y roles propios de RP2. Quedan los principios que las motivaban: citar el origen, no

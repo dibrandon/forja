@@ -1,42 +1,50 @@
 # FORJA en {{PROYECTO}}
 
-<!-- Registro de adopción de FORJA. Lo crea y lo actualiza el protocolo
-     D:\dev\forja\docs\ADOPTION.md. Con una adopción registrada en la tabla, una nueva petición de adopción es
-     una comprobación y actualización, no una reinstalación. Una versión «candidata» no es una
-     adopción validada. No copia la metodología: solo lo propio de este proyecto. -->
+<!-- Registro de FORJA en el proyecto. Lo crea forja adopt y lo completa el agente según
+     D:\dev\forja\docs\ADOPTION.md: un dato que no se conoce queda como «PENDIENTE: …», nunca con
+     un valor que parezca real. Los bloques agents y claude de AGENTS.md y CLAUDE.md son plantilla
+     de FORJA y remiten aquí para los datos del proyecto. El bloque version lo gestiona
+     forja adopt. Una versión «candidata» no es una adopción validada. -->
+
+<!-- forja:start version · lo gestiona forja adopt; no editar a mano -->
+- Versión de FORJA: {{VERSION}}
+- Commit de FORJA: {{SHA}}
+- Registrada: {{FECHA}}
+<!-- forja:end version -->
 
 | Campo | Valor |
 | --- | --- |
-| Versión de FORJA | {{git describe de FORJA, p. ej. v0.3.0}} · rama {{main}} · estado {{adoptada / candidata (base, validación pendiente)}} |
-| Adoptada | {{DD/MM/AAAA}} por {{Claude Code / Codex}} |
+| Estado de la adopción | {{adoptada o candidata (base y validación pendiente)}} |
 | Ruta de FORJA | `D:\dev\forja` (Git Bash: `/d/dev/forja`) |
-| Responsable | {{nombre}} · identidad Git `{{user.name <user.email>}}` |
-| OpenSpec | {{versión}} · {{inicializado en la adopción / ya existía}} |
-| Handoff y misión activa | {{docs/HANDOFF.md}} |
-| Coordinación (briefs, revisiones) | {{docs/coordination/}} |
-| Verificación del proyecto | {{comando}} |
-| Permisos de los agentes | {{capacidad Git por superficie (Codex VS Code / plugin / `codex exec`, Claude Code); reglas o perfiles de proyecto instalados y su restauración, o «contingencia de GIT-WORKFLOW §8»}} |
+| Responsable | {{nombre del responsable e identidad Git (user.name <user.email>)}} |
+| OpenSpec | {{OPENSPEC}} |
+| Handoff y misión activa | {{HANDOFF}} |
+| Coordinación (briefs, revisiones) | {{COORDINACION}} |
+| Reserva de cuota de QA de Codex | {{porcentaje reservado y política de cuota propia, si existe}} |
+| Verificación del proyecto | {{comando de verificación completa antes de cada commit}} |
+| Permisos de los agentes | {{capacidad Git por superficie y reglas o perfiles instalados, o «contingencia de GIT-WORKFLOW §8»}} |
 
 ## Particularidades del proyecto
 
 <!-- Reglas propias que prevalecen sobre FORJA o la complementan: dominio, publicación, cuota,
-     datos prohibidos, responsabilidades particulares (p. ej., quién escribe en Jira). La
-     integración la hace el coordinador vigente (FORJA D-014), salvo desviación registrada. -->
+     datos prohibidos, responsabilidades particulares (p. ej., quién escribe en Jira),
+     herramientas propias de cada agente. La integración la hace el coordinador vigente
+     (FORJA D-014), salvo desviación registrada. -->
 
-- {{…}}
+- {{reglas propias del proyecto, o «ninguna»}}
 
 ## Desviaciones respecto a FORJA
 
 | Aspecto | FORJA | Proyecto | Resolución |
 | --- | --- | --- | --- |
-| {{…}} | {{…}} | {{…}} | {{se conserva lo del proyecto / pendiente del responsable}} |
+| {{aspecto, o «ninguna»}} | — | — | — |
 
 ## Pendiente
 
-- {{dato, decisión o comprobación que falta, con su motivo}}
+- Completar los datos marcados como PENDIENTE en este archivo.
 
 ## Historial
 
 | Fecha | Versión de FORJA | Agente | Acción | Rama |
 | --- | --- | --- | --- | --- |
-| {{DD/MM/AAAA}} | {{v…}} | {{agente}} | {{Adopción inicial / Comprobación sin cambios / Actualización desde v…}} | {{chore/forja-adoption}} |
+| {{FECHA}} | {{VERSION}} | {{agente que adopta}} | {{ACCION}} | {{RAMA}} |
