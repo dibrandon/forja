@@ -14,7 +14,7 @@ from unittest.mock import patch
 from uuid import uuid4
 
 
-SOURCE = Path(__file__).resolve().parents[1] / "openspec" / "changes" / "estabilizacion-v050" / "validation"
+SOURCE = Path(__file__).resolve().parents[1] / "openspec" / "changes" / "archive" / "2026-12-12-estabilizacion-v050" / "validation"
 SPEC = importlib.util.spec_from_file_location("a1_trace", SOURCE / "a1_trace.py")
 trace = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(trace)

@@ -97,9 +97,10 @@ Git: FORJA `docs/GIT-WORKFLOW.md`.
   razones en OpenSpec o en el commit; criterios externos literales en la carpeta de coordinación,
   si las reglas de acceso lo permiten). Las memorias de los agentes y el chat no son fuente de
   verdad.
-- **Delegación:** Claude delega en Codex (plugin `codex` o `codex exec`, con modelo y esfuerzo
-  explícitos). Codex no lanza a Claude: deja el brief y «Misión activa» al día, y el responsable
-  abre la sesión del otro agente.
+- **Delegación:** cada agente lanza al otro mediante la cola de FORJA (`forja mission`,
+  ejecutores `codex` y `claude`, con modelo explícito y concesión por ciclo). Claude puede usar
+  además el plugin `codex` o `codex exec`. El relevo de coordinación se registra con
+  `forja mission coordinator` y en «Misión activa», sin intermediación de Dirección.
 - **Coordinación y evidencias:** encargos con la plantilla de brief ({{docs/coordination/}}).
   Revisiones cruzadas en una ronda acotada, con gravedad y prueba de cada hallazgo. Evidencias:
   {{dónde}}.

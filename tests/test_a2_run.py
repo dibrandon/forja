@@ -15,7 +15,7 @@ from forja.cli import main as mission_cli
 from forja.mission import process
 
 
-SOURCE = (Path(__file__).resolve().parents[1] / "openspec" / "changes" / "estabilizacion-v050"
+SOURCE = (Path(__file__).resolve().parents[1] / "openspec" / "changes" / "archive" / "2026-12-12-estabilizacion-v050"
           / "validation" / "a2_run.py")
 SPEC = importlib.util.spec_from_file_location("a2_run", SOURCE)
 kit = importlib.util.module_from_spec(SPEC)

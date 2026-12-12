@@ -150,6 +150,13 @@ class ClaudeUsageTest(unittest.TestCase):
         self.assertEqual(obs.source, "claude-statusline")
         self.assertTrue(any("sin conexión" in n for n in obs.notes))
 
+    def test_read_only_cache_never_starts_claude(self):
+        from forja.quota import service
+        with mock.patch.object(service, "_writable", return_value=False):
+            obs = self.collect()
+        self.assertEqual(self.calls(), [])
+        self.assertTrue(any("solo lectura" in n for n in obs.notes))
+
     def test_newer_statusline_wins(self):
         from forja.quota import claude_statusline
         now = int(time.time())

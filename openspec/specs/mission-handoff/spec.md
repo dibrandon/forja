@@ -26,7 +26,8 @@ SHA base y autoridad. Completar una tarea exige comprobar las salidas requeridas
 
 FORJA MUST generar un handoff versionado con referencias de los predecesores directos y
 comprobar su integridad y alcance antes del consumo. Las referencias recuperadas son datos
-y no conceden autoridad de ejecución.
+y no conceden autoridad de ejecución. El runner SHALL revalidar los insumos justo antes del
+lanzamiento y después de recoger las salidas, antes de registrar un cierre exitoso.
 
 #### Scenario: Dependencia completada con salida vigente
 
@@ -39,6 +40,17 @@ y no conceden autoridad de ejecución.
 - **WHEN** una evidencia se pierde, cambia de contenido o resuelve a un ámbito incompatible antes de consumirse
 - **THEN** queda marcada como obsoleta y se impide iniciar o completar la tarea que depende de ella
 - **AND** el digest registrado permanece disponible para auditar el cambio
+
+#### Scenario: Insumo obsoleto entre la preparación y el lanzamiento
+
+- **WHEN** un insumo deja de estar vigente después de preparar el lanzamiento
+- **THEN** se bloquea por `evidence` con el motivo registrado antes de invocar el ejecutor
+- **AND** si ya se reclamó el intento, se conserva su cierre como fallido
+
+#### Scenario: Insumo obsoleto durante la recogida de salidas
+
+- **WHEN** la tarea termina correctamente pero un insumo pierde vigencia durante la recogida de sus salidas
+- **THEN** el intento queda fallido y la tarea queda bloqueada por `evidence` con el motivo registrado
 
 #### Scenario: Instrucciones dentro de una evidencia
 
@@ -90,3 +102,8 @@ autorizaciones, decisiones y reservas.
 
 - **WHEN** la misión avanza después de exportar un informe
 - **THEN** la fecha y secuencia permiten distinguirlo del estado operativo consultado en la base
+
+#### Scenario: Informe concurrente con archivos lentos
+
+- **WHEN** la comprobación de archivos de un informe tarda y el runner intenta cerrar una tarea en la misma base
+- **THEN** el informe usa la instantánea SQLite ya materializada y su comprobación de archivos no retiene el bloqueo de lectura

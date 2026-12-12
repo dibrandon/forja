@@ -7,9 +7,11 @@ conversaciones previas: si algo no está aquí o en `docs/`, no está decidido.
 
 Sistema común para el desarrollo asistido por Claude Code y Codex. Reúne herramientas
 deterministas, metodología de colaboración y conocimiento transversal, trasladables a cualquier
-proyecto. Orquesta la ejecución local de cada misión mediante una cola SQLite y ciclos finitos
-iniciados por un operador autorizado. Usa los agentes existentes y crece solo cuando aparece
-una necesidad real. [D-021](docs/DECISIONS.md) · [Guía de misiones](docs/MISSIONS.md)
+proyecto. Orquesta la ejecución local de cada misión mediante una cola SQLite y ciclos finitos, con
+Codex y Claude como ejecutores automáticos y coordinadores intercambiables. Está liberado para
+trabajo real: cuando Dirección invoca FORJA en un proyecto, esa invocación autoriza usarlo dentro
+del encargo, sin pilotos. Crece solo ante necesidades reales.
+[D-021–D-029](docs/DECISIONS.md) · [Guía de misiones](docs/MISSIONS.md) · [Backlog](docs/BACKLOG.md)
 
 ## Fuentes de verdad
 
@@ -33,13 +35,15 @@ una necesidad real. [D-021](docs/DECISIONS.md) · [Guía de misiones](docs/MISSI
 6. FORJA no modifica otros proyectos. Las mejoras descubiertas en ellos se proponen en `docs/knowledge/`.
 7. Git según [docs/GIT-WORKFLOW.md](docs/GIT-WORKFLOW.md): identidad del responsable, rama propia,
    `merge --no-ff`, commits con Context/Changes/Validation/Notes, sin rebase, squash ni force push.
-8. La orquestación y la cola locales se limitan a una misión por base y a ciclos finitos.
-   Fuera de alcance: gestión centralizada de proyectos, dashboard, router inteligente,
-   mensajería, analítica avanzada, cloud, despliegues, agentes adicionales, ejecución residente
-   y automatización del lanzamiento de Claude (D-009/D-013).
+8. La orquestación se limita a una misión por base y a ciclos finitos (`run`, o `drive` con
+   plazo). Un intento de FORJA no abre ciclos. Producción solo si la misión la contempla (D-022).
+   Fuera de alcance (backlog): gestión centralizada de proyectos, paneles, router inteligente,
+   mensajería, analítica avanzada, servicios residentes y agentes adicionales.
 9. Autoridad ([COLLABORATION](docs/COLLABORATION.md) §1 y §5): un único coordinador vigente por
-   misión. Solo se publica con autorización de Dirección; Codex tiene preferencia para ejecutarla.
-   Una credencial, una regla persistente o una aprobación de interfaz no son autorización.
+   misión, registrado con `forja mission coordinator` y en «Misión activa»; el relevo entre
+   agentes no necesita a Dirección. Solo se publica con autorización de Dirección. Una
+   credencial, una regla persistente o una aprobación de interfaz no son autorización.
+   Nunca `--dangerously-skip-permissions`, `bypassPermissions` ni APIs de pago.
 10. «Misión activa» rige alcance, autorizaciones, decisiones, bloques y reservas. SQLite rige
     los estados de las tareas e intentos de la cola. Una reserva solo se libera con anotación
     explícita en «Misión activa». La pausa, la falta de cuota y el cierre de una tarea en SQLite
@@ -54,6 +58,8 @@ python -X utf8 -m unittest discover -s tests -t .   # pruebas (biblioteca están
 bin/forja quota status                              # Git Bash;  bin\forja.cmd en PowerShell
 bin/forja quota check codex                         # 0 sí · 1 insuficiente · 2 desconocido
 bin/forja quota doctor
+bin/forja mission status ID                         # estado, coordinador y ETA
+bin/forja mission drive ID --allow-codex all --allow-claude all   # ciclos con espera de cuota
 openspec validate --all --strict                    # OpenSpec 2.2.0
 ```
 
@@ -75,6 +81,7 @@ handoffs/         Continuidad del desarrollo de FORJA entre agentes
 
 1. Leer «Misión activa» (archivo de misión en `handoffs/`), contrastarla con Git y ejecutar `forja quota status`.
 2. Si cambia el comportamiento de una herramienta, proponerlo en OpenSpec (`openspec-propose`).
+   Proporcionalidad: una tarea sencilla no necesita la ceremonia de una misión compleja.
 3. Rama propia; si trabajan los dos agentes, worktrees y archivos reservados (docs/COLLABORATION.md).
 4. Pruebas en verde antes de cada commit; evidencia real en Validation.
 5. Integración con `--no-ff` cuando esté autorizada; actualizar el handoff al cerrar.

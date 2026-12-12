@@ -13,7 +13,7 @@ from pathlib import Path
 import sqlite3
 from sys import float_info
 
-from . import MissionError
+from . import MissionError, claude
 from .db import (
     append_event,
     json_object,
@@ -25,7 +25,10 @@ from .db import (
 )
 
 
-_AGENT_EXECUTOR = {"claude": "manual", "manual": "manual", "codex": "codex", "shell": "shell"}
+_AGENT_EXECUTORS = {
+    "claude": ("manual", "claude"), "manual": ("manual",), "codex": ("codex",), "shell": ("shell",),
+}
+AGENT_EXECUTORS = ("codex", "claude")  # ejecutores con agente, concesión y admisión por cuota
 
 
 @dataclass(frozen=True)
@@ -85,8 +88,12 @@ def _task_config(value: object, executor: str, scope: Path) -> str:
         "manual": set(),
         "shell": common | {"argv"},
         "codex": common | {"executable", "brief", "model", "effort"},
+        "claude": common | {"executable", "brief", "model"},
     }[executor]
-    if not isinstance(value, dict) or not required <= value.keys() <= required | {"outputs"}:
+    optional = {"outputs"}
+    if executor == "claude":
+        optional |= {"effort", "permission_mode", "tools", "allowed_tools", "max_budget_usd"}
+    if not isinstance(value, dict) or not required <= value.keys() <= required | optional:
         raise MissionError(f"Campos de configuración inválidos para {executor}")
 
     config = value.copy()
@@ -115,6 +122,14 @@ def _task_config(value: object, executor: str, scope: Path) -> str:
             executable=_executable(config["executable"]), brief=_relative(brief, scope),
             model=_text(config["model"], "model"), effort=_text(config["effort"], "effort"),
         )
+    if executor == "claude":
+        brief = _text(config["brief"], "brief")
+        if not local_path(brief, root=scope).is_file():
+            raise MissionError("brief debe referenciar un archivo de la misión")
+        config = claude.validate_config(config)
+        if config["executable"] != "auto":
+            config["executable"] = _executable(config["executable"])
+        config["brief"] = _relative(brief, scope)
     config["outputs"] = _outputs(config.get("outputs", []), scope, write_root)
     return json_object(config, "config")
 
@@ -126,10 +141,10 @@ def _parse_task(raw: object, scope: Path) -> _Task:
         raise MissionError("Campos de tarea inválidos")
     task_id = validate_id(raw["id"], "id de tarea")
     agent, executor = raw["agent"], raw["executor"]
-    if not isinstance(agent, str) or agent not in _AGENT_EXECUTOR or _AGENT_EXECUTOR[agent] != executor:
+    if not isinstance(agent, str) or executor not in _AGENT_EXECUTORS.get(agent, ()):
         raise MissionError(f"{task_id}: asignación de agente y ejecutor inválida")
-    if executor == "codex" and task_id == "all":
-        raise MissionError("El ID all está reservado para la concesión global de Codex")
+    if executor in AGENT_EXECUTORS and task_id == "all":
+        raise MissionError(f"El ID all está reservado para la concesión global de {executor}")
     priority = raw.get("priority", 0)
     attempts = raw.get("max_attempts", 1)
     idempotent = raw.get("idempotent", False)

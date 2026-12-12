@@ -1,17 +1,19 @@
 """Comandos de misión sobre el almacén, el runner y las vistas de FORJA."""
 
+from datetime import datetime
 import json
 from pathlib import Path
 import sqlite3
 import sys
 
-from . import MissionError, codex, process, quota, shell
+from . import MissionError, claude, codex, eta, process, quota, shell
 from .db import init_mission, local_path, private_directory, read_mission, validate_id
 from .evidence import collect_outputs
 from .handoff import build_handoff, verified_input_ids
 from .plan import add_tasks
 from .report import mission_report
-from .runner import run_mission
+from .drive import drive_mission
+from .runner import PROFILES, nested_attempt, run_mission
 from .state import task_row
 from .store import MissionStore, unmet_dependencies
 
@@ -22,6 +24,7 @@ _RUN_MESSAGES = (
     "Hay un bloqueo persistente",
     "Queda trabajo en espera",
     "La base ya tiene un runner activo",
+    "Plazo máximo de drive alcanzado",
 )
 _OPERATOR = "forja:operador"
 
@@ -76,13 +79,18 @@ def _status_document(conn):
             elif mission["paused"]:
                 task["waiting"] = "paused"
         tasks.append(task)
+    row = conn.execute(
+        "SELECT data_json FROM event WHERE kind = 'coordinator_set' ORDER BY seq DESC LIMIT 1"
+    ).fetchone()
     return {
-        "schema": "forja.mission-status/1",
+        "schema": "forja.mission-status/2",
         "mission_id": mission["id"],
         "base_sha": mission["base_sha"],
         "paused": bool(mission["paused"]),
+        "coordinator": None if row is None else json.loads(row[0]).get("agent"),
         "event_seq": conn.execute("SELECT COALESCE(MAX(seq), 0) FROM event").fetchone()[0],
         "tasks": tasks,
+        "eta": eta.estimate(conn),
     }
 
 
@@ -93,7 +101,11 @@ def _status(store, args):
         _print_json(status)
         return
     admission = "pausada" if status["paused"] else "activa"
-    print(f"Misión {store.mission_id} · admisión {admission} · evento {status['event_seq']}")
+    coordinator = status["coordinator"] or "sin registrar"
+    print(f"Misión {store.mission_id} · admisión {admission} · coordinador {coordinator}"
+          f" · evento {status['event_seq']}")
+    for line in eta.lines(status["eta"]):
+        print(line)
     for task in status["tasks"]:
         details = []
         if task["block_reason"] is not None:
@@ -108,13 +120,57 @@ def _status(store, args):
         print(" · ".join([f"{task['id']} {task['state']}", *details]))
 
 
+def _grants(values, option):
+    if "all" in values and values != ["all"]:
+        raise MissionError(f"Usa {option} all por sí solo o indica IDs de tarea")
+    return "all" if values == ["all"] else values
+
+
 def _run(store, args):
-    grants = args.allow_codex
-    if "all" in grants and grants != ["all"]:
-        raise MissionError("Usa --allow-codex all por sí solo o indica IDs de tarea")
-    code = run_mission(store, allow_codex="all" if grants == ["all"] else grants)
+    code = run_mission(store, allow_codex=_grants(args.allow_codex, "--allow-codex"),
+                       allow_claude=_grants(args.allow_claude, "--allow-claude"))
     print(f"Misión {store.mission_id} · {_RUN_MESSAGES[code]}")
     return code
+
+
+def _drive(store, args):
+    if nested_attempt():
+        raise MissionError("Un intento de FORJA no puede abrir ciclos de misión")
+
+    def verify_quota(blocked):
+        # drive solo levanta esperas de cuota: cualquier otra causa queda para el operador.
+        if blocked.task["block_reason"] != "quota":
+            raise MissionError(f"La causa actual es {blocked.task['block_reason']}, no quota")
+        return _verify_block(store, blocked)
+
+    def resolve_quota(task_id):
+        store.resolve(task_id, "Reintento de admisión tras la renovación de cuota (drive)",
+                      prove_end=process.prove_end, verify=verify_quota)
+
+    def log(message):
+        print(f"{datetime.now().strftime('%d/%m %H:%M:%S')} · {message}", flush=True)
+
+    code = drive_mission(
+        store, run=run_mission, resolve_quota=resolve_quota, log=log,
+        allow_codex=_grants(args.allow_codex, "--allow-codex"),
+        allow_claude=_grants(args.allow_claude, "--allow-claude"),
+        max_hours=args.max_hours, poll_seconds=args.poll_seconds,
+    )
+    print(f"Misión {store.mission_id} · {_RUN_MESSAGES[code]}")
+    return code
+
+
+def _coordinator(store, args):
+    if args.set is None:
+        agent, revision = store.coordinator(revision=True)
+        print(f"Coordinador vigente: {agent or 'sin registrar'} · revisión {revision}")
+        return 0
+    if not args.reason:
+        raise MissionError("Asumir o transferir la coordinación requiere --reason")
+    expected = None if args.previous in (None, "none") else args.previous
+    store.set_coordinator(args.set, args.reason, expected=expected, expected_revision=args.revision)
+    print(f"Coordinador vigente: {args.set}")
+    return 0
 
 
 def _set_paused(store, args):
@@ -163,8 +219,8 @@ def _reconciliation_evidence(store, args):
     return collect_outputs(mission, task, authority=_OPERATOR)
 
 
-def _check_quota(mission):
-    decision = quota.admit("codex", json.loads(mission["quota_policy_json"]))
+def _check_quota(mission, provider="codex", priority=0):
+    decision = quota.admit(provider, json.loads(mission["quota_policy_json"]), priority=priority)
     if decision["code"] != 0:
         raise MissionError(f"Cuota: {decision['reason']}")
     return decision
@@ -193,15 +249,16 @@ def _verify_block(store, blocked):
 
     config = json.loads(task["config_json"])
     scope = Path(mission["scope_root"])
+    module = PROFILES.get(task["executor"])
     if cause == "quota":
-        _check_quota(mission)
+        _check_quota(mission, task["executor"] if module else "codex", task["priority"])
     elif cause == "profile":
-        decision = _check_quota(mission)
-        profile = codex.qualify(config, scope)
-        codex.prepare(config, scope, handoff, qualification=profile, quota=decision)
+        decision = _check_quota(mission, task["executor"], task["priority"])
+        profile = module.qualify(config, scope)
+        module.prepare(config, scope, handoff, qualification=profile, quota=decision)
     elif cause == "scope":
-        if task["executor"] == "codex":
-            codex.qualify(config, scope)
+        if module is not None:
+            module.qualify(config, scope)
         else:
             shell.prepare(config, scope)
     elif cause == "supervisor":
@@ -269,10 +326,24 @@ def register_mission(subparsers):
     command("init", _init, "registrar la misión").add_argument("--manifest", required=True, metavar="FILE")
     command("add", _add, "registrar un lote de tareas").add_argument("--file", required=True, metavar="FILE")
     command("status", _status, "consultar estado y causas de espera").add_argument("--json", action="store_true")
-    command("run", _run, "ejecutar un ciclo finito").add_argument(
-        "--allow-codex", action="append", default=[], metavar="TASK",
-        help="conceder un intento a la tarea indicada, o usar all para todas las tareas Codex",
-    )
+    for name, handler, text in (("run", _run, "ejecutar un ciclo finito"),
+                                ("drive", _drive, "encadenar ciclos finitos con espera por cuota")):
+        parser = command(name, handler, text)
+        for agent in ("codex", "claude"):
+            parser.add_argument(
+                f"--allow-{agent}", action="append", default=[], metavar="TASK",
+                help=f"conceder un intento por ciclo a la tarea indicada, o all para todas las de {agent}",
+            )
+        if name == "drive":
+            parser.add_argument("--max-hours", type=float, default=12.0, metavar="H")
+            parser.add_argument("--poll-seconds", type=int, default=600, metavar="S")
+    coordination = command("coordinator", _coordinator, "consultar, asumir o transferir la coordinación")
+    coordination.add_argument("--set", choices=("claude", "codex", "direccion"), metavar="AGENT")
+    coordination.add_argument("--from", dest="previous", metavar="AGENT",
+                              help="coordinador vigente que se releva (none si no hay)")
+    coordination.add_argument("--reason", metavar="TEXT")
+    coordination.add_argument("--revision", type=int, metavar="N",
+                              help="revisión leída al consultar; rechaza el relevo si cambió")
     for name, description in (("pause", "pausar admisiones"), ("resume", "reanudar admisiones")):
         command(name, _set_paused, description).add_argument("--reason", required=True, metavar="TEXT")
     command("handoff", _handoff, "consultar las referencias de entrada", task=True)

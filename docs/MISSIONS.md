@@ -1,8 +1,9 @@
 # Misiones locales de FORJA
 
-`forja mission` registra tareas y dependencias en SQLite. Un operador autorizado abre cada
-ciclo de ejecución y FORJA lo drena antes de devolver el control. La coordinación por
-archivos sigue disponible para las misiones que prescindan de la cola.
+`forja mission` registra tareas y dependencias en SQLite. El coordinador vigente (Claude,
+Codex o una persona) abre ciclos finitos con `run`, o los encadena con `drive`, que espera la
+renovación de cuota y se detiene ante cualquier decisión. Claude y Codex son ejecutores
+automáticos. La coordinación por archivos sigue disponible para misiones sin cola.
 
 ## Autoridad y configuración
 
@@ -59,25 +60,47 @@ revisado con el coordinador.
   por sí solo para conceder uno por cada tarea Codex registrada. El ID `all` se reserva
   para ese selector y se rechaza en el alta de tareas Codex. Cada reintento necesita
   otra concesión explícita. Las concesiones caducan al terminar el ciclo.
-- **Admisión.** Antes de cada inicio Codex, FORJA consulta Quota Monitor y aplica su
-  veredicto con la reserva protegida. En la configuración general la reserva Codex
-  predeterminada es del 10 % (QA). En `quota_policy.codex` puedes endurecer la
-  frescura con `stale_after_minutes` y fijar porcentajes restantes mínimos en
-  `min_remaining_by_window` (por ID) o `min_remaining_by_duration` (minutos como
-  claves de texto). Para exigir el mínimo semanal del 30 % de la misión de unificación,
-  usa `"quota_policy": {"codex": {"weekly": 30}}` en el manifiesto. La configuración
-  de misión aplica dentro de esa base. Una observación insuficiente, ausente, antigua
-  o inválida deja `blocked/quota` sin consumir intento. Los informes enlazan las
-  observaciones de admisión con sus intentos o bloqueos. Los contadores de tokens se
-  registran como uso observado. [Quota Monitor](QUOTA-MONITOR.md)
-- **Claude.** Usa `agent: claude` y `executor: manual`. El responsable abre la sesión
-  y coordina mediante el brief y «Misión activa» (D-009/D-013). Antes de empezar,
-  comprueba autoridad, `forja quota check claude` y las ventanas observadas frente
-  a la reserva de la misión en `forja quota status`. El mínimo semanal excepcional
-  del 3 % de la unificación solo se aplica mientras la autorización esté vigente.
-  La espera manual deja libres los slots. Consulta `handoff ID TASK` antes de trabajar
-  y ejecuta `complete` con las salidas declaradas cuando la tarea esté lista. Una
+- **Claude automático.** Usa `agent: claude` y `executor: claude` (D-023). `config` lleva
+  `cwd`, `write_root`, `timeout`, `brief`, `model` y `executable` (ruta absoluta del
+  `claude.exe` nativo o `auto`, que usa `FORJA_CLAUDE_BIN`, el PATH o la extensión de VS
+  Code más reciente). Opcionales: `effort` (`low`…`max`), `permission_mode`
+  (`acceptEdits` por defecto, `dontAsk` o `plan`), `tools` (por defecto
+  `Read, Glob, Grep, Edit, Write`), `allowed_tools` y `max_budget_usd`. FORJA lanza
+  `claude -p --output-format json --restricted --strict-mcp-config --permission-prompts none`
+  con `--session-id` propio y el brief más el handoff por stdin. Lo que pediría permiso se
+  deniega. `Bash` o `PowerShell` en `allowed_tools` exigen un patrón acotado, por ejemplo
+  `Bash(git diff *)`. Claude Code aprueba por sí mismo los comandos de solo lectura.
+  `run ID --allow-claude TASK|all` concede un intento por ciclo, igual que `--allow-codex`.
+- **Facturación de Claude.** Antes de cada lanzamiento FORJA exige `claude auth status`
+  con `authMethod: claude.ai`, proveedor `firstParty` y un plan de suscripción. Se niega a
+  lanzar si existen `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN` o variables de Bedrock,
+  Vertex o Foundry. El intento solo se da por bueno con subtipo `success`, sin error y con
+  la sesión lanzada. El coste que informa Claude es una estimación a precio de lista, no un
+  cargo con suscripción.
+- **Claude manual.** `agent: claude` con `executor: manual` sigue disponible para una
+  sesión abierta por una persona. Consulta `handoff ID TASK` y cierra con `complete`. Una
   tarea de persona usa `agent: manual` y `executor: manual`.
+- **Admisión y política de recursos.** Antes de cada inicio de Codex o Claude, FORJA
+  consulta Quota Monitor para ese proveedor. `quota_policy` agrupa reglas por proveedor:
+  `stale_after_minutes`, `min_remaining_by_window` (por ID), `min_remaining_by_duration`
+  (minutos como claves de texto), `weekly`, `reserve_percent` (reserva de la misión, que
+  sustituye a la general: 10 % para Codex y 0 % para Claude por defecto) y
+  `reserve_priority` (las tareas con esa prioridad o más pueden usar la reserva). Ejemplo:
+  `"quota_policy": {"codex": {"reserve_percent": 5}, "claude": {"reserve_percent": 15,
+  "reserve_priority": 100}}`. Una observación insuficiente, antigua o inválida bloquea
+  **solo esa tarea** (`blocked/quota`) sin consumir intento; las demás siguen. Una tarea
+  bloqueada en un ciclo espera a uno nuevo. [Quota Monitor](QUOTA-MONITOR.md)
+- **Coordinación.** `coordinator ID` muestra el coordinador vigente y su revisión.
+  `coordinator ID --set AGENTE --from VIGENTE --revision N --reason TEXTO` lo asume o
+  transfiere por compare-and-swap (`--from none` si no hay). Queda en eventos append-only y
+  se refleja en «Misión activa». Nunca hay dos coordinadores. Un intento de FORJA no abre
+  ciclos (`FORJA_MISSION_ATTEMPT`), lo que evita recursión y delegación circular.
+- **Codex coordinando.** Una sesión de Codex en sandbox lee la cuota con
+  `-c 'shell_environment_policy.set.FORJA_HOME="<ruta real>"'`. Su `LOCALAPPDATA` está
+  redirigido y la caché es de solo lectura. Para lanzar a Claude necesita además
+  `-c sandbox_workspace_write.network_access=true`, y su espacio de trabajo debe incluir la
+  base. Los intentos heredan el entorno del runner sin las variables de sesión del Claude
+  padre.
 
 ## Comandos
 
@@ -87,8 +110,10 @@ Usa `forja mission [--db PATH] <comando> ID …` desde el lanzador habitual.
 | --- | --- |
 | `init ID --manifest FILE` | Registra o comprueba la identidad de la misión. |
 | `add ID --file FILE` | Registra un lote de tareas y sus dependencias. |
-| `status ID [--json]` | Consulta estados, esperas, bloqueos y pausa. |
-| `run ID [--allow-codex TASK]…` | Ejecuta y drena un ciclo finito. |
+| `status ID [--json]` | Consulta estados, esperas, bloqueos, pausa, coordinador y ETA. |
+| `run ID [--allow-codex TASK]… [--allow-claude TASK]…` | Ejecuta y drena un ciclo finito. |
+| `drive ID [--allow-…] [--max-hours H] [--poll-seconds S]` | Encadena ciclos mientras haya progreso. Espera la renovación registrada si solo hay bloqueos de cuota, los revalida y continúa. Se detiene ante otro bloqueo, una espera manual, un cambio de coordinador o el plazo. Fija las concesiones `all` al abrir. |
+| `coordinator ID [--set AGENTE --from VIGENTE --revision N --reason TEXTO]` | Consulta, asume o transfiere la coordinación. |
 | `pause ID --reason TEXT` | Cierra nuevas admisiones y deja terminar los intentos ya admitidos. |
 | `resume ID --reason TEXT` | Levanta la pausa. El siguiente ciclo requiere otro `run`. |
 | `handoff ID TASK` | Consulta JSON versionado con referencias de las predecesoras directas completadas y su vigencia. |
@@ -109,10 +134,22 @@ se guardan fuera de Git.
 | 2 | Hay un bloqueo persistente. Consulta `status`. |
 | 3 | Queda trabajo en espera, por ejemplo por cierre manual, concesión o pausa. |
 | 4 | Otro runner tiene la base. |
+| 5 | `drive` alcanzó su plazo máximo. |
 
 Si una tarea no idempotente agota su timeout y el supervisor acredita el cierre del
 árbol, queda bloqueada por `effect_uncertain`. En ese caso el ciclo devuelve 2
 (antes devolvía 1).
+
+## Progreso y ETA
+
+`status` y `report` calculan el ETA de forma determinista con lo que registra SQLite:
+duraciones de intentos completados del mismo bloque y ejecutor (o del ejecutor), camino crítico
+de las tareas abiertas, plazas (`max_parallel`), esperas de cuota con la renovación observada y
+tareas manuales pendientes. Muestran progreso, tiempo transcurrido, trabajo efectivo (unión de
+intentos), trabajo restante y espera como intervalos, ETA, confianza (alta, media o baja) y
+motivos. Sin histórico comparable, o con tareas sin camino de finalización, el ETA queda «no
+disponible». Las intervenciones humanas no se estiman y se excluyen del ETA. Se recalcula en
+cada consulta.
 
 ## Abrir y continuar un ciclo
 
@@ -136,7 +173,7 @@ Si una tarea no idempotente agota su timeout y el supervisor acredita el cierre 
 
 El cotejo de un insumo se repite antes de iniciar el ejecutor y tras recoger salidas.
 Si el motor ya reclamó un intento cuando detecta la obsolescencia, conserva ese
-intento y el límite configurado. [Evidencia de la candidata](RELEASE-v0.5.0-rc.1.md)
+intento y el límite configurado. [Notas de v0.5.0](RELEASE-v0.5.0.md)
 
 ## Ejemplo en PowerShell
 
@@ -237,9 +274,12 @@ Get-Content -Encoding UTF8 -LiteralPath (Join-Path "$db.private" 'informe.md')
    secuencia de evento, versión de FORJA y raíces originales. Conserva las rutas
    relativas y coteja los SHA-256 de las copias con los originales y, para evidencias
    registradas, con los digests de la misión. Registra cualquier discrepancia.
-3. Para volver desde `v0.5.0-rc.1`, el integrador autorizado prepara un checkout
-   separado de `pre-estabilizacion-20261211` y comprueba que apunta a
-   `15fcfd6731494165f7648782d03fedf2fcb155d0`. Ese SHA incluye `mission`.
+3. Para volver desde `v0.5.0` a la candidata anterior, el integrador autorizado prepara un
+   checkout separado de `9684326` (v0.5.0-rc.1, antecesor de `v0.5.0` en `main`). Esa
+   versión solo lee bases de esquema v1: usa la copia `<base>.v1-*.sqlite3` que dejó la
+   migración, o una base nueva. Las tareas con `executor: claude` no existen en v1.
+   Para volver más atrás, `pre-estabilizacion-20261211` apunta a
+   `15fcfd6731494165f7648782d03fedf2fcb155d0`, que también incluye `mission`.
    Si el objetivo es volver también antes de la unificación, usa
    `pre-unificacion-20261211` (`02993fc`) para cuota y coordinación manual.
    Si corresponde revertir una integración en Git, sigue el

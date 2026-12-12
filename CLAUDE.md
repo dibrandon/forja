@@ -8,8 +8,9 @@ Las instrucciones comunes están en AGENTS.md (importado arriba). Flujo Git:
 Particularidades de Claude Code:
 
 - Skills de OpenSpec en `.claude/skills/` (`openspec-propose`, `openspec-apply-change`, …).
-- Codex es un par con la misma responsabilidad. Delegación disponible: plugin `codex`
-  (`codex:rescue`) o `codex exec` fijando modelo y esfuerzo. Antes de delegar:
+- Codex es un par con la misma responsabilidad. Delegación disponible: cola de FORJA
+  (`executor: codex`), plugin `codex` (`codex:rescue`) o `codex exec` fijando modelo y esfuerzo
+  (con stdin cerrado: `< /dev/null`). Codex lanza a Claude con `executor: claude` (D-023). Antes de delegar:
   `bin/forja quota check codex`. Lánzalo en su propio worktree y rama, con archivos reservados y
   modelo y esfuerzo explícitos. Sus capacidades Git por superficie y la contingencia (Codex
   entrega los cambios y el integrador materializa el commit con el párrafo de trazabilidad) están

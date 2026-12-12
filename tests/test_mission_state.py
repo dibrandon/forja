@@ -80,14 +80,15 @@ class MissionStateTest(StoreFixture):
         self.add(self.task("A"), self.task("B"))
         with self.store.runner() as cycle:
             self.assertTrue(cycle.block_candidate("A", "quota", "observación insuficiente", details={"code": 1}))
-            self.assertIsNone(cycle.candidate())
+            # La cuota de A no cierra la admisión de B.
+            self.assertEqual(cycle.candidate()["id"], "B")
             self.assertEqual(self.rows("SELECT id FROM attempt"), [])
             with self.assertRaisesRegex(MissionError, "no fue concluyente"):
                 self.store.resolve("A", "revisión", verify=lambda blocked: False)
             self.assertEqual(self.rows("SELECT state, block_reason FROM task WHERE id = 'A'"), [("blocked", "quota")])
             self.store.resolve("A", "cuota vigente",
                                verify=lambda blocked: blocked.task["block_reason"] == "quota")
-            self.assertIsNone(cycle.candidate())
+            self.assertEqual(cycle.candidate()["id"], "B")
         with self.store.runner() as cycle:
             self.assertEqual(cycle.candidate()["id"], "A")
         data, = self.rows("SELECT data_json FROM event WHERE kind = 'task_pending'")[-1]

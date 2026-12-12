@@ -121,7 +121,7 @@ sin presencia de Dirección sigue **sin aceptar** (D5).
 
 ### A2 · S2 (plugin 1.0.6, CLI 0.166.0, `workspace-write`, `never`) · 08/12/2026
 
-Informe literal en `openspec/changes/fix-unico-0812/coordination/RESULT-CODEX-4.md`. `cwd` = `git-a`
+Informe literal en `openspec/changes/archive/2026-12-12-fix-unico-0812/coordination/RESULT-CODEX-4.md`. `cwd` = `git-a`
 (checkout registrado como de confianza).
 
 | Caso | Resultado | Detalle |
@@ -280,7 +280,7 @@ checkout conservaba las reglas A2 con `allow`.
 
 ## Revisión de seguridad 5 (Codex) y estado de la selección · 08/12/2026
 
-Veredicto: **A3 rechazado para implantar en RP2** (`openspec/changes/fix-unico-0812/coordination/REVIEW-CODEX-5.md`).
+Veredicto: **A3 rechazado para implantar en RP2** (`openspec/changes/archive/2026-12-12-fix-unico-0812/coordination/REVIEW-CODEX-5.md`).
 
 **Corrección de la atribución de la evidencia (Claude).** En las sesiones S3 «A3», el checkout
 del piloto conservaba las reglas A2 con `allow`.

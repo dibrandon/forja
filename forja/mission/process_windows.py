@@ -136,6 +136,23 @@ def _duplicate(handle, *, access=0, options=_winapi.DUPLICATE_SAME_ACCESS):
     return _winapi.DuplicateHandle(current, handle, current, access, True, options)
 
 
+# Variables que enlazan con la sesión de Claude Code que abrió el runner. Un intento no
+# debe heredar su canal de mensajes, su token ni su identidad de sesión.
+_PARENT_SESSION = (
+    "CLAUDECODE", "CLAUDE_PID", "CLAUDE_CODE_SESSION_ID", "CLAUDE_CODE_MESSAGING_SOCKET",
+    "CLAUDE_CODE_MESSAGING_TOKEN", "CLAUDE_CODE_CHILD_SESSION", "CLAUDE_CODE_CHILD_NOTES_DIR",
+    "CLAUDE_CODE_SESSION_ATTENDED", "CLAUDE_CODE_ENTRYPOINT", "CLAUDE_CODE_SSE_PORT",
+)
+
+
+def attempt_environment(receipt: str, environ=None) -> dict:
+    """Entorno del guardián y del ejecutor: marca el intento y aísla la sesión padre."""
+    environ = os.environ if environ is None else environ
+    child = {key: value for key, value in environ.items() if key.upper() not in _PARENT_SESSION}
+    child["FORJA_MISSION_ATTEMPT"] = Path(receipt).stem
+    return child
+
+
 def run_worker(command: process.Command, receipt: str, limit: int) -> process.ProcessResult:
     # El guardián conserva el Job, y recibe solo un handle SYNCHRONIZE del runner.
     request = {
@@ -154,6 +171,7 @@ def run_worker(command: process.Command, receipt: str, limit: int) -> process.Pr
                      str(parent)],
                     cwd=Path(__file__).resolve().parents[2], stdin=payload, stdout=subprocess.PIPE,
                     stderr=subprocess.DEVNULL, shell=False, close_fds=True, startupinfo=startup,
+                    env=attempt_environment(receipt),
                     creationflags=_winapi.CREATE_NO_WINDOW,
                 )
             finally:
