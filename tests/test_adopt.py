@@ -188,6 +188,14 @@ class AdoptTest(AdoptCase):
         self.assertTrue(any("PENDIENTE" in p for p in report["pendientes"]))
 
         self.assertEqual(self.adopt(root)["codigo"], 0, "tras aplicar ya no quedan acciones")
+        applied = snapshot(root)
+        self.fake.calls.clear()
+        report = self.adopt(root, apply=True)
+        self.assertEqual((report["codigo"], report["modo"], report["acciones"], report["aplicado"]),
+                         (0, "al-dia", [], False), "repetir --apply antes de confirmar está al día")
+        self.assertIsNone(report["error"])
+        self.assertEqual(snapshot(root), applied)
+        self.assertEqual(self.fake.calls, [])
         self.commit(root)
         after = snapshot(root)
         self.fake.calls.clear()
@@ -291,6 +299,111 @@ class AdoptTest(AdoptCase):
         (root / "nuevo.txt").write_text("sin confirmar\n", encoding="utf-8")
         self.assertEqual(self.adopt(root, apply=True)["codigo"], 3)
         self.assertEqual(self.fake.calls, [])
+
+    def test_repeticion_de_apply_con_arbol_sucio_exige_limpio_solo_si_hay_acciones(self):
+        root = self.repo({"README.md": "# Demo\n"})
+        self.assertEqual(self.adopt(root, apply=True)["codigo"], 0)
+        (root / "README.md").write_text("# Demo con cambio propio\n", encoding="utf-8")
+        before = snapshot(root)
+        report = self.adopt(root, apply=True)
+        self.assertEqual((report["codigo"], report["resultado"], report["aplicado"]), (0, "al día", False))
+        self.assertEqual(snapshot(root), before)
+        skill = root / ".claude" / "skills" / "forja" / "SKILL.md"
+        skill.unlink()
+        before = snapshot(root)
+        report = self.adopt(root, apply=True)
+        self.assertEqual(report["codigo"], 3, "con acciones pendientes sigue exigiendo el árbol limpio")
+        self.assertIn("árbol limpio", report["error"])
+        self.assertEqual(snapshot(root), before)
+        self.assertEqual(self.adopt(root)["codigo"], 1)
+
+    def test_destinos_ignorados_son_bloqueantes_y_no_se_escribe_nada(self):
+        cases = {
+            "FORJA.md ignorado existente con bloque que preservar": (
+                {"AGENTS.md": "# A\n\n" + OLD_AGENTS_BLOCK, "docs/FORJA.md": OLD_FORJA,
+                 ".gitignore": "docs/FORJA.md\n"},
+                {("ruta-ignorada", "docs/FORJA.md"), ("preservacion", "AGENTS.md")}),
+            "FORJA.md ignorado por crear": (
+                {"README.md": "# Demo\n", ".gitignore": "docs/FORJA.md\n"},
+                {("ruta-ignorada", "docs/FORJA.md")}),
+            "estructura de init ignorada": (
+                {"README.md": "# Demo\n", ".gitignore": "openspec/changes/\n"},
+                {("ruta-ignorada", "openspec/changes/archive/.gitkeep")}),
+            "skills ignoradas": (
+                {"README.md": "# Demo\n", ".gitignore": ".claude/\n"},
+                {("ruta-ignorada", ".claude/skills/forja/SKILL.md")}),
+        }
+        for index, (label, (files, expected)) in enumerate(cases.items()):
+            with self.subTest(label):
+                self.fake = FakeOpenSpec()
+                root = self.repo(files, name=f"ignorados {index}")
+                before = snapshot(root)
+                for apply in (False, True):
+                    report = self.adopt(root, apply=apply)
+                    self.assertEqual((report["codigo"], report["aplicado"]), (2, False), report)
+                    found = {(c["tipo"], c["ruta"]) for c in report["conflictos"] if c["bloqueante"]}
+                    self.assertEqual(found, expected)
+                self.assertEqual(snapshot(root), before, "ni diagnóstico ni --apply escriben")
+                self.assertEqual(self.fake.calls, [], "no se ejecuta init")
+                self.assert_clean(root)
+
+    def test_sustitucion_sin_copia_preservada_no_se_aplica(self):
+        root = self.repo({"AGENTS.md": "# A\n\n" + OLD_AGENTS_BLOCK, "docs/FORJA.md": OLD_FORJA})
+        before = snapshot(root)
+        with patch.object(adopt.Planner, "_preserved_section", lambda self, text, nl, registered: (text, 0)):
+            report = self.adopt(root, apply=True)
+        self.assertEqual((report["codigo"], report["aplicado"]), (2, False), report)
+        self.assertIn({"tipo": "preservacion", "ruta": "AGENTS.md", "bloqueante": True},
+                      [{k: c[k] for k in ("tipo", "ruta", "bloqueante")} for c in report["conflictos"]])
+        self.assertEqual(snapshot(root), before)
+
+    # -- revalidación al aplicar -------------------------------------------------------------
+
+    def test_cambio_entre_plan_y_aplicacion_detiene_sin_escribir(self):
+        root = self.repo({"README.md": "# Demo\n", **OPENSPEC_PROJECT, **GENERATED,
+                          "AGENTS.md": "# A\n\n" + OLD_AGENTS_BLOCK, "docs/FORJA.md": OLD_FORJA})
+        target = root / ".claude" / "skills" / "openspec" / "SKILL.md"
+        original_check = adopt.check_clean
+
+        def check_then_edit(path):
+            # La otra sesión escribe después del plan y de la comprobación del árbol limpio.
+            original_check(path)
+            target.write_bytes(b"---\nname: openspec\n---\nEditada por otra sesion.\n")
+
+        with patch.object(adopt, "check_clean", check_then_edit):
+            before = snapshot(root)
+            report = self.adopt(root, apply=True)
+        self.assertEqual((report["codigo"], report["aplicado"]), (3, False), report)
+        self.assertIn(".claude/skills/openspec/SKILL.md cambió después de planificar", report["error"])
+        self.assertIn("Aún no se había escrito nada", report["error"])
+        self.assertIn("git restore", report["error"])
+        before[".claude/skills/openspec/SKILL.md"] = hashlib.sha256(target.read_bytes()).hexdigest()
+        self.assertEqual(snapshot(root), before, "solo queda la edición concurrente")
+
+    def test_cambio_durante_la_aplicacion_detiene_las_escrituras_restantes(self):
+        root = self.repo({"README.md": "# Demo\n", **OPENSPEC_PROJECT, **GENERATED,
+                          "AGENTS.md": "# A\n\n" + OLD_AGENTS_BLOCK, "docs/FORJA.md": OLD_FORJA})
+        forja = root / "docs" / "FORJA.md"
+        concurrent = b"# FORJA editado por otra sesion\n"
+        original_write = adopt._atomic_write
+        written = []
+
+        def write_then_edit(path, data):
+            original_write(path, data)
+            written.append(path)
+            if len(written) == 1:
+                forja.write_bytes(concurrent)
+
+        with patch.object(adopt, "_atomic_write", write_then_edit):
+            report = self.adopt(root, apply=True)
+        self.assertEqual(report["codigo"], 3, report)
+        self.assertIn("docs/FORJA.md cambió después de planificar", report["error"])
+        self.assertIn("Ya se habían aplicado: .claude/skills/forja/SKILL.md", report["error"])
+        self.assertIn("git restore", report["error"])
+        self.assertEqual(forja.read_bytes(), concurrent, "la edición concurrente se conserva")
+        self.assertNotIn(forja, written)
+        for rel in GENERATED:
+            self.assertTrue(root.joinpath(*rel.split("/")).exists(), f"{rel}: no se elimina tras detenerse")
 
     def test_proyectos_protegidos(self):
         root = self.repo({"README.md": "# Demo\n"}, name="NensGo-copia")
@@ -444,6 +557,49 @@ class AdoptTest(AdoptCase):
         self.assertEqual(self.adopt(root, apply=True)["codigo"], 0)
         self.assertEqual(self.read(root, "AGENTS.md"), "# A\n\n" + mision + "\n" + self.templates.agents_block)
         self.assertFalse((root / "docs" / "HANDOFF.md").exists())
+
+    MISION_EN_FORJA = (
+        "<!-- forja:start mision-activa -->\n# Misión activa\n\n## Historial\n\n"
+        "| Fecha | Tarea |\n| --- | --- |\n| 01/12/2026 | sintética |\n"
+        "<!-- forja:end mision-activa -->\n"
+    )
+    FORJA_CON_MISION = (
+        MISION_EN_FORJA + "\n# FORJA en Demo\n\n| Campo | Valor |\n| --- | --- |\n"
+        "| Versión de FORJA | v0.3.0 (`bbbba66`) · rama main · estado adoptada |\n"
+    )
+
+    def test_mision_activa_en_forja_md_queda_intacta(self):
+        root = self.repo({"README.md": "# Demo\n", "openspec/config.yaml": "schema: spec-driven\n",
+                          "docs/FORJA.md": self.FORJA_CON_MISION})
+        report = self.adopt(root, apply=True)
+        self.assertEqual(report["codigo"], 0, report)
+        forja = self.read(root, "docs/FORJA.md")
+        self.assertTrue(forja.startswith(self.MISION_EN_FORJA), "el bloque mision-activa no cambia")
+        after_block = forja[len(self.MISION_EN_FORJA):]
+        self.assertTrue(after_block.startswith("\n# FORJA en Demo\n\n<!-- forja:start version"),
+                        "el bloque version va tras el primer título fuera de bloques")
+        self.assertEqual(forja.count("## Historial"), 2, "el historial propio se crea fuera del bloque")
+        self.assertIn("## Historial\n\n| Fecha | Versión de FORJA | Agente | Acción | Rama |\n| --- | --- | --- | --- "
+                      "| --- |\n| 12/12/2026 | v0.6.0 | PENDIENTE: agente | Actualización desde v0.3.0", after_block)
+        self.commit(root)
+        report = self.adopt(root, apply=True)
+        self.assertEqual((report["codigo"], report["modo"]), (0, "al-dia"))
+        self.assertTrue(self.read(root, "docs/FORJA.md").startswith(self.MISION_EN_FORJA))
+
+    def test_plan_que_alteraria_mision_activa_se_detiene_con_3(self):
+        root = self.repo({"README.md": "# Demo\n", "openspec/config.yaml": "schema: spec-driven\n",
+                          "docs/FORJA.md": self.FORJA_CON_MISION})
+        before = snapshot(root)
+
+        def heading_ignoring_blocks(lines, matches):
+            return next((i for i, line in enumerate(lines) if matches(line.rstrip("\r\n"))), None)
+
+        with patch.object(adopt, "_heading", heading_ignoring_blocks):
+            for apply in (False, True):
+                report = self.adopt(root, apply=apply)
+                self.assertEqual((report["codigo"], report["aplicado"]), (3, False), report)
+                self.assertIn("bloque mision-activa de docs/FORJA.md", report["error"])
+        self.assertEqual(snapshot(root), before)
 
     def test_plantillas_deterministas(self):
         t = self.templates

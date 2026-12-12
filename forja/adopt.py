@@ -1,10 +1,12 @@
 """forja adopt: adopción, actualización y migración deterministas de un proyecto (D5).
 
-Sin ``--apply`` es un diagnóstico sin escrituras. Con ``--apply`` exige un repositorio Git con el
-árbol limpio y escribe solo dentro del proyecto, de modo que Git basta para deshacerlo. Nunca toca
-``openspec/specs``, ``openspec/changes`` ni los bloques ``mision-activa``. La única escritura fuera
-del proyecto es el directorio temporal donde se genera la referencia de las skills de OpenSpec,
-que se borra al terminar.
+Sin ``--apply`` es un diagnóstico sin escrituras. Con ``--apply`` y acciones pendientes exige un
+repositorio Git con el árbol limpio y escribe solo dentro del proyecto, en rutas no ignoradas, de
+modo que Git basta para deshacerlo. Antes de cada escritura o eliminación comprueba que el archivo
+conserva los bytes leídos al planificar. Nunca toca ``openspec/specs``, ``openspec/changes`` ni los
+bloques ``mision-activa``. Fuera del proyecto solo escribe el directorio temporal donde se genera la
+referencia de las skills de OpenSpec, que se borra al terminar, y el área aislada de OpenSpec bajo
+el directorio de FORJA (configuración y datos globales del CLI).
 """
 
 from __future__ import annotations
@@ -41,6 +43,9 @@ KNOWN_BLOCK_IDS = frozenset({"discovery", "agents", "claude", "mision-activa", "
 PRESERVED_HEADING = "## Bloques anteriores preservados por forja adopt"
 INIT_ARGS = ["init", "--tools", "none", "--language", "es", "--scope", "project", "--no-animation"]
 REFERENCE_ARGS = ["init", "--tools", "claude,codex", "--language", "es", "--scope", "project", "--no-animation"]
+# Archivos que deja ``init --tools none`` en la versión fijada (A0). Se prevalidan antes de ejecutarlo.
+INIT_OUTPUTS = ("openspec/config.yaml", "openspec/specs/.gitkeep", "openspec/changes/archive/.gitkeep")
+RECOVERY = "Recupera el árbol con git restore y git clean."
 
 # SHA-256 (finales de línea LF) de versiones publicadas anteriores de la skill forja. Una skill
 # instalada que coincide con una de ellas se sustituye sin conflicto. v0.6.0 es la primera.
@@ -99,6 +104,8 @@ class Plan:
     run_init: bool = False
     writes: dict[str, bytes] = field(default_factory=dict)
     deletes: list[str] = field(default_factory=list)
+    # Bytes en disco de cada ruta de writes/deletes al planificar (None si no existía).
+    originals: dict[str, bytes | None] = field(default_factory=dict)
     actions: list[Action] = field(default_factory=list)
     conflicts: list[Conflict] = field(default_factory=list)
     pending: list[str] = field(default_factory=list)
@@ -219,7 +226,12 @@ def _outside_blocks(text: str) -> str:
 
 
 def _heading(lines: list[str], matches: Callable[[str], bool]) -> int | None:
-    """Índice de la primera línea fuera de bloques de código que cumple ``matches``."""
+    """Índice de la primera línea fuera de bloques de código y de bloques FORJA que cumple ``matches``.
+
+    ``lines`` procede de ``splitlines(keepends=True)``, con la misma numeración que ``scan_blocks``.
+    """
+    blocks, _ = scan_blocks("".join(lines))
+    inside = {i for b in blocks for i in range(b.start, b.end + 1)}
     fence = None
     for index, raw in enumerate(lines):
         line = raw.rstrip("\r\n")
@@ -230,9 +242,20 @@ def _heading(lines: list[str], matches: Callable[[str], bool]) -> int | None:
             elif marker[0] == fence[0] and len(marker) >= fence[1] and not match.group(2).strip():
                 fence = None
             continue
-        if fence is None and matches(line):
+        if fence is None and index not in inside and matches(line):
             return index
     return None
+
+
+def _mision_blocks(data: bytes | None) -> list[bytes]:
+    """Bytes literales de cada bloque ``mision-activa`` de ``data``, en orden."""
+    if data is None:
+        return []
+    text = data.decode("utf-8", errors="surrogateescape")
+    blocks, _ = scan_blocks(text)
+    lines = text.splitlines(keepends=True)
+    return ["".join(lines[b.start:b.end + 1]).encode("utf-8", errors="surrogateescape")
+            for b in blocks if b.ident == "mision-activa"]
 
 
 # ---------------------------------------------------------------------------------------------
@@ -265,15 +288,22 @@ class Project:
         visible = _git(root, "ls-files", "-z", "-co", "--exclude-standard")
         self.visible = sorted({p for p in visible.stdout.split("\0") if p})
         self.overlay: dict[str, bytes | None] = {}
+        # Primera lectura de cada ruta en disco: la base que autoriza escribirla o eliminarla.
+        self.disk: dict[str, bytes | None] = {}
 
     def path(self, rel: str) -> Path:
         return self.root.joinpath(*PurePosixPath(rel).parts)
 
+    def disk_bytes(self, rel: str) -> bytes | None:
+        if rel not in self.disk:
+            path = self.path(rel)
+            self.disk[rel] = path.read_bytes() if path.is_file() else None
+        return self.disk[rel]
+
     def read(self, rel: str) -> bytes | None:
         if rel in self.overlay:
             return self.overlay[rel]
-        path = self.path(rel)
-        return path.read_bytes() if path.is_file() else None
+        return self.disk_bytes(rel)
 
     def ignored(self, rel: str) -> bool:
         return _git(self.root, "check-ignore", "-q", "--", rel).returncode == 0
@@ -296,7 +326,8 @@ def _protected_hits(root: Path) -> list[str]:
     return hits
 
 
-def check_preconditions(path: Path, *, apply: bool, allow_protected: bool) -> Path:
+def check_preconditions(path: Path, *, allow_protected: bool) -> Path:
+    """Raíz de un repositorio Git no protegido. El árbol limpio se exige después, si hay acciones."""
     if not path.is_dir():
         raise AdoptError(f"La ruta no existe o no es una carpeta: {path}")
     top = _git(path, "rev-parse", "--show-toplevel")
@@ -309,14 +340,17 @@ def check_preconditions(path: Path, *, apply: bool, allow_protected: bool) -> Pa
     if hits and not allow_protected:
         raise AdoptError(f"Proyecto protegido ({', '.join(hits)}): solo se adopta por orden expresa de "
                          "Dirección, con --allow-protected")
-    if apply:
-        status = _git(root, "status", "--porcelain", "--untracked-files=all")
-        if status.returncode != 0:
-            raise AdoptError(f"git status falló: {status.stderr.strip()}")
-        if status.stdout.strip():
-            count = len(status.stdout.strip().splitlines())
-            raise AdoptError(f"El árbol tiene {count} cambios sin confirmar: --apply exige el árbol limpio")
     return root
+
+
+def check_clean(root: Path) -> None:
+    status = _git(root, "status", "--porcelain", "--untracked-files=all")
+    if status.returncode != 0:
+        raise AdoptError(f"git status falló: {status.stderr.strip()}")
+    if status.stdout.strip():
+        count = len(status.stdout.strip().splitlines())
+        raise AdoptError(f"El árbol tiene {count} cambios sin confirmar: --apply exige el árbol limpio "
+                         "cuando hay acciones que aplicar")
 
 
 # ---------------------------------------------------------------------------------------------
@@ -398,15 +432,22 @@ class Planner:
     def conflict(self, tipo: str, ruta: str, detalle: str, *, bloqueante: bool) -> None:
         self.plan.conflicts.append(Conflict(tipo, ruta, detalle, bloqueante))
 
+    def ignored_target(self, rel: str, why: str) -> bool:
+        """Registra como bloqueante un destino ignorado por Git. Devuelve si lo está."""
+        if not self.project.ignored(rel):
+            return False
+        if not any(c.tipo == "ruta-ignorada" and c.ruta == rel for c in self.plan.conflicts):
+            self.conflict("ruta-ignorada", rel, f"Ruta ignorada por Git que adopt tendría que {why}: Git no "
+                          "podría versionarla ni deshacer el cambio. Quita la regla de ignorado o resuélvelo a "
+                          "mano. No se escribe nada hasta resolverlo", bloqueante=True)
+        return True
+
     def write(self, rel: str, text: str, tipo: str, detalle: str) -> None:
         data = text.encode("utf-8")
-        exists = self.project.read(rel) is not None
-        if exists and rel not in self.plan.writes and self.project.ignored(rel):
-            self.conflict("ruta-ignorada", rel, "El archivo está ignorado por Git: adopt no lo modifica "
-                          "porque Git no podría deshacerlo", bloqueante=False)
-            return
-        if not exists and self.project.ignored(rel):
-            self.plan.notes.append(f"{rel} queda en una ruta ignorada por Git: no se versionará")
+        if rel not in self.plan.writes:
+            exists = self.project.read(rel) is not None
+            if self.ignored_target(rel, "modificar" if exists else "crear"):
+                return
         self.project.overlay[rel] = data
         self.plan.writes[rel] = data
         if rel not in self.changed:
@@ -437,6 +478,8 @@ class Planner:
         elif not openspec_dir.exists():
             self.plan.run_init = True
             self.runner()  # el diagnóstico anticipa si --apply podrá inicializar
+            for rel in INIT_OUTPUTS:
+                self.ignored_target(rel, "crear con openspec init")
             self.plan.actions.append(Action(
                 "openspec-init", "openspec/",
                 f"openspec init {' '.join(INIT_ARGS[1:])} (OpenSpec {self.plan.openspec_version or '?'})"))
@@ -448,8 +491,38 @@ class Planner:
         self.blocks()
         self.handoff_and_coordination()
         self.forja_record()
+        self.check_preserved()
         self.pendings()
+        for rel in [*self.plan.writes, *self.plan.deletes]:
+            self.plan.originals[rel] = self.project.disk_bytes(rel)
+        self.check_mision_activa()
         return self.plan
+
+    def check_preserved(self) -> None:
+        """Una sustitución de bloque solo se aplica si su copia queda en la sección de preservados."""
+        if not self.preserved:
+            return
+        data = self.project.read("docs/FORJA.md")
+        try:
+            final = _lf(data) if data is not None else ""
+        except UnicodeDecodeError:
+            final = ""
+        section = final.split(PRESERVED_HEADING, 1)[1] if PRESERVED_HEADING in final else None
+        for rel, inner in self.preserved:
+            if section is None or inner not in section:
+                self.conflict("preservacion", rel, "No se puede guardar en docs/FORJA.md la copia del bloque "
+                              "anterior: el bloque no se sustituye y no se escribe nada hasta resolverlo",
+                              bloqueante=True)
+
+    def check_mision_activa(self) -> None:
+        """Detiene la adopción si el plan alterase algún bloque mision-activa existente."""
+        for rel, before in self.plan.originals.items():
+            if before is None:
+                continue
+            after = self.plan.writes.get(rel)
+            if _mision_blocks(before) != _mision_blocks(after):
+                raise AdoptError(f"El plan alteraría un bloque mision-activa de {rel}: adopt se detiene sin "
+                                 "escribir nada")
 
     def install_skill(self) -> None:
         template = self.t.skill
@@ -514,8 +587,8 @@ class Planner:
                 for name in subdirs + names:
                     links = links or Path(current, name).is_symlink()
                 for name in names:
-                    path = Path(current, name)
-                    files[path.relative_to(self.root).as_posix()] = path.read_bytes()
+                    rel = Path(current, name).relative_to(self.root).as_posix()
+                    files[rel] = self.project.disk_bytes(rel) or b""
             expected = {k: v for k, v in reference.items() if k.startswith(rel_dir + "/")}
             problem = None
             if links:
@@ -550,7 +623,7 @@ class Planner:
             self.plan.actions.append(Action("retirar", rel_dir + "/",
                                             f"idéntica a la generada por OpenSpec {version}"))
         if target_file.is_file():
-            if target_file.read_bytes() != reference.get(OPENSPEC_TARGET):
+            if self.project.disk_bytes(OPENSPEC_TARGET) != reference.get(OPENSPEC_TARGET):
                 self.conflict("skill-openspec", OPENSPEC_TARGET, "Difiere del generado por OpenSpec "
                               f"{version}: se conserva", bloqueante=False)
             elif OPENSPEC_TARGET not in self.project.tracked:
@@ -864,12 +937,37 @@ def _atomic_write(path: Path, data: bytes) -> None:
         raise
 
 
+class ConcurrentChange(AdoptError):
+    """Un archivo del plan cambió entre la planificación y su escritura o eliminación."""
+
+
+def _current_bytes(path: Path) -> bytes | None:
+    return path.read_bytes() if path.is_file() else None
+
+
+def _revalidate(root: Path, rel: str, expected: bytes | None, done: list[str]) -> Path:
+    """Ruta segura de ``rel`` si conserva ``expected``; si no, detiene la aplicación."""
+    path = _safe_path(root, rel)
+    if path.is_symlink() or (path.exists() and not path.is_file()) or _current_bytes(path) != expected:
+        already = f" Ya se habían aplicado: {', '.join(done)}." if done else " Aún no se había escrito nada."
+        raise ConcurrentChange(f"{rel} cambió después de planificar la adopción: se detiene sin seguir "
+                               f"escribiendo.{already} {RECOVERY} Revisa el cambio concurrente y repite adopt.")
+    return path
+
+
 def execute(plan: Plan, runner: Callable[[], OpenSpecRunner]) -> None:
     root = plan.root
-    for rel in [*plan.writes, *plan.deletes]:
+    expected = dict(plan.originals)
+    targets = [*plan.writes, *plan.deletes]
+    done: list[str] = []
+    for rel in targets:
         _safe_path(root, rel)
+    # Primera pasada: si algo cambió desde el diagnóstico, no se escribe nada.
+    for rel in targets:
+        _revalidate(root, rel, expected.get(rel), done)
     if plan.run_init:
         result = runner().run([*INIT_ARGS, str(root)], cwd=root)
+        done.append("openspec init")
         if result.returncode != 0:
             detail = (result.stderr or result.stdout or "").strip()[:400]
             raise AdoptError(f"openspec init devolvió {result.returncode}: {detail}")
@@ -878,10 +976,16 @@ def execute(plan: Plan, runner: Callable[[], OpenSpecRunner]) -> None:
                    if len(entry) > 3 and not entry[3:].startswith("openspec/")]
         if status.returncode != 0 or outside:
             raise AdoptError(f"openspec init escribió fuera de openspec/: {', '.join(outside)}")
+        # Lo que init acaba de generar es la nueva base de las rutas de openspec/ del plan.
+        for rel in targets:
+            if rel.startswith("openspec/"):
+                expected[rel] = _current_bytes(_safe_path(root, rel))
     for rel, data in plan.writes.items():
-        _atomic_write(_safe_path(root, rel), data)
+        _atomic_write(_revalidate(root, rel, expected.get(rel), done), data)
+        done.append(rel)
     for rel in plan.deletes:
-        _safe_path(root, rel).unlink()
+        _revalidate(root, rel, expected.get(rel), done).unlink()
+        done.append(rel)
     for rel in sorted({str(PurePosixPath(r).parent) for r in plan.deletes}, key=len, reverse=True):
         directory = root.joinpath(*PurePosixPath(rel).parts)
         while directory != root and directory.is_dir() and not any(directory.iterdir()) and not any(
@@ -924,17 +1028,23 @@ def run_adopt(path: Path, *, apply: bool = False, allow_protected: bool = False,
 
     writing = False
     try:
-        root = check_preconditions(Path(path).resolve(), apply=apply, allow_protected=allow_protected)
+        root = check_preconditions(Path(path).resolve(), allow_protected=allow_protected)
         report["proyecto"] = str(root)
         plan = make_plan(root)
         report.update(modo_detectado=plan.mode, openspec=plan.openspec_version,
                       acciones=[a.as_dict() for a in plan.actions],
                       conflictos=[c.as_dict() for c in plan.conflicts],
                       pendientes=plan.pending, avisos=plan.notes)
+        if apply and plan.actions:
+            # Sin acciones, --apply equivale al diagnóstico aunque el árbol tenga cambios (repetición).
+            check_clean(root)
         if apply and plan.actions and not plan.blocking:
             writing = True
             try:
                 execute(plan, runner)
+            except ConcurrentChange:
+                writing = False  # el mensaje ya indica lo aplicado y la recuperación
+                raise
             except (OSError, OpenSpecError) as exc:
                 raise AdoptError(f"Fallo al aplicar: {exc}") from exc
             report["aplicado"] = True
