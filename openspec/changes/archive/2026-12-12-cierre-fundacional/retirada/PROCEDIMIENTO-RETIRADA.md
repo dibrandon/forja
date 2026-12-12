@@ -1,26 +1,18 @@
 # Retirada definitiva de DW Forge
 
-[HECHO] La [orden de Dirección §§5–6](../ORDEN-DIRECCION.md) reserva la ejecución y la eliminación a Dirección. El [inventario](INVENTARIO-FINAL.md) identifica la base de partida.
+[HECHO] La orden de retirada del 12/12/2026 transfiere a Codex la ejecución y eliminación tras comprobar la recuperación de A1 y restaurar el respaldo. La orden anterior queda como antecedente. El [inventario](INVENTARIO-FINAL.md) identifica la base de partida y [D-030](../../../../../docs/DECISIONS.md) registra el cambio de autoridad.
 
 [NO VERIFICADO] C2 preparó estos comandos para ejecutar por etapas en PowerShell en el host, con las cuentas propietarias y elevación puntual cuando se necesite. El cierre A1 y la ejecución del procedimiento requieren evidencia propia.
 
-## 0a. Requisito previo: restaurar los permisos de DW Forge (una UAC)
+## 0a. Restaurar los permisos de DW Forge
 
-[HECHO] La pasada elevada de A1 del 12/12/2026 dejó ACE Deny residuales del SID del usuario en
-unos 76.000 objetos de `central-agentes-lab`. Son objetos de otro propietario
-(`CodexSandboxOffline`) a los que `icacls /remove:d` no pudo reescribir la DACL. No se perdieron
-datos, pero sin esta reparación el respaldo del paso 1 fallaría. Ejecutar en PowerShell y
-aceptar la UAC:
-
-~~~powershell
-Start-Process powershell.exe -Verb RunAs -Wait -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File','D:\dev\forja\openspec\changes\cierre-fundacional\a1\a1_acl_repair_admin.ps1'
-Get-Content D:\dev\forja-misiones\cierre-fundacional\a1\acl-repair-verify.txt   # debe mostrar "aces": 0 y "errors": 0
-~~~
-
-El script simula, retira solo las ACE ACCESS_DENIED de ese SID (con SeBackupPrivilege y
-SeRestorePrivilege, sin tocar propietarios ni otras ACE) y verifica con una segunda simulación.
-Comprobación sin elevar: `Get-Content 'D:\dev\central-agentes-lab\.runtime\reparto-bike-callejero\node_modules\.bin\acorn' -TotalCount 1`
-debe leer el archivo.
+El [informe de auditoría](../a1/AUDITORIA-RECUPERACION.md) documenta el alcance, el respaldo
+original disponible y los defectos del reparador inicial. Codex ejecuta el
+[reparador revisado](../a1/restaurar_acl_a1.ps1) con elevación puntual. El ensayo comprueba la
+operación contra un archivo de otro propietario. El reparador verifica las DACL originales de las
+cuatro raíces, registra un inventario completo y comprueba la identidad, propietario y cada ACE
+después de la escritura. Un error de lectura o enumeración impide emitir el marcador de verificación.
+La evidencia y las huellas SHA-256 se conservan en el expediente privado de la misión.
 
 ## 0. Confirmar A1 y detener el sistema
 
@@ -62,6 +54,13 @@ $tasks | Select-Object TaskName,TaskPath,State
 [INFERENCIA] **Parada.** Si falta acceso para comprobar algún consumidor, reaparece un proceso, un disparador puede reactivar DW o no se puede atribuir un escritor de SQLite, resolverlo con su titular antes del respaldo. Registrar a quién pertenecen las cinco copias Reparto dentro de R y cualquier trabajo local que requiera preservación. No reutilizar la ventana tras un nuevo arranque.
 
 ## 1. Crear respaldo privado
+
+En la ejecución de `retirada-dwforge`, ambos volúmenes del host estaban descifrados por BitLocker.
+Codex preparó una carpeta con EFS y DACL exclusiva de la cuenta custodia y verificó la lectura
+y el cifrado en una muestra. El [respaldo operativo](respaldo_dwforge.py) conserva los cuatro
+árboles completos, separa las configuraciones sensibles dentro de la custodia y restaura cada
+árbol, bundle y SQLite antes de registrar la huella del manifiesto. El resto de esta sección
+conserva los pasos manuales del procedimiento de partida.
 
 [INFERENCIA] Elegir una carpeta nueva en un volumen local cifrado, fuera de las raíces de DW y de Git. Comprobar espacio para árboles, paquetes y una restauración íntegra. Dar acceso solo a Dirección y al custodio que designe. Revisar inventario y reglas de exclusión antes de copiar. Los ficheros de autenticación, secretos y configuraciones con credenciales quedan fuera de las copias ordinarias. Si aparecen secretos en el historial, evidencia o backups de configuración, detenerse y resolver con el custodio antes de generar la copia de ese ámbito. La copia física SQLite conserva los registros históricos en almacenamiento privado y el expediente de retirada solo anota metadatos.
 
@@ -371,6 +370,12 @@ Invoke-Checked { git --git-dir=$gitDir worktree list --porcelain }
 
 ## 5. Eliminar componentes de DW en orden inverso
 
+En `retirada-dwforge`, Codex ejecuta este paso con [la comprobación de retirada](retirar_dwforge.ps1).
+El script exige el cierre de la restauración en la cola y comprueba la huella, los consumidores, las
+rutas, los worktrees y las rutas de archivos del inventario fuente antes de borrar. La
+[desvinculación de los perfiles](desvincular_dwforge.py) conserva la copia recuperable de cada
+archivo editado y comprueba que el resto de la configuración coincide.
+
 [INFERENCIA] Dirección confirma el acta de A1, el respaldo y la restauración, repite el paso 0 para descartar reactivación y sigue este orden: disparadores exclusivos ya deshabilitados, copias externas confirmadas de sus entradas, worktrees registrados conforme a §4, runtime y evidencia de DW, y repositorio principal. No desinstalar Python, Git, Node, Ollama u OpenCode compartidos. Las cinco copias Reparto de R siguen el respaldo y la entrega a sus titulares del paso 2.
 
 ~~~powershell
@@ -397,6 +402,10 @@ foreach ($path in @("$expectedRoot\.runtime","$expectedRoot\evidence",$expectedR
 [INFERENCIA] **Resultado esperado.** WhatIf identifica solo los tres destinos exactos. Ejecutar el mismo bloque sin WhatIf tras revisar la salida y comprobar Test-Path de R y de los cuatro worktrees (False). Verificar ausencia de los disparadores exclusivos con sus cmdlets de consulta. **Parada.** Un error, ruta distinta o reparse point detiene el borrado. Registrar lo ya retirado y preservar el resto hasta resolver.
 
 ## 6. Comprobar FORJA después de la retirada
+
+La [validación posterior](validacion_posterior.ps1) ejecuta una misión acotada sobre el estado real
+del host. Shell acredita la ausencia de las raíces y Claude y Codex verifican la evidencia en
+sus propios ámbitos. Quota Monitor, la suite y OpenSpec completan el resultado de la comprobación.
 
 ~~~powershell
 Set-Location -LiteralPath $forja

@@ -5,26 +5,25 @@
 <!-- forja:start mision-activa -->
 ## Misión activa
 
-**Ninguna.** La misión `cierre-fundacional` se cerró el 12/12/2026 a las 11:50. Coordinó Claude
-Code. Se integró en `main` (`cad306a`) y se publicó con el tag `v0.5.0` y la release de GitHub.
+**Ninguna.** Codex coordinó `retirada-dwforge` desde las 12:57 CET del 12/12/2026 sobre `c973b97`.
+Las reservas de la rama `docs/mision-retirada-dwforge` quedan liberadas al publicar este cierre.
 
-- Informe para Dirección: `openspec/changes/cierre-fundacional/INFORME-FINAL.md`.
-- Todas las reservas están liberadas.
-- A1 integral completado el 12/12 a las 12:09: traza nativa con 0 accesos de FORJA a DW Forge.
-- Acciones de Dirección pendientes:
-  - una UAC para `a1/a1_acl_repair_admin.ps1`, que restaura los permisos residuales de DW Forge
-    (paso 0a de la retirada);
-  - después, la retirada (`retirada/PROCEDIMIENTO-RETIRADA.md`).
-- El cambio OpenSpec `cierre-fundacional` sigue activo hasta la tarea 3.4 (restauración
-  verificada); después se archiva.
-- Rollback: `git revert -m 1 cad306a` (ensayado: árbol idéntico a `9684326`) y la copia v1
-  de cada base migrada.
-- Registros privados: `D:\dev\forja-misiones\cierre-fundacional\`.
+- [Informe de retirada](../openspec/changes/archive/2026-12-12-cierre-fundacional/retirada/INFORME-RETIRADA.md).
+- A1 reparado, respaldo EFS restaurado y verificado, cuatro worktrees y raíz de DW Forge
+  retirados, perfiles desvinculados y comprobación posterior completada con los tres ejecutores.
+- OpenSpec `cierre-fundacional` archivado y especificación del motor sincronizada. La versión
+  publicada de FORJA sigue referenciada por el tag `v0.5.0` de `cad306a`.
+- Base operativa y pruebas privadas en `D:\dev\forja-misiones\cierre-fundacional\retirada-dwforge`.
+  Custodia del respaldo en `D:\DW-Forge-Custodia\dw-retirada-20261212-131117`.
 
 <!-- forja:end mision-activa -->
 
 ## Historial
 
+- 12/12/2026 13:51 · Validación posterior, cierre del archivo OpenSpec y custodia consolidada.
+- 12/12/2026 13:44 · Retirada física de DW Forge, con respaldo restaurado y perfiles desvinculados.
+- 12/12/2026 13:06 · A1 reparado. 76.248 ACE retiradas y 87.978 objetos comprobados.
+- 12/12/2026 12:57 · Nueva orden de Dirección. Codex inicia `retirada-dwforge` sobre FORJA v0.5.0.
 - 12/12/2026 12:40 · A1 integral con traza nativa; restauración incompleta detectada; reparación preparada; UAC de la reparación cancelada.
 - 12/12/2026 11:50 · v0.5.0 publicada (`cad306a`, tag `v0.5.0`, release); informe final; misión cerrada.
 - 12/12/2026 11:40 · Bloques A–F terminados; preparación de la publicación.

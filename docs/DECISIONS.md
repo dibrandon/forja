@@ -33,6 +33,7 @@ Una fila por decisión, con fecha y quién la tomó. Las decisiones del responsa
 | D-027 | 12/12/2026 | Backlog único en [BACKLOG.md](BACKLOG.md). Las funcionalidades de §16 dejan de ser requisito; se recuperan solo ante una necesidad real | Dirección (§16) | FORJA no necesita todas las funciones imaginables para estar terminado |
 | D-028 | 12/12/2026 | DW Forge deja de ser un sistema activo. Retirada preparada en `openspec/changes/cierre-fundacional/retirada/`; la eliminación física la ejecuta Dirección cuando A1 tenga evidencia suficiente. Una limitación residual de A1 no bloquea la liberación de FORJA | Dirección (§§5 y 6) | Un único sistema autorizado |
 | D-029 | 12/12/2026 | ETA determinista en `status` y `report` a partir de SQLite (histórico comparable, camino crítico, plazas, esperas de cuota e intervenciones humanas), expresado como intervalo con confianza y motivos, sin modelos ni servicios | Dirección (adenda ETA) | Visibilidad proporcionada del avance |
+| D-030 | 12/12/2026 | Dirección encarga a Codex la recuperación de A1 y la retirada definitiva de DW Forge. Codex ejecuta la eliminación de los recursos de pertenencia exclusiva demostrada tras comprobar la recuperación de permisos y restaurar el respaldo privado. Claude puede colaborar en análisis, documentación y revisión. La orden autoriza el cierre de OpenSpec y la publicación de FORJA | Dirección (orden de retirada del 12/12) | Completar el cierre fundacional y conservar el conocimiento técnico reutilizable |
 
 **Vigencia de D-001.** D-021 sustituye la separación estratégica de D-001 desde el 11/12/2026.
 La fila original se conserva como antecedente. DW Forge y sus datos se preservan hasta que
@@ -45,7 +46,8 @@ Dirección decida su retirada.
 | D-001 | Sustituida por D-021 (ya anotado) |
 | D-009 | **Sustituida por D-023**: Codex lanza a Claude a través de la cola y viceversa |
 | D-013 | **Modificada por D-024**: sigue vigente que cualquiera inicia, coordina o continúa una misión; deja de valer que Codex solo coordina a Claude por archivos |
-| D-021 | Modificada por D-023/D-024: la frase «D-009 y D-013 siguen vigentes» deja de valer. Siguen la cola por misión, los ciclos finitos (también encadenados con `drive`) y la reserva de la retirada a Dirección |
+| D-021 | Modificada por D-023/D-024 en la vigencia de D-009 y D-013, y por D-030 en la autoridad para retirar DW Forge. Siguen la cola por misión y los ciclos finitos, también encadenados con `drive` |
+| D-028 | D-030 transfiere a Codex la ejecución de la retirada definitiva de DW Forge y fija las comprobaciones previas |
 | D-015 | Vigente. La preferencia de Codex para publicar no bloquea: si no está disponible, publica Claude con la autorización existente |
 | D-016 | Vigente (protección de seguridad): sin permisos globales nuevos |
 | D-002 a D-008, D-010 a D-012, D-014, D-017 a D-020 | Vigentes |

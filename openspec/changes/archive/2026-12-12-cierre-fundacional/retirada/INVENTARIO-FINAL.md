@@ -1,6 +1,6 @@
 # Inventario final de DW Forge
 
-[HECHO] Corte de lectura del 12/12/2026, CET. Base C2 `afa9e8a`. Se cotejaron el [inventario CAP](../../archive/2026-12-12-estabilizacion-v050/research/CAP/INVENTARIO-RETIRADA-ACTUALIZADO.md), el [cierre V.3](../../archive/2026-12-11-unificacion-dwforge-1112/coordination/V-INVENTARIO-RETIRADA.md) y la [auditoría A](../../archive/2026-12-11-unificacion-dwforge-1112/coordination/A-AUDITORIA-COMPARATIVA.md). La retirada física requiere el paso 0 del [procedimiento](PROCEDIMIENTO-RETIRADA.md).
+[HECHO] Corte de lectura del 12/12/2026, CET. Base C2 `afa9e8a`. Se cotejaron el [inventario CAP](../../2026-12-12-estabilizacion-v050/research/CAP/INVENTARIO-RETIRADA-ACTUALIZADO.md), el [cierre V.3](../../2026-12-11-unificacion-dwforge-1112/coordination/V-INVENTARIO-RETIRADA.md) y la [auditoría A](../../2026-12-11-unificacion-dwforge-1112/coordination/A-AUDITORIA-COMPARATIVA.md). La retirada física requiere el paso 0 del [procedimiento](PROCEDIMIENTO-RETIRADA.md).
 
 ## Git y árboles de trabajo
 

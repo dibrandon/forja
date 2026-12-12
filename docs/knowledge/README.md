@@ -26,6 +26,9 @@ por OpenSpec. Decisiones transversales: [../DECISIONS.md](../DECISIONS.md).
 
 ## Entradas
 
+- [DW Forge · Experimentos de ejecución local](DW-FORGE-ARCHIVO.md). Evidencia y rutas de
+  recuperación de Ollama, los modelos locales, los workers, el Director, la autonomía y OpenCode.
+
 | Id | Tema | Estado | Fuente | Resumen |
 | --- | --- | --- | --- | --- |
 | K-001 | Git en worktrees | VALIDADA | RP2, 05/12/2026 | El sandbox de Codex lanzado desde Claude no puede escribir el índice Git compartido de un worktree: deja los cambios sin commit y el integrador hace el commit indicando `Implemented by Codex, reviewed and committed by Claude.` **Rectificado el 2026-12-08 (K-017):** el índice es de cada worktree, no compartido; Codex tampoco escribe `.git` fuera de un worktree; el fallo depende de la protección del sandbox y de las reglas de ejecución |

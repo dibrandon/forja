@@ -9,14 +9,14 @@ de necesidades y defectos observados ([backlog](BACKLOG.md)). Python y la CLI de
 | Capacidad | Estado | Evidencia |
 | --- | --- | --- |
 | Quota Monitor (Claude `/usage`, Codex App Server) | Operativa | Uso continuo desde v0.2; admisión real en las misiones del 11 y 12/12 |
-| Cola SQLite, dependencias, plazas, pausa, recuperación, evidencias e informes | Operativa | Matriz de 16 requisitos, 15 en ejecución real ([A1-CIERRE](../openspec/changes/cierre-fundacional/a1/MATRIZ-VALIDACION.md)) |
+| Cola SQLite, dependencias, plazas, pausa, recuperación, evidencias e informes | Operativa | Matriz de 16 requisitos, 15 en ejecución real ([A1-CIERRE](../openspec/changes/archive/2026-12-12-cierre-fundacional/a1/MATRIZ-VALIDACION.md)) |
 | Ejecutor Codex automático | Operativo | Misiones de estabilización (14 intentos) y de cierre |
 | **Ejecutor Claude automático** (`claude -p`) | Operativo | E2E real: escritura, comando denegado, timeout con árbol cerrado sin huérfanos; suscripción verificada antes de cada lanzamiento |
 | **Coordinación bidireccional y relevo** | Operativa | Relevo real: Codex en sandbox asumió la coordinación (CAS) y lanzó a Claude |
 | **`drive`**: ciclos encadenados con espera de cuota | Operativo | Misiones a1 y e2e; pruebas unitarias de espera y parada |
 | **Política de recursos por misión** | Operativa | Pruebas de reserva y prioridad; un bloqueo de cuota no detiene otras tareas |
 | **ETA** en `status` y `report` | Operativa | Pruebas y misiones reales |
-| Independencia de DW Forge | Limitada | Funcional con DW Forge parcialmente denegado por ACL de SO y los tres ejecutores. Traza nativa pendiente de UAC ([A1-CIERRE](../openspec/changes/cierre-fundacional/a1/A1-CIERRE.md)) |
+| Independencia de DW Forge | Verificada posteriormente | La traza posterior a la publicación registró cero accesos de FORJA a DW Forge con los tres ejecutores. La [auditoría de recuperación](../openspec/changes/archive/2026-12-12-cierre-fundacional/a1/AUDITORIA-RECUPERACION.md) documenta la intervención sobre las ACL. [A1-CIERRE](../openspec/changes/archive/2026-12-12-cierre-fundacional/a1/A1-CIERRE.md) |
 | Adopción universal en proyectos | Operativa | Desde v0.3; sin pilotos (D-022) |
 
 ## Instalación y actualización
