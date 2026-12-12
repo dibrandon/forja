@@ -9,6 +9,7 @@ import time
 from datetime import datetime
 
 from forja import __version__
+from forja.adopt import register_adopt
 from forja.change.cli import register_change
 from forja.mission.cli import register_mission
 from forja.quota import claude_statusline, doctor, service
@@ -150,6 +151,7 @@ def build_parser() -> argparse.ArgumentParser:
     sl.set_defaults(func=cmd_statusline)
     register_mission(sub)
     register_change(sub)
+    register_adopt(sub)
     return parser
 
 

@@ -1,6 +1,6 @@
 # HANDOFF · {{PROYECTO}} (actualizado {{DD/MM/AAAA}})
 
-<!-- Plantilla FORJA v0.3.1. «Misión activa» es la única fuente de estado vigente y de reservas, y
+<!-- Plantilla FORJA. «Misión activa» es la única fuente de estado vigente y de reservas, y
      el punto de entrada de «Inicia la misión», «Continúa la misión» y «Asume la coordinación». Se
      actualiza en su sitio, de forma incremental. El histórico va aparte, en «Historial» o en un
      archivo enlazado, y se consulta bajo demanda: no se lee entero en cada relevo. -->
@@ -15,7 +15,7 @@
 - Objetivo y alcance: {{…}} · fuera de alcance: {{…}}
 - Autorización de publicación: {{NO}} o {{SÍ: repositorio, URL efectiva, referencia de destino,
   SHA revisado, operación, entorno y condiciones verificables; quién la dio y cuándo}}
-- OpenSpec: {{cambios activos}}
+- Cambios y cola: {{cambios activos (forja change list) y misión de la cola, si la hay}}
 - Coordinador vigente: {{Claude Code / Codex}} desde {{DD/MM/AAAA HH:MM}}
 - Base: {{rama base}} en {{SHA}}
 
@@ -40,7 +40,7 @@
 - Decisiones: {{decisión, quién, fecha, dónde se justifica}}
 - Pendiente de decisión: {{qué, quién decide}}
 - Bloqueos: {{qué falta y a quién corresponde}}
-- Punto exacto de continuación: {{siguiente acción concreta: archivo, tarea OpenSpec o comando}}
+- Punto exacto de continuación: {{siguiente acción concreta: archivo, casilla de tasks.md, tarea de la cola o comando}}
 - Cuota observada: {{resumen fechado de forja quota status}}. Es solo una observación: antes de
   lanzar trabajo, se vuelve a consultar.
 <!-- forja:end mision-activa -->
@@ -53,7 +53,7 @@
 
 ### {{DD/MM/AAAA}} · {{agente}} · {{título de la sesión o misión}}
 
-- Hecho: {{qué se implementó, con commits y cambios OpenSpec}}.
+- Hecho: {{qué se implementó, con commits y cambios de especificación}}.
 - Verificado: {{pruebas y comprobaciones reales, con resultados y SHA}}.
 - Integrado / publicado: {{main local, remoto, despliegue; quién lo autorizó}}.
 - Pendiente: {{criterios abiertos, con su motivo: dato, prueba real o decisión}}.

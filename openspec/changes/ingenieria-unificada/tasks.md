@@ -3,23 +3,23 @@
 <!-- Las casillas con «(forja: ID)» reflejan tareas de la misión `ingenieria-unificada`. Su
      estado lo rige SQLite y se sincroniza con `forja change sync`; no se marcan a mano. -->
 
-- [ ] 1.1 Preflight: cierre de v0.5.1, Git, reservas, cuotas, punto de recuperación, rama, hoja de ruta y registro de la misión (forja: P0)
-- [ ] 1.2 Inventario determinista de OpenSpec y FORJA (forja: A0)
-- [ ] 1.3 Matriz de capacidades y recomendación (forja: A1)
+- [x] 1.1 Preflight: cierre de v0.5.1, Git, reservas, cuotas, punto de recuperación, rama, hoja de ruta y registro de la misión (forja: P0)
+- [x] 1.2 Inventario determinista de OpenSpec y FORJA (forja: A0)
+- [x] 1.3 Matriz de capacidades y recomendación (forja: A1)
 
 ## 2. Modelo y decisión
 
-- [ ] 2.1 Modelo unificado, decisión tecnológica, autoridad por tipo de información, interfaz y migración en `design.md`; deltas de especificación (forja: DIS)
+- [x] 2.1 Modelo unificado, decisión tecnológica, autoridad por tipo de información, interfaz y migración en `design.md`; deltas de especificación (forja: DIS)
 
 ## 3. Implementación
 
-- [ ] 3.1 Interfaz `forja change` sobre OpenSpec gestionado y sincronización desde SQLite (forja: IMPL-CHANGE)
+- [x] 3.1 Interfaz `forja change` sobre OpenSpec gestionado y sincronización desde SQLite (forja: IMPL-CHANGE)
 - [ ] 3.2 Adopción y migración automatizadas, plantillas deterministas y skill única de FORJA (forja: IMPL-ADOPT)
-- [ ] 3.3 Medición del trabajo directo del coordinador y clasificación del trabajo (forja: MEAS)
+- [x] 3.3 Medición del trabajo directo del coordinador y clasificación del trabajo (forja: MEAS)
 
 ## 4. Documentación
 
-- [ ] 4.1 Simplificación documental y nuevas decisiones sobre OpenSpec (forja: DOC)
+- [x] 4.1 Simplificación documental y nuevas decisiones sobre OpenSpec (forja: DOC)
 
 ## 5. Validación y publicación
 
