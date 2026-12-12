@@ -194,6 +194,11 @@ class OpenSpec:
             raise OpenSpecError(f"No se pudo leer la configuración YAML de OpenSpec: {pointer['filePath']}")
 
 
+def user_schema_dir(name: str) -> Path:
+    """Ruta donde OpenSpec buscaría un esquema de usuario dentro del área aislada de FORJA."""
+    return forja_home().resolve() / "openspec" / "xdg" / "data" / "openspec" / "schemas" / name
+
+
 def _isolated_env(base: Path | None = None) -> dict[str, str]:
     xdg = (base.resolve() if base is not None else forja_home().resolve() / "openspec" / "xdg")
     paths = {"XDG_CONFIG_HOME": xdg / "config", "XDG_DATA_HOME": xdg / "data"}

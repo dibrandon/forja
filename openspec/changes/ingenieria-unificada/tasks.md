@@ -14,7 +14,7 @@
 ## 3. Implementación
 
 - [x] 3.1 Interfaz `forja change` sobre OpenSpec gestionado y sincronización desde SQLite (forja: IMPL-CHANGE)
-- [ ] 3.2 Adopción y migración automatizadas, plantillas deterministas y skill única de FORJA (forja: IMPL-ADOPT)
+- [x] 3.2 Adopción y migración automatizadas, plantillas deterministas y skill única de FORJA (forja: IMPL-ADOPT)
 - [x] 3.3 Medición del trabajo directo del coordinador y clasificación del trabajo (forja: MEAS)
 
 ## 4. Documentación
@@ -23,7 +23,8 @@
 
 ## 5. Validación y publicación
 
-- [ ] 5.1 Recorridos integrales en copias aisladas con datos sintéticos (forja: E2E-KIT, VAL-E2E)
-- [ ] 5.2 Pruebas y validación de especificaciones (forja: VAL-UNIT, VAL-SPEC)
-- [ ] 5.3 Revisión técnica independiente de Codex (forja: REV)
-- [ ] 5.4 Correcciones, versión 0.6.0, integración, tag, release e informe final (forja: REL)
+- [x] 5.1 Recorridos integrales en copias aisladas con datos sintéticos (forja: E2E-KIT, VAL3-E2E)
+- [ ] 5.2 Pruebas y validación de especificaciones (forja: VAL-UNIT, VAL-SPEC, VAL4-UNIT, VAL4-SPEC)
+- [x] 5.3 Revisión técnica independiente de Codex (forja: REV)
+- [ ] 5.4 Correcciones de las revisiones y revalidación (forja: FIX-CHANGE, FIX-ADOPT, VAL2-UNIT, VAL2-SPEC, REV2, REV3)
+- [ ] 5.5 Versión 0.6.0, integración, tag, release e informe final (forja: REL2)

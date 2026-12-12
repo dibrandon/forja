@@ -758,7 +758,7 @@ def report(kit, keep, real_count):
     counts = Counter(row[2] for row in kit.rows)
     lines = [
         "# Recorridos integrales de FORJA v0.6.0", "",
-        f"- Candidata: {kit.root}",
+        f"- Candidata: {kit.root} · SHA {_candidate_sha(kit.root)}",
         f"- Proyectos reales solicitados: {real_count}.",
         f"- Temporales: {kit.temp if keep else 'limpieza al salir'}.",
         f"- Totales: {counts['OK']} OK, {counts['FALLO']} FALLO, {counts['OMITIDO']} OMITIDO.", "",
@@ -771,6 +771,13 @@ def report(kit, keep, real_count):
         evidence = "<br>".join([cell(detail), *(cell(command) for command in commands)])
         lines.append(f"| {number} | {cell(title)} | {result} | {evidence} |")
     return "\n".join(lines) + "\n"
+
+
+def _candidate_sha(root):
+    """SHA de la candidata ejecutada y si el árbol tenía cambios sin confirmar (REV3-2)."""
+    run = lambda *a: subprocess.run(["git", "-C", str(root), *a], capture_output=True, text=True).stdout.strip()
+    dirty = run("status", "--porcelain", "--untracked-files=no")
+    return f"{run('rev-parse', 'HEAD')}{' (con cambios sin confirmar en archivos versionados)' if dirty else ''}"
 
 
 def main():

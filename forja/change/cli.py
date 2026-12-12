@@ -127,7 +127,9 @@ def _line_numbers(boxes) -> str:
 
 def _sync(root, args) -> int:
     document = tasks.TaskFile.read(_task_file(root, args.name))
-    states = _states(root, args, args.name) if any(box.ids for box in document.checkboxes) else None
+    linked = any(box.ids for box in document.checkboxes)
+    # Con enlaces se proyecta; sin enlaces, una base pedida explícitamente debe existir (REV3-3).
+    states = _states(root, args, args.name) if linked or args.db or args.mission else None
     projection = tasks.project(document, states)
     if projection.conflicts:
         print(f"Conflictos en tasks.md, líneas {_line_numbers(projection.conflicts)}", file=sys.stderr)
@@ -192,6 +194,10 @@ def _archive(root, args) -> int:
         # Una definición local puede redefinir el seguimiento con el mismo nombre (REV2 N2).
         raise tasks.TaskInputError("El archivo requiere el esquema spec-driven incorporado; "
                                    "el proyecto define uno local en openspec/schemas/spec-driven")
+    if openspec.user_schema_dir("spec-driven").exists():
+        # También un esquema de usuario en el área aislada tendría precedencia (REV3-1).
+        raise tasks.TaskInputError("El archivo requiere el esquema spec-driven incorporado; hay uno de "
+                                   f"usuario en {openspec.user_schema_dir('spec-driven')}")
     if states is None:
         _require_explicit_base(args, args.mission or name, mission_path(args.mission or name, args.db))
     document = tasks.TaskFile.read(_task_file(root, name))

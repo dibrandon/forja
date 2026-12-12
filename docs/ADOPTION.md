@@ -156,7 +156,7 @@ El handoff y la coordinación de plantilla solo se crean si el proyecto no tiene
 ### 3. Preparar Git
 
 `--apply` exige un repositorio Git, un proyecto no protegido y, si hay acciones, el árbol limpio
-(sin acciones devuelve 0 aunque haya cambios sin confirmar).
+(sin acciones ni conflictos devuelve 0 aunque haya cambios sin confirmar; con conflictos, 2).
 
 1. Si hay cambios sin confirmar que no son tuyos, no los toques: pregunta.
 2. Identidad según [GIT-WORKFLOW.md](GIT-WORKFLOW.md) §1: `git config user.name`,
