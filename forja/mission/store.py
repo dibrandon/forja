@@ -179,23 +179,29 @@ class MissionStore:
             kind = "mission_paused" if paused else "mission_resumed"
             append_event(conn, kind, {"reason": reason})
 
-    def coordinator(self, conn=None):
-        """Coordinador vigente según el último evento de coordinación, o None."""
+    def coordinator(self, conn=None, *, revision=False):
+        """Coordinador vigente según el último evento de coordinación, o None.
+
+        Con revision=True devuelve (agente, secuencia del evento) para un relevo sin ABA.
+        """
         if conn is None:
             with self.read() as conn:
-                return self.coordinator(conn)
+                return self.coordinator(conn, revision=revision)
         row = conn.execute(
-            "SELECT data_json FROM event WHERE kind = 'coordinator_set' ORDER BY seq DESC LIMIT 1"
+            "SELECT seq, data_json FROM event WHERE kind = 'coordinator_set' ORDER BY seq DESC LIMIT 1"
         ).fetchone()
-        return None if row is None else json.loads(row[0]).get("agent")
+        agent = None if row is None else json.loads(row[1]).get("agent")
+        return (agent, 0 if row is None else row[0]) if revision else agent
 
-    def set_coordinator(self, agent, reason, *, expected=None):
+    def set_coordinator(self, agent, reason, *, expected=None, expected_revision=None):
         """Asume o transfiere la coordinación. Compare-and-swap: nunca dos coordinadores."""
         required_text(reason, "motivo")
         if agent not in COORDINATORS:
             raise MissionError("El coordinador debe ser " + ", ".join(COORDINATORS))
         with self._write() as conn:
-            current = self.coordinator(conn)
+            current, revision = self.coordinator(conn, revision=True)
+            if expected_revision is not None and expected_revision != revision:
+                raise MissionError(f"La coordinación cambió desde la revisión {expected_revision} (vigente {revision})")
             if current != expected:
                 holder = current or "nadie"
                 raise MissionError(

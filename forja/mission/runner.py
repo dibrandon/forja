@@ -128,7 +128,12 @@ def _execute_attempt(store, mission, task, attempt, command, qualification, prof
         result = process.ProcessResult("error", None, f"El supervisor no entregó resultado: {exc}")
 
     kind = _profile_kind(profile)
-    usage = PROFILES[kind].parse_usage(result, profile) if kind else {}
+    if kind == "claude":
+        argv = list(command.argv)
+        session = argv[argv.index("--session-id") + 1] if "--session-id" in argv else None
+        usage = claude.parse_usage(result, profile, expected_session=session)
+    else:
+        usage = PROFILES[kind].parse_usage(result, profile) if kind else {}
     usage["process_status"] = result.status
     evidence = ()
     inputs_current = None

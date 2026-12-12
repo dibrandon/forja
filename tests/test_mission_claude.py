@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 import sys
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import MagicMock, Mock, patch
 
 from forja.mission import MissionError, claude, process, quota
 from forja.mission.drive import drive_mission
@@ -34,6 +34,14 @@ _RESULT = {
 def _result(**changes):
     payload = json.dumps(_RESULT | changes).encode()
     return process.ProcessResult("exited", True, "éxito", 0, stdout=payload)
+
+
+def _launched(**changes):
+    """Ejecutor sintético que responde con la sesión que FORJA pidió en argv."""
+    def execute(command, receipt, qualification):
+        argv = list(command.argv)
+        return _result(session_id=argv[argv.index("--session-id") + 1], **changes)
+    return execute
 
 
 class ClaudeFixture(RunnerFixture):
@@ -123,12 +131,36 @@ class ClaudeProfileTest(ClaudeFixture):
         self.assertIn("resultado final", claude.outcome_issue(claude.parse_usage(truncated, profile)))
         other = _result(modelUsage={"m": {"provider": "bedrock"}})
         self.assertIn("proveedor", claude.outcome_issue(claude.parse_usage(other, profile)))
+        # Subtipo distinto de success sin is_error, coste no finito y sesión ajena.
+        silent = _result(subtype="error_during_execution", is_error=None)
+        self.assertIn("error_during_execution", claude.outcome_issue(claude.parse_usage(silent, profile)))
+        infinite = process.ProcessResult("exited", True, "ok", 0,
+                                         stdout=json.dumps(_RESULT).replace("0.0123", "1e309").encode())
+        self.assertIsNone(claude.parse_usage(infinite, profile)["estimated_cost_usd"])
+        foreign = claude.parse_usage(_result(), profile, expected_session="otra")
+        self.assertIn("sesión", claude.outcome_issue(foreign))
+
+    def test_command_tools_require_a_bounded_pattern(self):
+        for rule in ("Bash", "Bash()", "Bash(*)", "PowerShell(:*)"):
+            with self.subTest(rule=rule), self.assertRaisesRegex(MissionError, "acotado"):
+                claude.validate_config({"executable": "auto", "model": "sonnet", "allowed_tools": [rule]})
+        claude.validate_config({"executable": "auto", "model": "sonnet", "allowed_tools": ["Bash(git diff *)"]})
+
+    def test_subscription_is_checked_before_launch(self):
+        status = {"loggedIn": True, "authMethod": "claude.ai", "apiProvider": "firstParty",
+                  "subscriptionType": "pro", "email": "privado"}
+        with patch.object(claude, "_probe", return_value=json.dumps(status).encode()):
+            self.assertEqual(claude.subscription_issue("claude.exe", "."), (None, "pro"))
+        for change in ({"authMethod": "console"}, {"loggedIn": False}, {"subscriptionType": None},
+                       {"apiProvider": "bedrock"}):
+            with patch.object(claude, "_probe", return_value=json.dumps(status | change).encode()):
+                self.assertIsNotNone(claude.subscription_issue("claude.exe", ".")[0])
 
 
 class ClaudeRunnerTest(ClaudeFixture):
     def test_claude_needs_a_grant_and_quota_and_records_usage(self):
         self.add(self.claude_task("A"))
-        execute = Mock(return_value=_result())
+        execute = Mock(side_effect=_launched())
         observe = Mock(return_value=_CLAUDE_OK)
         self.assertEqual(self.run_cycle(execute, observe_quota=observe), 3)
         observe.assert_not_called()
@@ -141,7 +173,7 @@ class ClaudeRunnerTest(ClaudeFixture):
     def test_declared_error_fails_the_attempt_even_with_exit_zero(self):
         self.add(self.claude_task("A"))
         observe = Mock(return_value=_CLAUDE_OK)
-        execute = Mock(return_value=_result(is_error=True, subtype="error_max_turns"))
+        execute = Mock(side_effect=_launched(is_error=True, subtype="error_max_turns"))
         self.assertEqual(self.run_cycle(execute, allow_claude=["A"], observe_quota=observe), 1)
         self.assertIn("error_max_turns", self.rows("SELECT reason FROM attempt")[0][0])
 
@@ -181,6 +213,12 @@ class CoordinationTest(ClaudeFixture):
         self.assertEqual([(e["agent"], e["previous"]) for e in events], [("claude", None), ("codex", "claude")])
         with self.assertRaises(MissionError):
             self.store.set_coordinator("otro", "agente desconocido", expected="codex")
+        # ABA: una transferencia preparada con una revisión antigua se rechaza.
+        _, stale = self.store.coordinator(revision=True)
+        self.store.set_coordinator("claude", "vuelve Claude", expected="codex")
+        self.store.set_coordinator("codex", "otra vez Codex", expected="claude")
+        with self.assertRaisesRegex(MissionError, "revisión"):
+            self.store.set_coordinator("claude", "decisión antigua", expected="codex", expected_revision=stale)
 
 
 class QuotaPolicyTest(unittest.TestCase):
@@ -238,6 +276,11 @@ class EtaTest(ClaudeFixture):
         self.assertEqual(eta["confidence"], "baja")
         self.assertTrue(any("Intervención humana" in reason for reason in eta["reasons"]))
         self.assertTrue(any(line.startswith("Trabajo restante") for line in lines(eta)))
+        self.store.cancel("C", "replanificada")
+        with self.store.read() as conn:
+            eta = estimate(conn)
+        self.assertFalse(eta["available"])
+        self.assertTrue(any("Sin camino de finalización" in reason and "D" in reason for reason in eta["reasons"]))
 
 
 class DriveTest(unittest.TestCase):
@@ -246,7 +289,8 @@ class DriveTest(unittest.TestCase):
             ([{"id": "A", "state": "blocked", "block_reason": "quota"}], 1),
             ([{"id": "A", "state": "completed", "block_reason": None}], 2),
         ])
-        store = Mock()
+        store = MagicMock()
+        store.coordinator.return_value = "claude"
         calls = []
 
         def fake_state(_):
@@ -264,6 +308,13 @@ class DriveTest(unittest.TestCase):
                 ([], 0, {}), ([{"id": "A", "state": "blocked", "block_reason": "evidence"}], 0, {})]):
             self.assertEqual(drive_mission(store, run=Mock(return_value=2), resolve_quota=calls.append,
                                            log=lambda _: None, sleep=Mock()), 2)
+
+        store.coordinator.side_effect = ["claude", "codex"]
+        with patch("forja.mission.drive._state", return_value=([], 0, {})):
+            run = Mock()
+            self.assertEqual(drive_mission(store, run=run, resolve_quota=calls.append,
+                                           log=lambda _: None, sleep=Mock()), 3)
+            run.assert_not_called()
 
 
 if __name__ == "__main__":

@@ -17,6 +17,14 @@ from .eta import _object, _quota_reset
 MIN_WAIT = 60
 
 
+def _fixed_grants(store, executor, requested):
+    """Concreta `all` al abrir drive: las tareas añadidas después no reciben concesión."""
+    if requested != "all":
+        return requested
+    with store.read() as conn:
+        return [row[0] for row in conn.execute("SELECT id FROM task WHERE executor = ?", (executor,))]
+
+
 def _state(store):
     with store.read() as conn:
         tasks = conn.execute("SELECT id, state, block_reason FROM task").fetchall()
@@ -35,8 +43,16 @@ def drive_mission(store, *, run, resolve_quota, allow_codex=(), allow_claude=(),
     if not MIN_WAIT <= poll_seconds <= 3600:
         raise MissionError(f"poll_seconds debe estar entre {MIN_WAIT} y 3600")
     deadline = clock() + max_hours * 3600
+    with store._write():
+        pass  # aplica migraciones pendientes antes de la primera lectura
+    allow_codex = _fixed_grants(store, "codex", allow_codex)
+    allow_claude = _fixed_grants(store, "claude", allow_claude)
+    coordinator = store.coordinator()
     _, previous_attempts, _ = _state(store)
     while True:
+        if store.coordinator() != coordinator:
+            log("parada · cambió el coordinador vigente; el nuevo decide las concesiones")
+            return 3
         code = run(store, allow_codex=allow_codex, allow_claude=allow_claude)
         tasks, attempts, blocks = _state(store)
         progressed, previous_attempts = attempts > previous_attempts, attempts
@@ -50,8 +66,11 @@ def drive_mission(store, *, run, resolve_quota, allow_codex=(), allow_claude=(),
         if blocked:
             resets = [_quota_reset(blocks.get(t["id"], {}), now()) for t in blocked]
             known = [r for r in resets if r is not None]
-            wait = (min(known) - now()).total_seconds() + MIN_WAIT if known else poll_seconds
-            wait = max(MIN_WAIT, min(wait, poll_seconds if not known else wait))
+            if known and len(known) == len(resets):
+                wait = (min(known) - now()).total_seconds() + MIN_WAIT
+            else:
+                wait = poll_seconds  # alguna espera sin renovación conocida: sondeo periódico
+            wait = max(MIN_WAIT, wait)
             if clock() + wait > deadline:
                 log("parada · plazo máximo alcanzado durante una espera de cuota")
                 return 5

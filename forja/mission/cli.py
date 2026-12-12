@@ -137,9 +137,15 @@ def _drive(store, args):
     if nested_attempt():
         raise MissionError("Un intento de FORJA no puede abrir ciclos de misión")
 
+    def verify_quota(blocked):
+        # drive solo levanta esperas de cuota: cualquier otra causa queda para el operador.
+        if blocked.task["block_reason"] != "quota":
+            raise MissionError(f"La causa actual es {blocked.task['block_reason']}, no quota")
+        return _verify_block(store, blocked)
+
     def resolve_quota(task_id):
         store.resolve(task_id, "Reintento de admisión tras la renovación de cuota (drive)",
-                      prove_end=process.prove_end, verify=lambda blocked: _verify_block(store, blocked))
+                      prove_end=process.prove_end, verify=verify_quota)
 
     def log(message):
         print(f"{datetime.now().strftime('%d/%m %H:%M:%S')} · {message}", flush=True)
@@ -156,12 +162,13 @@ def _drive(store, args):
 
 def _coordinator(store, args):
     if args.set is None:
-        print(f"Coordinador vigente: {store.coordinator() or 'sin registrar'}")
+        agent, revision = store.coordinator(revision=True)
+        print(f"Coordinador vigente: {agent or 'sin registrar'} · revisión {revision}")
         return 0
     if not args.reason:
         raise MissionError("Asumir o transferir la coordinación requiere --reason")
     expected = None if args.previous in (None, "none") else args.previous
-    store.set_coordinator(args.set, args.reason, expected=expected)
+    store.set_coordinator(args.set, args.reason, expected=expected, expected_revision=args.revision)
     print(f"Coordinador vigente: {args.set}")
     return 0
 
@@ -335,6 +342,8 @@ def register_mission(subparsers):
     coordination.add_argument("--from", dest="previous", metavar="AGENT",
                               help="coordinador vigente que se releva (none si no hay)")
     coordination.add_argument("--reason", metavar="TEXT")
+    coordination.add_argument("--revision", type=int, metavar="N",
+                              help="revisión leída al consultar; rechaza el relevo si cambió")
     for name, description in (("pause", "pausar admisiones"), ("resume", "reanudar admisiones")):
         command(name, _set_paused, description).add_argument("--reason", required=True, metavar="TEXT")
     command("handoff", _handoff, "consultar las referencias de entrada", task=True)

@@ -7,6 +7,7 @@ permisos y sin facturación por API: la sesión debe usar el login de la suscrip
 
 from dataclasses import dataclass, replace
 import json
+from math import isfinite
 import os
 from pathlib import Path
 import re
@@ -34,6 +35,8 @@ _REQUIRED_FLAGS = (
     b"--allowedTools", b"--session-id",
 )
 _TOOL = re.compile(r"[A-Za-z][A-Za-z0-9_]*(\([^\0\n]*\))?")
+# Herramientas que ejecutan código: en allowed_tools solo con un patrón acotado.
+_COMMAND_TOOLS = ("Bash", "PowerShell")
 
 
 @dataclass(frozen=True)
@@ -41,6 +44,7 @@ class ClaudeQualification:
     executable: Path
     version: str
     identity: tuple[int, ...]
+    subscription: str | None = None
 
 
 def _tools(value, field, default=()):
@@ -69,6 +73,10 @@ def validate_config(config):
         raise MissionError("max_budget_usd debe ser un importe positivo")
     tools = _tools(config.get("tools"), "tools", DEFAULT_TOOLS)
     allowed = _tools(config.get("allowed_tools"), "allowed_tools")
+    for rule in allowed:
+        name, _, pattern = rule.partition("(")
+        if name in _COMMAND_TOOLS and (not pattern.rstrip(")").strip() or pattern.rstrip(")").strip() in ("*", ":*")):
+            raise MissionError(f"allowed_tools no puede preautorizar {name} sin un patrón de comando acotado")
     executable = config.get("executable")
     if executable != "auto" and (not isinstance(executable, str) or not Path(executable).is_absolute()):
         raise MissionError("El ejecutable de Claude debe ser una ruta absoluta o auto")
@@ -136,6 +144,25 @@ def billing_issue(environ=None):
     return None
 
 
+def subscription_issue(executable, cwd):
+    """Comprueba con `claude auth status` que la sesión usará el login de la suscripción.
+
+    Devuelve (motivo o None, tipo de suscripción). No conserva correo ni organización.
+    """
+    try:
+        status = json.loads(_probe((str(executable), "auth", "status", "--json"), cwd).decode("utf-8"))
+    except (MissionError, ValueError, UnicodeError) as exc:
+        return f"No se pudo acreditar el método de autenticación de Claude: {exc}", None
+    if not isinstance(status, dict):
+        return "Respuesta de autenticación de Claude inválida", None
+    plan = status.get("subscriptionType")
+    if (status.get("loggedIn") is not True or status.get("authMethod") != "claude.ai"
+            or status.get("apiProvider") != "firstParty" or not isinstance(plan, str) or not plan):
+        return ("Claude no usa el login de una suscripción de claude.ai "
+                f"(método {status.get('authMethod')!s}, proveedor {status.get('apiProvider')!s})"), None
+    return None, plan
+
+
 def qualify(config, scope) -> ClaudeQualification:
     """Cualifica el binario por versión mínima y por los flags del perfil en su ayuda."""
     issue = billing_issue()
@@ -156,9 +183,12 @@ def qualify(config, scope) -> ClaudeQualification:
         missing += [] if b"--max-budget-usd" in help_text else ["--max-budget-usd"]
     if missing:
         raise MissionError("La ayuda de Claude no acredita el perfil: " + ", ".join(missing))
+    issue, plan = subscription_issue(executable, command.cwd)
+    if issue:
+        raise MissionError(issue)
     if identity != _file_identity(executable):
         raise MissionError("El ejecutable de Claude cambió durante su cualificación")
-    return ClaudeQualification(executable, version, identity)
+    return ClaudeQualification(executable, version, identity, plan)
 
 
 def _read_brief(config, scope):
@@ -216,7 +246,12 @@ def _text(record, key):
     return value if isinstance(value, str) else None
 
 
-def parse_usage(result: process.ProcessResult, qualification: ClaudeQualification) -> dict:
+def _finite(value):
+    return value if type(value) in (int, float) and isfinite(value) and value >= 0 else None
+
+
+def parse_usage(result: process.ProcessResult, qualification: ClaudeQualification,
+                expected_session=None) -> dict:
     """Conserva contadores, sesión, credencial y resultado observados en el JSON final."""
     stdout = result.stdout[:process.CAPTURE_LIMIT]
     truncated = result.stdout_truncated or len(stdout) != len(result.stdout)
@@ -236,6 +271,8 @@ def parse_usage(result: process.ProcessResult, qualification: ClaudeQualificatio
     denials = final.get("permission_denials")
     return {
         "source": "claude-print-json", "version": qualification.version, "unit": "tokens",
+        "subscription": qualification.subscription,
+        "expected_session_id": expected_session,
         "stdout_truncated": truncated,
         "session_id": _text(final, "session_id"),
         "result_subtype": _text(final, "subtype"),
@@ -253,17 +290,20 @@ def parse_usage(result: process.ProcessResult, qualification: ClaudeQualificatio
         "cache_read_input_tokens": _count(usage.get("cache_read_input_tokens")),
         "output_tokens": _count(usage.get("output_tokens")),
         # Estimación del cliente a precio de lista: con suscripción no es un cargo.
-        "estimated_cost_usd": cost if type(cost) in (int, float) and cost >= 0 else None,
+        "estimated_cost_usd": _finite(cost),
         "permission_denials": len(denials) if isinstance(denials, list) else None,
     }
 
 
 def outcome_issue(usage: dict) -> str | None:
     """Motivo para no dar por buena una salida 0: error declarado o resultado ausente."""
-    if usage.get("is_error") is True:
-        return f"Claude terminó con error ({usage.get('result_subtype') or 'sin subtipo'})"
-    if usage.get("result_subtype") is None:
-        return "La salida de Claude no contiene un resultado final legible"
+    if usage.get("is_error") is not False or usage.get("result_subtype") != "success":
+        if usage.get("result_subtype") is None:
+            return "La salida de Claude no contiene un resultado final legible"
+        return f"Claude terminó con error ({usage.get('result_subtype')})"
+    expected = usage.get("expected_session_id")
+    if expected is not None and usage.get("session_id") != expected:
+        return "El resultado de Claude no corresponde a la sesión lanzada"
     if any(provider != "firstParty" for provider in usage.get("providers", ())):
         return "La sesión usó un proveedor distinto de Anthropic"
     return None

@@ -62,14 +62,22 @@ def _quota_reset(data, now):
     windows = observation.get("windows") if isinstance(observation, dict) else None
     if not isinstance(windows, list):
         return None
-    resets = []
+    resets, lowest = [], None
     for window in windows:
-        if not isinstance(window, dict) or window.get("state") not in ("reserve", "exhausted"):
+        if not isinstance(window, dict):
             continue
         reset = _stamp(window.get("resets_at"))
-        if reset is not None and reset > now:
+        if reset is None or reset <= now:
+            continue
+        if window.get("state") in ("reserve", "exhausted"):
             resets.append(reset)
-    return max(resets) if resets else None
+        remaining = window.get("remaining_percent")
+        if type(remaining) in (int, float) and (lowest is None or remaining < lowest[0]):
+            lowest = (remaining, reset)
+    if resets:
+        return max(resets)
+    # Veto por una política de misión más estricta: la ventana más baja es la limitante.
+    return lowest[1] if lowest else None
 
 
 def human(seconds):
@@ -143,6 +151,20 @@ def estimate(conn, *, now=None):
     if mission["paused"]:
         reasons.append("Admisión en pausa: el ETA supone que se reanuda ahora")
 
+    dead = {t["id"] for t in tasks.values() if t["state"] in ("failed", "cancelled")}
+    stuck, changed = set(), True
+    while changed:
+        changed = False
+        for task in remaining:
+            if task["id"] not in stuck and any(d in dead or d in stuck for d in deps[task["id"]]):
+                stuck.add(task["id"])
+                changed = True
+    if stuck:
+        reasons.append("Sin camino de finalización (predecesora fallida o cancelada): "
+                       + ", ".join(sorted(stuck)))
+        reasons.append("Estimación no disponible hasta replanificar esas tareas")
+        return result
+
     cost, sample_sizes, humans, unknown, waits = {}, [], [], [], []
     for task in remaining:
         if task["executor"] == "manual":
@@ -203,7 +225,8 @@ def estimate(conn, *, now=None):
              (now + timedelta(seconds=high + wait[1])).isoformat(timespec="seconds")],
         available=True,
     )
-    reasons.append(f"Camino crítico {human(critical[0])}–{human(critical[1])} con {slots} plaza(s)")
+    reasons.append(f"Camino crítico {human(critical[0])}–{human(critical[1])} con {slots} plaza(s);"
+                   " supone plazas intercambiables (las raíces solapadas se ejecutan en serie)")
     if None in waits:
         reasons.append("El ETA excluye esperas sin fin conocido")
     if humans:
