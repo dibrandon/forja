@@ -1,0 +1,1700 @@
+{
+ "esquema": "dev-mode/inventario-deps/1",
+ "tomado": "2026-12-14T14:57:33+00:00",
+ "herramientas": {
+  "git": {
+   "ruta": "C:\\Program Files\\Git\\mingw64\\bin\\git.EXE",
+   "version": "git version 2.38.1.windows.1"
+  },
+  "gh": {
+   "ruta": "C:\\Program Files\\GitHub CLI\\gh.EXE",
+   "version": "gh version 2.105.0 (2026-11-17)"
+  },
+  "node": {
+   "ruta": "C:\\Program Files\\nodejs\\node.EXE",
+   "version": "v24.11.1"
+  },
+  "npm": {
+   "ruta": "C:\\Program Files\\nodejs\\npm.CMD",
+   "version": "11.6.2"
+  },
+  "pnpm": {
+   "ruta": null,
+   "version": null
+  },
+  "bun": {
+   "ruta": null,
+   "version": null
+  },
+  "python": {
+   "ruta": "C:\\Python314\\python.exe",
+   "version": "Python 3.14.0"
+  },
+  "py_launcher": {
+   "ruta": "C:\\WINDOWS\\py.EXE",
+   "version": "-V:3.14 *        Python 3.14 (64-bit)"
+  },
+  "uv": {
+   "ruta": null,
+   "version": null
+  },
+  "sqlite3": {
+   "ruta": null,
+   "version": null
+  },
+  "docker": {
+   "ruta": null,
+   "version": null
+  },
+  "podman": {
+   "ruta": null,
+   "version": null
+  },
+  "code": {
+   "ruta": "C:\\Users\\kuro\\AppData\\Local\\Programs\\Microsoft VS Code\\bin\\code.CMD",
+   "version": "1.150.0"
+  },
+  "claude": {
+   "ruta": null,
+   "version": null
+  },
+  "codex": {
+   "ruta": "C:\\Users\\kuro\\AppData\\Roaming\\npm\\codex.CMD",
+   "version": "codex-cli 0.166.0"
+  },
+  "ollama": {
+   "ruta": "C:\\Users\\kuro\\AppData\\Local\\Programs\\Ollama\\ollama.EXE",
+   "version": "ollama version is 0.40.22"
+  },
+  "opencode": {
+   "ruta": "C:\\Users\\kuro\\AppData\\Roaming\\npm\\opencode.CMD",
+   "version": "opencode v2.2.5"
+  },
+  "qwen": {
+   "ruta": "C:\\Users\\kuro\\AppData\\Roaming\\npm\\qwen.CMD",
+   "version": "0.27.0"
+  },
+  "wsl": {
+   "ruta": "C:\\WINDOWS\\system32\\wsl.EXE",
+   "version": "E\u0000l\u0000 \u0000S\u0000u\u0000b\u0000s\u0000i\u0000s\u0000t\u0000e\u0000m\u0000a\u0000 \u0000d\u0000e\u0000 \u0000W\u0000i\u0000n\u0000d\u0000o\u0000w\u0000s\u0000 \u0000p\u0000a\u0000r\u0000a\u0000 \u0000L\u0000i\u0000n\u0000u\u0000x\u0000 \u0000n\u0000o\u0000 \u0000e\u0000s\u0000t\u0000�\u0000 \u0000i\u0000n\u0000s\u0000t\u0000a\u0000l\u0000a\u0000d\u0000o\u0000.\u0000 \u0000P\u0000a\u0000r\u0000a\u0000 \u0000i\u0000n\u0000s\u0000t\u0000a\u0000l\u0000a\u0000r\u0000,\u0000 \u0000e\u0000j\u0000e\u0000c\u0000u\u0000t\u0000e\u0000 \u0000\"\u0000w\u0000s\u0000l\u0000.\u0000e\u0000x\u0000e\u0000 \u0000-\u0000-\u0000i\u0000n\u0000s\u0000t\u0000a\u0000l\u0000l\u0000\"\u0000.\u0000"
+  },
+  "openspec_global": {
+   "ruta": "C:\\Users\\kuro\\AppData\\Roaming\\npm\\openspec.CMD",
+   "version": "2.2.0"
+  },
+  "nvidia-smi": {
+   "ruta": "C:\\WINDOWS\\system32\\nvidia-smi.EXE",
+   "version": "NVIDIA-SMI version  : 621.01"
+  },
+  "rustc": {
+   "ruta": "C:\\Users\\kuro\\.cargo\\bin\\rustc.EXE",
+   "version": "rustc 1.68.0 (2c8cc3432 2023-03-06)"
+  },
+  "go": {
+   "ruta": null,
+   "version": null
+  },
+  "java": {
+   "ruta": "C:\\Program Files\\Eclipse Adoptium\\jdk-17.0.20.101-hotspot\\bin\\java.EXE",
+   "version": "openjdk version \"17.0.20.1\" 2026-08-18"
+  },
+  "cl_msvc": {
+   "ruta": null,
+   "version": null
+  },
+  "gcc": {
+   "ruta": null,
+   "version": null
+  },
+  "make": {
+   "ruta": null,
+   "version": null
+  },
+  "python_sqlite3_modulo": "3.50.4"
+ },
+ "repos": {
+  "forja": {
+   "ruta": "D:\\dev\\forja",
+   "head": "1759bdb 2026-12-12 Merge branch 'feat/ingenieria-unificada': FORJA v0.6.0, unified engineering",
+   "rama": "main",
+   "config": {
+    ".gitattributes": "* text=auto eol=lf\n*.cmd text eol=crlf\n*.ps1 text eol=crlf\n"
+   },
+   "marcadores_windows": {
+    "archivos_versionados": 420,
+    "por_marcador": {
+     "powershell": [
+      {
+       "archivo": "docs/MISSIONS.md",
+       "n": 7
+      },
+      {
+       "archivo": "README.md",
+       "n": 3
+      },
+      {
+       "archivo": "docs/ADOPTION.md",
+       "n": 3
+      },
+      {
+       "archivo": "AGENTS.md",
+       "n": 2
+      },
+      {
+       "archivo": ".agents/skills/forja/SKILL.md",
+       "n": 1
+      },
+      {
+       "archivo": ".claude/skills/forja/SKILL.md",
+       "n": 1
+      },
+      {
+       "archivo": "bin/forja.cmd",
+       "n": 1
+      },
+      {
+       "archivo": "docs/BACKLOG.md",
+       "n": 1
+      },
+      {
+       "archivo": "docs/DECISIONS.md",
+       "n": 1
+      },
+      {
+       "archivo": "docs/PILOTO-GIT.md",
+       "n": 1
+      },
+      {
+       "archivo": "docs/QUOTA-MONITOR.md",
+       "n": 1
+      },
+      {
+       "archivo": "docs/RELEASE-v0.5.1.md",
+       "n": 1
+      },
+      {
+       "archivo": "docs/RELEASE-v0.6.0.md",
+       "n": 1
+      },
+      {
+       "archivo": "docs/knowledge/README.md",
+       "n": 1
+      },
+      {
+       "archivo": "forja/mission/claude.py",
+       "n": 1
+      },
+      {
+       "archivo": "handoffs/2026-12-06-claude-forja-v0.1.md",
+       "n": 1
+      },
+      {
+       "archivo": "handoffs/2026-12-06-claude-universal-adoption.md",
+       "n": 1
+      },
+      {
+       "archivo": "handoffs/2026-12-06-claude-usage-quota.md",
+       "n": 1
+      },
+      {
+       "archivo": "openspec/config.yaml",
+       "n": 1
+      },
+      {
+       "archivo": "openspec/specs/mission-execution/spec.md",
+       "n": 1
+      },
+      {
+       "archivo": "templates/skills/forja/SKILL.md",
+       "n": 1
+      },
+      {
+       "archivo": "tests/test_mission_claude.py",
+       "n": 1
+      },
+      {
+       "archivo": "tests/test_mission_cli.py",
+       "n": 1
+      }
+     ],
+     "cmd_bat": [
+      {
+       "archivo": "handoffs/2026-12-06-claude-forja-v0.1.md",
+       "n": 6
+      },
+      {
+       "archivo": "docs/ADOPTION.md",
+       "n": 5
+      },
+      {
+       "archivo": "README.md",
+       "n": 4
+      },
+      {
+       "archivo": "docs/MISSIONS.md",
+       "n": 3
+      },
+      {
+       "archivo": "docs/RELEASE-v0.6.0.md",
+       "n": 3
+      },
+      {
+       "archivo": "AGENTS.md",
+       "n": 2
+      },
+      {
+       "archivo": "forja/change/openspec.py",
+       "n": 2
+      },
+      {
+       "archivo": "handoffs/2026-12-06-claude-usage-quota.md",
+       "n": 2
+      },
+      {
+       "archivo": "tests/test_codex.py",
+       "n": 2
+      },
+      {
+       "archivo": "tests/test_mission_process.py",
+       "n": 2
+      },
+      {
+       "archivo": ".agents/skills/forja/SKILL.md",
+       "n": 1
+      },
+      {
+       "archivo": ".claude/skills/forja/SKILL.md",
+       "n": 1
+      },
+      {
+       "archivo": ".gitattributes",
+       "n": 1
+      },
+      {
+       "archivo": "docs/QUOTA-MONITOR.md",
+       "n": 1
+      },
+      {
+       "archivo": "docs/RELEASE-v0.5.0.md",
+       "n": 1
+      },
+      {
+       "archivo": "docs/RELEASE-v0.5.1.md",
+       "n": 1
+      },
+      {
+       "archivo": "forja/quota/codex_appserver.py",
+       "n": 1
+      },
+      {
+       "archivo": "handoffs/2026-12-06-claude-universal-adoption.md",
+       "n": 1
+      },
+      {
+       "archivo": "templates/project/AGENTS.md",
+       "n": 1
+      },
+      {
+       "archivo": "templates/skills/forja/SKILL.md",
+       "n": 1
+      },
+      {
+       "archivo": "tests/test_cli.py",
+       "n": 1
+      },
+      {
+       "archivo": "tests/test_mission_cli.py",
+       "n": 1
+      }
+     ],
+     "ruta_absoluta_windows": [
+      {
+       "archivo": "docs/PILOTO-GIT.md",
+       "n": 7
+      },
+      {
+       "archivo": "handoffs/2026-12-08-fix-unico-v0.3.1.md",
+       "n": 7
+      },
+      {
+       "archivo": "docs/ADOPTION.md",
+       "n": 6
+      },
+      {
+       "archivo": "docs/RELEASE-v0.6.0.md",
+       "n": 5
+      },
+      {
+       "archivo": "handoffs/2026-12-11-unificacion-dwforge.md",
+       "n": 5
+      },
+      {
+       "archivo": "templates/global/forja-discovery.md",
+       "n": 5
+      },
+      {
+       "archivo": "README.md",
+       "n": 4
+      },
+      {
+       "archivo": "tests/test_a1_trace.py",
+       "n": 4
+      },
+      {
+       "archivo": "docs/QUOTA-MONITOR.md",
+       "n": 3
+      },
+      {
+       "archivo": "handoffs/2026-12-06-claude-forja-v0.1.md",
+       "n": 3
+      },
+      {
+       "archivo": "templates/project/AGENTS.md",
+       "n": 3
+      },
+      {
+       "archivo": "handoffs/2026-12-12-cierre-fundacional.md",
+       "n": 2
+      },
+      {
+       "archivo": "templates/project/docs/FORJA.md",
+       "n": 2
+      },
+      {
+       "archivo": ".agents/skills/forja/SKILL.md",
+       "n": 1
+      },
+      {
+       "archivo": ".claude/skills/forja/SKILL.md",
+       "n": 1
+      },
+      {
+       "archivo": "docs/OPENSPEC-PRACTICES.md",
+       "n": 1
+      },
+      {
+       "archivo": "handoffs/2026-12-06-claude-universal-adoption.md",
+       "n": 1
+      },
+      {
+       "archivo": "handoffs/2026-12-11-estabilizacion-v050.md",
+       "n": 1
+      },
+      {
+       "archivo": "handoffs/2026-12-12-ingenieria-unificada.md",
+       "n": 1
+      },
+      {
+       "archivo": "templates/skills/forja/SKILL.md",
+       "n": 1
+      }
+     ],
+     "localappdata_userprofile": [
+      {
+       "archivo": "tests/test_change_openspec_real.py",
+       "n": 6
+      },
+      {
+       "archivo": "tests/test_adopt_openspec_real.py",
+       "n": 4
+      },
+      {
+       "archivo": "tests/test_change_cli.py",
+       "n": 4
+      },
+      {
+       "archivo": "forja/change/openspec.py",
+       "n": 3
+      },
+      {
+       "archivo": "handoffs/2026-12-08-fix-unico-v0.3.1.md",
+       "n": 3
+      },
+      {
+       "archivo": "docs/ADOPTION.md",
+       "n": 2
+      },
+      {
+       "archivo": "docs/MISSIONS.md",
+       "n": 2
+      },
+      {
+       "archivo": "docs/PILOTO-GIT.md",
+       "n": 2
+      },
+      {
+       "archivo": "forja/quota/config.py",
+       "n": 2
+      },
+      {
+       "archivo": "docs/BACKLOG.md",
+       "n": 1
+      },
+      {
+       "archivo": "docs/DECISIONS.md",
+       "n": 1
+      },
+      {
+       "archivo": "docs/QUOTA-MONITOR.md",
+       "n": 1
+      },
+      {
+       "archivo": "handoffs/2026-12-06-claude-forja-v0.1.md",
+       "n": 1
+      },
+      {
+       "archivo": "handoffs/2026-12-06-claude-universal-adoption.md",
+       "n": 1
+      },
+      {
+       "archivo": "handoffs/2026-12-06-claude-usage-quota.md",
+       "n": 1
+      },
+      {
+       "archivo": "templates/project/codex/forja-permissions.config.toml",
+       "n": 1
+      }
+     ],
+     "win32_api": [
+      {
+       "archivo": "forja/mission/process_windows.py",
+       "n": 13
+      },
+      {
+       "archivo": "forja/mission/lock.py",
+       "n": 5
+      },
+      {
+       "archivo": "forja/change/openspec.py",
+       "n": 3
+      },
+      {
+       "archivo": "tests/fixtures/mission_process.py",
+       "n": 3
+      },
+      {
+       "archivo": "forja/mission/db.py",
+       "n": 1
+      },
+      {
+       "archivo": "forja/quota/codex_appserver.py",
+       "n": 1
+      },
+      {
+       "archivo": "handoffs/2026-12-08-fix-unico-v0.3.1.md",
+       "n": 1
+      }
+     ],
+     "deteccion_plataforma": [
+      {
+       "archivo": "forja/change/openspec.py",
+       "n": 2
+      },
+      {
+       "archivo": "forja/mission/db.py",
+       "n": 2
+      },
+      {
+       "archivo": "tests/test_cli.py",
+       "n": 2
+      },
+      {
+       "archivo": "tests/test_codex.py",
+       "n": 2
+      },
+      {
+       "archivo": "tests/test_mission_cli.py",
+       "n": 2
+      },
+      {
+       "archivo": "tests/test_mission_process.py",
+       "n": 2
+      },
+      {
+       "archivo": "forja/change/tasks.py",
+       "n": 1
+      },
+      {
+       "archivo": "forja/mission/claude.py",
+       "n": 1
+      },
+      {
+       "archivo": "forja/mission/codex.py",
+       "n": 1
+      },
+      {
+       "archivo": "forja/mission/lock.py",
+       "n": 1
+      },
+      {
+       "archivo": "forja/mission/process.py",
+       "n": 1
+      },
+      {
+       "archivo": "forja/quota/claude_usage.py",
+       "n": 1
+      },
+      {
+       "archivo": "forja/quota/codex_appserver.py",
+       "n": 1
+      },
+      {
+       "archivo": "forja/quota/config.py",
+       "n": 1
+      },
+      {
+       "archivo": "tests/test_a1_trace.py",
+       "n": 1
+      },
+      {
+       "archivo": "tests/test_change_cli.py",
+       "n": 1
+      },
+      {
+       "archivo": "tests/test_claude_usage.py",
+       "n": 1
+      },
+      {
+       "archivo": "tests/test_mission_codex.py",
+       "n": 1
+      },
+      {
+       "archivo": "tests/test_mission_runner.py",
+       "n": 1
+      }
+     ],
+     "exe_explicito": [
+      {
+       "archivo": "tests/test_a1_trace.py",
+       "n": 7
+      },
+      {
+       "archivo": "tests/test_claude_usage.py",
+       "n": 3
+      },
+      {
+       "archivo": "tests/test_mission_claude.py",
+       "n": 2
+      },
+      {
+       "archivo": "bin/forja.cmd",
+       "n": 1
+      },
+      {
+       "archivo": "docs/MISSIONS.md",
+       "n": 1
+      },
+      {
+       "archivo": "docs/QUOTA-MONITOR.md",
+       "n": 1
+      },
+      {
+       "archivo": "docs/RELEASE-v0.5.0-rc.1.md",
+       "n": 1
+      },
+      {
+       "archivo": "forja/quota/claude_usage.py",
+       "n": 1
+      },
+      {
+       "archivo": "handoffs/2026-12-08-fix-unico-v0.3.1.md",
+       "n": 1
+      },
+      {
+       "archivo": "tests/test_mission_codex.py",
+       "n": 1
+      },
+      {
+       "archivo": "tests/test_mission_process.py",
+       "n": 1
+      }
+     ]
+    },
+    "scripts_windows": [
+     "bin/forja.cmd",
+     "openspec/changes/archive/2026-12-12-cierre-fundacional/a1/a1_acl_repair_admin.ps1",
+     "openspec/changes/archive/2026-12-12-cierre-fundacional/a1/a1_admin.ps1",
+     "openspec/changes/archive/2026-12-12-cierre-fundacional/a1/a1_deny_user.ps1",
+     "openspec/changes/archive/2026-12-12-cierre-fundacional/a1/restaurar_acl_a1.ps1",
+     "openspec/changes/archive/2026-12-12-cierre-fundacional/retirada/retirar_dwforge.ps1",
+     "openspec/changes/archive/2026-12-12-cierre-fundacional/retirada/validacion_posterior.ps1",
+     "openspec/changes/archive/2026-12-12-estabilizacion-v050/validation/a1_inventory.ps1",
+     "openspec/changes/archive/2026-12-12-fix-unico-0812/coordination/d2/cases.ps1"
+    ],
+    "scripts_posix": [
+     "openspec/changes/archive/2026-12-12-cierre-fundacional/a1/a1_workload.sh"
+    ]
+   }
+  },
+  "reparto-bike-2": {
+   "ruta": "D:\\dev\\nuevo-reparto-v2\\reparto-bike-2",
+   "head": "615e188 2026-12-09 Record the Sprint 3 publication, Jira and Confluence updates",
+   "rama": "main",
+   "node": {
+    "engines": {
+     "node": ">=24.11.0 <25"
+    },
+    "type": "module",
+    "packageManager": null,
+    "scripts": {
+     "dev": "vite",
+     "build": "tsc -b && vite build",
+     "preview": "vite preview",
+     "lint": "eslint . --max-warnings=0",
+     "typecheck": "tsc -b --noEmit",
+     "format": "prettier --write .",
+     "format:check": "prettier --check .",
+     "test": "vitest run",
+     "test:watch": "vitest",
+     "test:scripts": "node --test scripts/zonas/calles-sitges.test.mjs scripts/perimetro/perimetro-sitges.test.mjs scripts/rutas/red-viaria.test.mjs",
+     "test:e2e": "playwright test",
+     "screenshots": "node scripts/capturas.mjs",
+     "verify": "npm run lint && npm run typecheck && npm run format:check && npm test && npm run test:scripts && npm run build && npm run test:e2e"
+    },
+    "dependencies": {
+     "@fontsource-variable/atkinson-hyperlegible-next": "5.3.0",
+     "lucide-react": "1.84.0",
+     "maplibre-gl": "6.20.0",
+     "pdfjs-dist": "6.5.438",
+     "qrcode-generator": "2.0.4",
+     "react": "19.3.1",
+     "react-dom": "19.3.1",
+     "tesseract.js": "6.0.1",
+     "tesseract.js-core": "6.1.2",
+     "wasm-feature-detect": "1.10.1",
+     "zod": "4.6.7"
+    },
+    "devDependencies": {
+     "@eslint/js": "10.0.1",
+     "@playwright/test": "1.65.1",
+     "@testing-library/dom": "10.4.2",
+     "@testing-library/jest-dom": "8.0.0",
+     "@testing-library/react": "16.3.3",
+     "@testing-library/user-event": "14.6.13",
+     "@types/node": "24.10.1",
+     "@types/react": "19.3.3",
+     "@types/react-dom": "19.3.0",
+     "@vitejs/plugin-react": "6.3.0",
+     "eslint": "10.16.0",
+     "eslint-plugin-react-hooks": "7.1.1",
+     "eslint-plugin-react-refresh": "0.5.8",
+     "globals": "17.14.0",
+     "jsdom": "29.1.1",
+     "prettier": "3.10.1",
+     "typescript": "6.0.3",
+     "typescript-eslint": "8.74.0",
+     "vite": "8.4.0",
+     "vitest": "5.1.2"
+    }
+   },
+   "config": {
+    ".nvmrc": "24.11.1\n",
+    ".npmrc": "save-exact=true\nengine-strict=true\nfund=false\n",
+    ".gitattributes": "* text=auto eol=lf\n*.png binary\n*.jpg binary\n*.pdf binary\n*.woff2 binary\n*.cmd text eol=crlf\n*.ps1 text eol=crlf\n# Activo distribuido byte a byte con SHA-256 verificado\npublic/datos/callejero-icgc-20261009.json -text !eol\n# Plantillas CSV para hoja de cálculo: CRLF en la copia de trabajo (el generador las escribe así)\ndocs/dev/zonas/*.csv text eol=crlf\n",
+    ".editorconfig": "root = true\n\n[*]\ncharset = utf-8\nend_of_line = lf\nindent_style = space\nindent_size = 2\ninsert_final_newline = true\ntrim_trailing_whitespace = true\n\n[*.md]\ntrim_trailing_whitespace = false\n"
+   },
+   "lock": {
+    "lockfileVersion": 3,
+    "nativos": [
+     {
+      "paquete": "@napi-rs/canvas-android-arm64",
+      "version": "1.2.1",
+      "os": [
+       "android"
+      ],
+      "cpu": [
+       "arm64"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "@napi-rs/canvas-darwin-arm64",
+      "version": "1.2.1",
+      "os": [
+       "darwin"
+      ],
+      "cpu": [
+       "arm64"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "@napi-rs/canvas-darwin-x64",
+      "version": "1.2.1",
+      "os": [
+       "darwin"
+      ],
+      "cpu": [
+       "x64"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "@napi-rs/canvas-linux-arm-gnueabihf",
+      "version": "1.2.1",
+      "os": [
+       "linux"
+      ],
+      "cpu": [
+       "arm"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "@napi-rs/canvas-linux-arm64-gnu",
+      "version": "1.2.1",
+      "os": [
+       "linux"
+      ],
+      "cpu": [
+       "arm64"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "@napi-rs/canvas-linux-arm64-musl",
+      "version": "1.2.1",
+      "os": [
+       "linux"
+      ],
+      "cpu": [
+       "arm64"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "@napi-rs/canvas-linux-riscv64-gnu",
+      "version": "1.2.1",
+      "os": [
+       "linux"
+      ],
+      "cpu": [
+       "riscv64"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "@napi-rs/canvas-linux-x64-gnu",
+      "version": "1.2.1",
+      "os": [
+       "linux"
+      ],
+      "cpu": [
+       "x64"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "@napi-rs/canvas-linux-x64-musl",
+      "version": "1.2.1",
+      "os": [
+       "linux"
+      ],
+      "cpu": [
+       "x64"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "@napi-rs/canvas-win32-arm64-msvc",
+      "version": "1.2.1",
+      "os": [
+       "win32"
+      ],
+      "cpu": [
+       "arm64"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "@napi-rs/canvas-win32-x64-msvc",
+      "version": "1.2.1",
+      "os": [
+       "win32"
+      ],
+      "cpu": [
+       "x64"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "@rolldown/binding-android-arm-eabi",
+      "version": "1.3.4",
+      "os": [
+       "android"
+      ],
+      "cpu": [
+       "arm"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "@rolldown/binding-android-arm64",
+      "version": "1.3.4",
+      "os": [
+       "android"
+      ],
+      "cpu": [
+       "arm64"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "@rolldown/binding-darwin-arm64",
+      "version": "1.3.4",
+      "os": [
+       "darwin"
+      ],
+      "cpu": [
+       "arm64"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "@rolldown/binding-darwin-x64",
+      "version": "1.3.4",
+      "os": [
+       "darwin"
+      ],
+      "cpu": [
+       "x64"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "@rolldown/binding-freebsd-x64",
+      "version": "1.3.4",
+      "os": [
+       "freebsd"
+      ],
+      "cpu": [
+       "x64"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "@rolldown/binding-linux-arm-gnueabihf",
+      "version": "1.3.4",
+      "os": [
+       "linux"
+      ],
+      "cpu": [
+       "arm"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "@rolldown/binding-linux-arm64-gnu",
+      "version": "1.3.4",
+      "os": [
+       "linux"
+      ],
+      "cpu": [
+       "arm64"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "@rolldown/binding-linux-arm64-musl",
+      "version": "1.3.4",
+      "os": [
+       "linux"
+      ],
+      "cpu": [
+       "arm64"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "@rolldown/binding-linux-ppc64-gnu",
+      "version": "1.3.4",
+      "os": [
+       "linux"
+      ],
+      "cpu": [
+       "ppc64"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "@rolldown/binding-linux-s390x-gnu",
+      "version": "1.3.4",
+      "os": [
+       "linux"
+      ],
+      "cpu": [
+       "s390x"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "@rolldown/binding-linux-x64-gnu",
+      "version": "1.3.4",
+      "os": [
+       "linux"
+      ],
+      "cpu": [
+       "x64"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "@rolldown/binding-linux-x64-musl",
+      "version": "1.3.4",
+      "os": [
+       "linux"
+      ],
+      "cpu": [
+       "x64"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "@rolldown/binding-openharmony-arm64",
+      "version": "1.3.4",
+      "os": [
+       "openharmony"
+      ],
+      "cpu": [
+       "arm64"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "@rolldown/binding-wasm32-wasi",
+      "version": "1.3.4",
+      "os": null,
+      "cpu": [
+       "wasm32"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "@rolldown/binding-win32-arm64-msvc",
+      "version": "1.3.4",
+      "os": [
+       "win32"
+      ],
+      "cpu": [
+       "arm64"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "@rolldown/binding-win32-x64-msvc",
+      "version": "1.3.4",
+      "os": [
+       "win32"
+      ],
+      "cpu": [
+       "x64"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "fsevents",
+      "version": "2.3.3",
+      "os": [
+       "darwin"
+      ],
+      "cpu": null,
+      "install_script": true,
+      "opcional": true
+     },
+     {
+      "paquete": "lightningcss-android-arm64",
+      "version": "1.33.0",
+      "os": [
+       "android"
+      ],
+      "cpu": [
+       "arm64"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "lightningcss-darwin-arm64",
+      "version": "1.33.0",
+      "os": [
+       "darwin"
+      ],
+      "cpu": [
+       "arm64"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "lightningcss-darwin-x64",
+      "version": "1.33.0",
+      "os": [
+       "darwin"
+      ],
+      "cpu": [
+       "x64"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "lightningcss-freebsd-x64",
+      "version": "1.33.0",
+      "os": [
+       "freebsd"
+      ],
+      "cpu": [
+       "x64"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "lightningcss-linux-arm-gnueabihf",
+      "version": "1.33.0",
+      "os": [
+       "linux"
+      ],
+      "cpu": [
+       "arm"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "lightningcss-linux-arm64-gnu",
+      "version": "1.33.0",
+      "os": [
+       "linux"
+      ],
+      "cpu": [
+       "arm64"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "lightningcss-linux-arm64-musl",
+      "version": "1.33.0",
+      "os": [
+       "linux"
+      ],
+      "cpu": [
+       "arm64"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "lightningcss-linux-x64-gnu",
+      "version": "1.33.0",
+      "os": [
+       "linux"
+      ],
+      "cpu": [
+       "x64"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "lightningcss-linux-x64-musl",
+      "version": "1.33.0",
+      "os": [
+       "linux"
+      ],
+      "cpu": [
+       "x64"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "lightningcss-win32-arm64-msvc",
+      "version": "1.33.0",
+      "os": [
+       "win32"
+      ],
+      "cpu": [
+       "arm64"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "lightningcss-win32-x64-msvc",
+      "version": "1.33.0",
+      "os": [
+       "win32"
+      ],
+      "cpu": [
+       "x64"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "napi-windows-process-start-time",
+      "version": "0.1.0",
+      "os": [
+       "win32"
+      ],
+      "cpu": [
+       "x64",
+       "arm64"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "tesseract.js",
+      "version": "6.0.1",
+      "os": null,
+      "cpu": null,
+      "install_script": true,
+      "opcional": false
+     }
+    ]
+   },
+   "ci": {
+    "ci.yml": {
+     "runs_on": [
+      "ubuntu-latest"
+     ],
+     "uses": [
+      "actions/checkout@v7.0.1",
+      "actions/setup-node@v7.1.0",
+      "actions/upload-artifact@v7.0.2"
+     ]
+    }
+   },
+   "configs": {
+    "playwright.config.ts": "import { defineConfig, devices } from '@playwright/test';\n\n/**\n * E2E contra el build de producción servido por `vite preview`.\n * - Por defecto sin cartografía externa (VITE_BASEMAP_STYLE_URL=none): reproducible sin red.\n * - `CAPTURAS=1` usa la cartografía real para las capturas de revisión humana.\n */\nconst capturas = process.env['CAPTURAS'] === '1';\n// Puerto propio por worktree: dos agentes en paralelo nunca comparten ni reutilizan el servidor\n// de pruebas del otro (reuseExistingServer). PW_PUERTO lo fija a mano.\nconst desplazamiento =\n  [...process.cwd().toLowerCase()].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % 400;\nconst puerto =\n  Number(process.env['PW_PUERTO']) || (capturas ? 4282 : 4281) + 2 * desplazamiento + 10;\nconst salida = capturas ? 'dist-capturas' : 'dist-e2e';\n\nexport default defineConfig({\n  testDir: './e2e',\n  fullyParallel: true,\n  forbidOnly: Boolean(process.env['CI']),\n  retries: process.env['CI'] ? 1 : 0,\n  workers: process.env['CI'] ? 2 : undefined,\n  reporter: process.env['CI'] ? [['github'], ['list']] : 'list',\n  // Leer un PDF con PDF.js y el callejero local tarda ~1,5 s; con varios navegadores en paralelo\n  // en la misma máquina puede superar los 5 s por defecto sin que haya ningún fallo.\n  expect: { timeout: 15_000 },\n  use: {\n    baseURL: `http://127.0.0.1:${puerto}`,\n    trace: 'retain-on-failure',\n    locale: 'es-ES',\n    timezoneId: 'Europe/Madrid',\n  },\n  projects: capturas\n    ? [{ name: 'capturas', testMatch: /capturas\\.sp",
+    "vite.config.ts": "/// <reference types=\"vitest/config\" />\nimport { defineConfig } from 'vite';\nimport react from '@vitejs/plugin-react';\nimport vercel from './vercel.json' with { type: 'json' };\n\n/** Las mismas cabeceras de seguridad que Vercel, para que preview y E2E validen la CSP real. */\nconst cabecerasProduccion = Object.fromEntries(\n  (vercel.headers.find((h) => h.source === '/(.*)')?.headers ?? []).map((h) => [h.key, h.value]),\n);\n\nexport default defineConfig({\n  plugins: [\n    react(),\n    {\n      name: 'entrada-escaner-e2e',\n      // Playwright construye dist-e2e. El montaje sintético jamás se incluye en el build normal.\n      apply: (config, env) => env.command === 'build' && config.build?.outDir === 'dist-e2e',\n      config: () => ({\n        build: { rollupOptions: { input: ['index.html', 'src/escaner/e2e.html'] } },\n      }),\n    },\n  ],\n  build: {\n    target: 'es2023',\n    sourcemap: true,\n    chunkSizeWarningLimit: 1200,\n    rollupOptions: {\n      output: {\n        assetFileNames(asset) {\n          // El worker y los núcleos salen de las versiones exactas de npm, junto al modelo local.\n          const esOcr = asset.originalFileNames.some((file) =>\n            /(?:^|\\/)tesseract\\.js(?:-core)?\\//u.test(file),\n          );\n          return esOcr ? 'ocr/[name]-[hash][extname]' : 'assets/[name]-[hash][extname]';\n        },\n        manualChunks(id) {\n          if (id.includes('node_modules/maplibre-gl')) return 'maplibre';\n          if (id.includes('node_modules/pdfjs-dist')) return 'p",
+    "vercel.json": "{\n  \"$schema\": \"https://openapi.vercel.sh/vercel.json\",\n  \"framework\": \"vite\",\n  \"installCommand\": \"npm ci\",\n  \"buildCommand\": \"VITE_RESOLVEDOR_DIRECCIONES=callejero-cat npm run build\",\n  \"outputDirectory\": \"dist\",\n  \"rewrites\": [{ \"source\": \"/((?!assets/|ocr/).*)\", \"destination\": \"/index.html\" }],\n  \"headers\": [\n    {\n      \"source\": \"/(.*)\",\n      \"headers\": [\n        { \"key\": \"X-Content-Type-Options\", \"value\": \"nosniff\" },\n        { \"key\": \"Referrer-Policy\", \"value\": \"strict-origin-when-cross-origin\" },\n        { \"key\": \"X-Frame-Options\", \"value\": \"DENY\" },\n        {\n          \"key\": \"Permissions-Policy\",\n          \"value\": \"camera=(self), microphone=(), geolocation=(), payment=()\"\n        },\n        {\n          \"key\": \"Content-Security-Policy\",\n          \"value\": \"default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tiles.openfreemap.org; font-src 'self' data: https://tiles.openfreemap.org; connect-src 'self' https://tiles.openfreemap.org https://eines.icgc.cat https://www.cartociudad.es; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'\"\n        }\n      ]\n    },\n    {\n      \"source\": \"/assets/(.*)\",\n      \"headers\": [{ \"key\": \"Cache-Control\", \"value\": \"public, max-age=31536000, immutable\" }]\n    }\n  ]\n}\n"
+   },
+   "marcadores_windows": {
+    "archivos_versionados": 515,
+    "por_marcador": {
+     "powershell": [
+      {
+       "archivo": "CLAUDE.md",
+       "n": 2
+      },
+      {
+       "archivo": "docs/dev/INFORME-REVISION-SPRINT-1.md",
+       "n": 2
+      },
+      {
+       "archivo": "docs/investigacion/AUDITORIA-CALLEJERO-ICGC.md",
+       "n": 2
+      },
+      {
+       "archivo": "docs/investigacion/RP1-resolucion-direcciones.md",
+       "n": 2
+      },
+      {
+       "archivo": "AGENTS.md",
+       "n": 1
+      },
+      {
+       "archivo": "e2e/pdf-real.spec.ts",
+       "n": 1
+      },
+      {
+       "archivo": "src/coordinacion/distribucion-privada.test.ts",
+       "n": 1
+      },
+      {
+       "archivo": "src/coordinacion/regresion-privada.test.ts",
+       "n": 1
+      }
+     ],
+     "cmd_bat": [
+      {
+       "archivo": ".gitattributes",
+       "n": 1
+      },
+      {
+       "archivo": "AGENTS.md",
+       "n": 1
+      },
+      {
+       "archivo": "docs/investigacion/RP1-resolucion-direcciones.md",
+       "n": 1
+      }
+     ],
+     "ruta_absoluta_windows": [
+      {
+       "archivo": "docs/investigacion/AUDITORIA-CALLEJERO-ICGC.md",
+       "n": 10
+      },
+      {
+       "archivo": "AGENTS.md",
+       "n": 6
+      },
+      {
+       "archivo": "docs/FORJA.md",
+       "n": 5
+      },
+      {
+       "archivo": "docs/INFRAESTRUCTURA_HEREDADA.md",
+       "n": 4
+      },
+      {
+       "archivo": "docs/historico/HANDOFF-hasta-2026-12-07.md",
+       "n": 4
+      },
+      {
+       "archivo": "docs/investigacion/RP1-resolucion-direcciones.md",
+       "n": 3
+      },
+      {
+       "archivo": "docs/AUDITORIA_REUTILIZACION.md",
+       "n": 2
+      },
+      {
+       "archivo": "docs/dev/SPRINT-1-STATUS.md",
+       "n": 2
+      },
+      {
+       "archivo": "docs/DECISIONES.md",
+       "n": 1
+      },
+      {
+       "archivo": "docs/SISTEMA_VISUAL.md",
+       "n": 1
+      },
+      {
+       "archivo": "docs/investigacion/callejero-cat/AUDITORIA.md",
+       "n": 1
+      },
+      {
+       "archivo": "docs/investigacion/callejero-cat/INFORME.md",
+       "n": 1
+      },
+      {
+       "archivo": "e2e/pdf-real.spec.ts",
+       "n": 1
+      },
+      {
+       "archivo": "src/coordinacion/distribucion-privada.test.ts",
+       "n": 1
+      },
+      {
+       "archivo": "src/coordinacion/regresion-privada.test.ts",
+       "n": 1
+      },
+      {
+       "archivo": "src/importacion/nacex/extractor.ts",
+       "n": 1
+      }
+     ],
+     "localappdata_userprofile": [
+      {
+       "archivo": "docs/investigacion/AUDITORIA-CALLEJERO-ICGC.md",
+       "n": 1
+      }
+     ],
+     "win32_api": [],
+     "deteccion_plataforma": [
+      {
+       "archivo": "package-lock.json",
+       "n": 31
+      },
+      {
+       "archivo": "scripts/capturas.mjs",
+       "n": 2
+      }
+     ],
+     "exe_explicito": []
+    },
+    "scripts_windows": [],
+    "scripts_posix": []
+   }
+  },
+  "callejero-cat": {
+   "ruta": "D:\\dev\\callejero-cat",
+   "head": "0337a56 2026-12-06 Archivar el cambio distribucion-navegador tras fusionarlo en main",
+   "rama": "main",
+   "node": {
+    "engines": {
+     "node": ">=24"
+    },
+    "type": "module",
+    "packageManager": null,
+    "scripts": {
+     "datos:base": "python -m etl.construir",
+     "datos:indice": "node --disable-warning=ExperimentalWarning src/indice/construir.ts",
+     "datos": "npm run datos:base && npm run datos:indice",
+     "datos:validar": "python -m etl.validar",
+     "paquetes": "node --disable-warning=ExperimentalWarning src/paquetes/exportar.ts",
+     "lab": "node --disable-warning=ExperimentalWarning lab/servidor.ts",
+     "cli": "node --disable-warning=ExperimentalWarning cli/callejero.ts",
+     "forja": "node cli/forja.ts",
+     "bench:generar": "node --disable-warning=ExperimentalWarning bench/generar.ts",
+     "bench": "node --disable-warning=ExperimentalWarning bench/evaluar.ts",
+     "bench:territorio:generar": "node --disable-warning=ExperimentalWarning bench/territorio/generar.ts",
+     "bench:territorio": "node --disable-warning=ExperimentalWarning bench/territorio/evaluar.ts",
+     "territorio": "node --disable-warning=ExperimentalWarning cli/territorio.ts",
+     "test": "npm run test:ts && npm run test:py",
+     "test:ts": "node --disable-warning=ExperimentalWarning --test --test-reporter=dot \"test/**/*.test.ts\"",
+     "test:py": "python -m unittest discover -s etl/tests -t . -q",
+     "typecheck": "tsc --noEmit",
+     "check": "npm run typecheck && npm test",
+     "dist:navegador": "tsc -p tsconfig.navegador.json"
+    },
+    "dependencies": null,
+    "devDependencies": {
+     "@types/node": "^26.6.11",
+     "typescript": "^7.0.2"
+    }
+   },
+   "config": {
+    ".gitattributes": "* text=auto eol=lf\n*.zip binary\n*.sqlite binary\n"
+   },
+   "lock": {
+    "lockfileVersion": 3,
+    "nativos": [
+     {
+      "paquete": "@typescript/typescript-aix-ppc64",
+      "version": "7.0.2",
+      "os": [
+       "aix"
+      ],
+      "cpu": [
+       "ppc64"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "@typescript/typescript-darwin-arm64",
+      "version": "7.0.2",
+      "os": [
+       "darwin"
+      ],
+      "cpu": [
+       "arm64"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "@typescript/typescript-darwin-x64",
+      "version": "7.0.2",
+      "os": [
+       "darwin"
+      ],
+      "cpu": [
+       "x64"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "@typescript/typescript-freebsd-arm64",
+      "version": "7.0.2",
+      "os": [
+       "freebsd"
+      ],
+      "cpu": [
+       "arm64"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "@typescript/typescript-freebsd-x64",
+      "version": "7.0.2",
+      "os": [
+       "freebsd"
+      ],
+      "cpu": [
+       "x64"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "@typescript/typescript-linux-arm",
+      "version": "7.0.2",
+      "os": [
+       "linux"
+      ],
+      "cpu": [
+       "arm"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "@typescript/typescript-linux-arm64",
+      "version": "7.0.2",
+      "os": [
+       "linux"
+      ],
+      "cpu": [
+       "arm64"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "@typescript/typescript-linux-loong64",
+      "version": "7.0.2",
+      "os": [
+       "linux"
+      ],
+      "cpu": [
+       "loong64"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "@typescript/typescript-linux-mips64el",
+      "version": "7.0.2",
+      "os": [
+       "linux"
+      ],
+      "cpu": [
+       "mips64el"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "@typescript/typescript-linux-ppc64",
+      "version": "7.0.2",
+      "os": [
+       "linux"
+      ],
+      "cpu": [
+       "ppc64"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "@typescript/typescript-linux-riscv64",
+      "version": "7.0.2",
+      "os": [
+       "linux"
+      ],
+      "cpu": [
+       "riscv64"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "@typescript/typescript-linux-s390x",
+      "version": "7.0.2",
+      "os": [
+       "linux"
+      ],
+      "cpu": [
+       "s390x"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "@typescript/typescript-linux-x64",
+      "version": "7.0.2",
+      "os": [
+       "linux"
+      ],
+      "cpu": [
+       "x64"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "@typescript/typescript-netbsd-arm64",
+      "version": "7.0.2",
+      "os": [
+       "netbsd"
+      ],
+      "cpu": [
+       "arm64"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "@typescript/typescript-netbsd-x64",
+      "version": "7.0.2",
+      "os": [
+       "netbsd"
+      ],
+      "cpu": [
+       "x64"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "@typescript/typescript-openbsd-arm64",
+      "version": "7.0.2",
+      "os": [
+       "openbsd"
+      ],
+      "cpu": [
+       "arm64"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "@typescript/typescript-openbsd-x64",
+      "version": "7.0.2",
+      "os": [
+       "openbsd"
+      ],
+      "cpu": [
+       "x64"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "@typescript/typescript-sunos-x64",
+      "version": "7.0.2",
+      "os": [
+       "sunos"
+      ],
+      "cpu": [
+       "x64"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "@typescript/typescript-win32-arm64",
+      "version": "7.0.2",
+      "os": [
+       "win32"
+      ],
+      "cpu": [
+       "arm64"
+      ],
+      "install_script": false,
+      "opcional": true
+     },
+     {
+      "paquete": "@typescript/typescript-win32-x64",
+      "version": "7.0.2",
+      "os": [
+       "win32"
+      ],
+      "cpu": [
+       "x64"
+      ],
+      "install_script": false,
+      "opcional": true
+     }
+    ]
+   },
+   "marcadores_windows": {
+    "archivos_versionados": 206,
+    "por_marcador": {
+     "powershell": [
+      {
+       "archivo": "docs/antecedentes/AUDITORIA-CALLEJERO-ICGC.md",
+       "n": 2
+      }
+     ],
+     "cmd_bat": [],
+     "ruta_absoluta_windows": [
+      {
+       "archivo": "docs/antecedentes/AUDITORIA-CALLEJERO-ICGC.md",
+       "n": 10
+      },
+      {
+       "archivo": "AGENTS.md",
+       "n": 5
+      },
+      {
+       "archivo": "data/manifest.json",
+       "n": 4
+      },
+      {
+       "archivo": "docs/PROCEDENCIA.md",
+       "n": 2
+      },
+      {
+       "archivo": "docs/RESULTADOS.md",
+       "n": 1
+      },
+      {
+       "archivo": "docs/antecedentes/ESTUDIO-VIABILIDAD.md",
+       "n": 1
+      }
+     ],
+     "localappdata_userprofile": [
+      {
+       "archivo": "data/manifest.json",
+       "n": 1
+      },
+      {
+       "archivo": "docs/antecedentes/AUDITORIA-CALLEJERO-ICGC.md",
+       "n": 1
+      },
+      {
+       "archivo": "docs/antecedentes/estudio-viabilidad-scripts/auditar-icgc.py",
+       "n": 1
+      },
+      {
+       "archivo": "docs/antecedentes/estudio-viabilidad-scripts/banco-sqlite.py",
+       "n": 1
+      },
+      {
+       "archivo": "docs/antecedentes/estudio-viabilidad-scripts/indice-vias.py",
+       "n": 1
+      }
+     ],
+     "win32_api": [],
+     "deteccion_plataforma": [
+      {
+       "archivo": "package-lock.json",
+       "n": 10
+      }
+     ],
+     "exe_explicito": []
+    },
+    "scripts_windows": [],
+    "scripts_posix": []
+   }
+  }
+ }
+}
