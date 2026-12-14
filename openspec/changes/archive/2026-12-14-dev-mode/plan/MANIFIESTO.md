@@ -1,5 +1,7 @@
 # Manifiesto de instalación de DEV-MODE
 
+> **Sustituido (14/12/2026)** por la [versión 2](../../../dev-mode-i15/plan/MANIFIESTO.md) (I14 e I15). Este texto se conserva como registro.
+
 Misión `dev-mode` · 14/12/2026. Fuente única de lo que se instala. Los borradores de
 [`borradores/`](borradores/) lo aplican y **abortan** si no existe `DEVMODE_AUTORIZADO=si`. Versiones:
 las fijadas aquí o, si dice «repositorio», la del repositorio de Ubuntu 26.04 el día de la
