@@ -4,6 +4,15 @@ Misión `dev-mode` de FORJA v0.6.0 · 14/12/2026 · Coordinación: Claude Code; 
 portabilidad: Codex. Orden: [ORDEN-DIRECCION](ORDEN-DIRECCION.md). **Investigación terminada; no se
 ha instalado, particionado ni configurado nada.**
 
+> **Decisión de Dirección (14/12/2026).** Acepta Ubuntu 26.04 LTS y la arquitectura de arranque dual
+> propuesta: Windows en el NVMe de 1 TB y parte del NVMe de 2 TB para Linux. Autoriza integrar este
+> expediente en `main` como documentación. La migración queda reservada al fin de semana y
+> **condicionada** a comprobar los respaldos y a una **autorización expresa antes de modificar las
+> particiones**. No se inicia ninguna instalación ni adaptación de FORJA. Las estimaciones de
+> portabilidad se separarán más adelante en operatividad mínima y adaptación integral. v0.7.0 sigue
+> congelada. Se conservan resultados, planes, decisiones y borradores. Registro: decisión D-037 de
+> FORJA ([DECISIONS](../../../../docs/DECISIONS.md)) y estado por decisión en §3.
+
 ## 1. Recomendación
 
 **Migrar el 19–20/12 a Ubuntu 26.04 LTS, en arranque dual, instalando Linux en el NVMe de 2 TB junto
@@ -47,23 +56,25 @@ probado. Windows sigue disponible en todo momento.
    generación, que la línea base de v0.7.0 no registraba. Una mejora solo se adopta si supera el 10 %
    con repeticiones. [I13](research/I13.md)
 
-## 3. Decisiones que necesitamos de Dirección
+## 3. Decisiones de Dirección
 
-| ID | Decisión | Recomendación |
-| --- | --- | --- |
-| **D-0** | Autorizar la migración el 19–20/12 con las puertas G0–G9 | Sí |
-| **D-1** | Distribución | Ubuntu 26.04 LTS (versión puntual vigente) |
-| **D-2** | Escritorio | GNOME + modo sin escritorio para turnos (alternativa: Kubuntu) |
-| **D-E** | Disposición de discos | Linux junto a D: en el NVMe de 2 TB (opción A) |
-| **D-D** | Tamaño final de D: | ~1.000 GiB (hoy usa ~477 GiB) |
-| **D-A** | Sistema de archivos | ext4 + Timeshift (alternativa: Btrfs + Snapper) |
-| **D-C** | Cifrado de Linux | LUKS2 con frase y clave de recuperación fuera del equipo |
-| **D-B** | Secure Boot | Desactivado el día 1; activarlo más adelante |
-| **D-F** | Cambios en Windows el día de la migración | Desactivar Fast Startup, reducir D: y exportar el certificado EFS a `.pfx` |
-| **D-G** | Clave SSH nueva registrada en GitHub | Solo si hace falta (`gh` por HTTPS basta) |
-| **D-H** | Acceso remoto | Más adelante; WireGuard, o Tailscale si su licencia no comercial encaja |
-| **D-I** | Abrir la misión de portabilidad de FORJA (supervisor systemd y contención) tras la migración | Sí |
-| **D-J** | v0.7.0 | Sigue congelada hasta D-I |
+Estado a 14/12/2026 («Abierta»: Dirección no la ha decidido todavía).
+
+| ID | Decisión | Recomendación | Estado |
+| --- | --- | --- | --- |
+| **D-0** | Autorizar la migración el 19–20/12 con las puertas G0–G9 | Sí | **Condicionada**: fin de semana; antes de particionar, respaldos comprobados y autorización expresa |
+| **D-1** | Distribución | Ubuntu 26.04 LTS (versión puntual vigente) | **Aceptada** |
+| **D-2** | Escritorio | GNOME + modo sin escritorio para turnos (alternativa: Kubuntu) | Abierta |
+| **D-E** | Disposición de discos | Linux junto a D: en el NVMe de 2 TB (opción A) | **Aceptada** (Windows en el NVMe de 1 TB; parte del de 2 TB para Linux) |
+| **D-D** | Tamaño final de D: | ~1.000 GiB (hoy usa ~477 GiB) | Abierta: se fija con la autorización de particionar |
+| **D-A** | Sistema de archivos | ext4 + Timeshift (alternativa: Btrfs + Snapper) | Abierta: se confirma con la autorización de particionar |
+| **D-C** | Cifrado de Linux | LUKS2 con frase y clave de recuperación fuera del equipo | Abierta: se confirma con la autorización de particionar |
+| **D-B** | Secure Boot | Desactivado el día 1; activarlo más adelante | Abierta |
+| **D-F** | Cambios en Windows el día de la migración | Desactivar Fast Startup, reducir D: y exportar el certificado EFS a `.pfx` | Abierta: se confirma con la autorización de particionar |
+| **D-G** | Clave SSH nueva registrada en GitHub | Solo si hace falta (`gh` por HTTPS basta) | Abierta |
+| **D-H** | Acceso remoto | Más adelante; WireGuard, o Tailscale si su licencia no comercial encaja | Abierta |
+| **D-I** | Abrir la misión de portabilidad de FORJA (supervisor systemd y contención) tras la migración | Sí | **Aplazada**: no se adapta FORJA todavía; las estimaciones se separarán en operatividad mínima y adaptación integral |
+| **D-J** | v0.7.0 | Sigue congelada hasta D-I | **Confirmada**: v0.7.0 sigue congelada |
 
 ## 4. Riesgos principales
 

@@ -33,4 +33,4 @@
 
 ## 5. Decisión de Dirección
 
-- [ ] 5.1 Dirección elige la distribución, aprueba la arquitectura y autoriza (o no) la migración; se registra en «Misión activa»
+- [x] 5.1 Dirección elige la distribución, aprueba la arquitectura y autoriza (o no) la migración; se registra en «Misión activa». Registrada el 14/12/2026: Ubuntu 26.04 LTS y arranque dual aceptados; migración condicionada a respaldos comprobados y a autorización expresa antes de particionar (D-037)

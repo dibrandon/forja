@@ -40,6 +40,7 @@ Una fila por decisión, con fecha y quién la tomó. Las decisiones del responsa
 | D-034 | 12/12/2026 | Proporcionalidad en tres niveles (directo, cambio, misión) y autoridad única del avance: las casillas enlazadas `(forja: ID)` se derivan de SQLite con `forja change sync`; sin enlace rige `tasks.md` | Claude (diseño D1 y D4) | Evitar dos registros del mismo estado |
 | D-035 | 12/12/2026 | El trabajo se mide por clase (motor, ejecutores automáticos, coordinador directo, intervención humana, espera de cuota) y `forja mission start` registra el inicio de una tarea manual | Dirección (orden v0.6.0, §14); diseño D6: Claude | El trabajo directo quedaba fuera del cómputo basado en intentos |
 | D-036 | 12/12/2026 | La regla 4 de AGENTS.md («nunca en Git datos de uso de las cuentas») se refiere a registros, instantáneas y datos brutos de cuota o de sesión. Los resúmenes agregados y fechados de cuota en handoffs y evidencias, como los ya publicados, no la incumplen. v0.6.0 se publica sin reescribir el historial. Por prudencia, la plantilla de handoff pide desde v0.6.0 un estado cualitativo | Dirección (respuesta a la revisión REV2 de Codex, misión `ingenieria-unificada`) | Resolver la contradicción entre la regla 4, la plantilla anterior y la regla 7 sin reescribir historial |
+| D-037 | 14/12/2026 | Investigación DEV-MODE concluida. Se aceptan Ubuntu 26.04 LTS y el arranque dual propuesto: Windows en el NVMe de 1 TB y parte del NVMe de 2 TB para Linux. El expediente se integra en `main` como documentación y se conservan sus resultados, planes, decisiones y borradores. La migración se reserva al fin de semana y queda condicionada a comprobar los respaldos y a una autorización expresa de Dirección antes de modificar las particiones. No se instala nada ni se adapta FORJA todavía. Las estimaciones de portabilidad se separarán después en operatividad mínima y adaptación integral. v0.7.0 sigue congelada. Estado de cada decisión del expediente: [resumen ejecutivo §3](../openspec/changes/archive/2026-12-14-dev-mode/RESUMEN-EJECUTIVO.md) | Dirección (respuesta al expediente `dev-mode`) | Investigar primero, diseñar después y ejecutar solo con autorización |
 
 **Vigencia de D-001.** D-021 sustituye la separación estratégica de D-001 desde el 11/12/2026.
 La fila original se conserva como antecedente. DW Forge y sus datos se preservan hasta que
@@ -60,4 +61,5 @@ Dirección decida su retirada.
 | D-011, D-012 | **Matizadas por D-032**: la adopción la apoya `forja adopt` y OpenSpec no es un sistema aparte |
 | D-003 a D-008, D-010, D-014, D-017 a D-020 | Vigentes |
 | D-032 a D-036 | Vigentes desde v0.6.0 |
+| D-037 | Vigente desde el 14/12/2026 |
 
