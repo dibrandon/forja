@@ -1,10 +1,10 @@
 # Manifiesto de instalación de DEV-MODE · versión 2
 
-Sustituye a la [versión 1](../../archive/2026-12-14-dev-mode/plan/MANIFIESTO.md) (misión `dev-mode`,
-14/12/2026) e incorpora los hallazgos de [I14](../../dev-mode-i14/research/I14.md) y
+Sustituye a la [versión 1](../../2026-12-14-dev-mode/plan/MANIFIESTO.md) (misión `dev-mode`,
+14/12/2026) e incorpora los hallazgos de [I14](../../2026-12-14-dev-mode-i14/research/I14.md) y
 [I15](../research/I15.md). Es la fuente única de lo que se instala.
 
-Los [borradores](../../archive/2026-12-14-dev-mode/plan/borradores/) de la versión 1 y el nuevo
+Los [borradores](../../2026-12-14-dev-mode/plan/borradores/) de la versión 1 y el nuevo
 [`40-perfiles.sh`](borradores/40-perfiles.sh) **abortan** si no existe `DEVMODE_AUTORIZADO=si`. Se
 ajustarán a esta versión cuando Dirección autorice la migración.
 

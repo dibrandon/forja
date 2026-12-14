@@ -1,7 +1,7 @@
 # Protocolo de rendimiento de DEV-MODE · versión 2
 
-Sustituye al protocolo de [I13 §3–§4](../../archive/2026-12-14-dev-mode/research/I13.md) e incorpora
-[I14](../../dev-mode-i14/research/I14.md) e [I15](../research/I15.md). Se ejecuta **después de la
+Sustituye al protocolo de [I13 §3–§4](../../2026-12-14-dev-mode/research/I13.md) e incorpora
+[I14](../../2026-12-14-dev-mode-i14/research/I14.md) e [I15](../research/I15.md). Se ejecuta **después de la
 migración**, con autorización de Dirección, alternando Windows y Linux en el mismo equipo.
 
 Cambios respecto a I13: **(v2)**.

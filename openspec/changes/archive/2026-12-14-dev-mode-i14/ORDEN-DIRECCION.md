@@ -1,7 +1,7 @@
 # Orden de Dirección · I14 (14/12/2026, texto literal)
 
 Ampliación de la investigación DEV-MODE (expediente archivado en
-[2026-12-14-dev-mode](../archive/2026-12-14-dev-mode/RESUMEN-EJECUTIVO.md); decisión D-037).
+[2026-12-14-dev-mode](../2026-12-14-dev-mode/RESUMEN-EJECUTIVO.md); decisión D-037).
 
 ---
 

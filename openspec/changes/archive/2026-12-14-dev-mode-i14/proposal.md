@@ -5,7 +5,7 @@
 Dirección amplió el 14/12/2026 la investigación DEV-MODE con I14 ([orden literal](ORDEN-DIRECCION.md)):
 estudiar el ecosistema oficial de Ubuntu y Canonical para ingeniería agéntica e IA local, y decidir
 con criterio qué partes previstas de FORJA podrían reutilizarse, simplificarse o delegarse en él. El
-expediente DEV-MODE ([archivado](../archive/2026-12-14-dev-mode/RESUMEN-EJECUTIVO.md), D-037) no
+expediente DEV-MODE ([archivado](../2026-12-14-dev-mode/RESUMEN-EJECUTIVO.md), D-037) no
 evaluó estas tecnologías.
 
 ## What Changes

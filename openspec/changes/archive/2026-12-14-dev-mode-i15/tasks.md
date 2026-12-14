@@ -17,4 +17,4 @@
 
 ## 4. Decisión de Dirección
 
-- [ ] 4.1 Dirección acepta, matiza o rechaza I15 y autoriza (o no) integrarlo en `main`; se registra en el handoff de DEV-MODE
+- [x] 4.1 Dirección acepta, matiza o rechaza I15 y autoriza (o no) integrarlo en `main`; se registra en el handoff de DEV-MODE. **14/12/2026 (D-038):** integración en `main` autorizada y misión terminada; los perfiles, el manifiesto v2 y el protocolo v2 quedan como propuesta, sujetos a las decisiones abiertas de D-037

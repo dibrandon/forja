@@ -14,4 +14,4 @@
 
 ## 3. Decisión de Dirección
 
-- [ ] 3.1 Dirección acepta, matiza o rechaza las recomendaciones de I14 y autoriza (o no) integrarlo en `main`; se registra en el handoff de DEV-MODE
+- [x] 3.1 Dirección acepta, matiza o rechaza las recomendaciones de I14 y autoriza (o no) integrarlo en `main`; se registra en el handoff de DEV-MODE. **14/12/2026 (D-038):** integración en `main` autorizada y misión terminada; las recomendaciones quedan como propuesta, sin pronunciamiento sobre cada una

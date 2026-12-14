@@ -8,7 +8,7 @@ Pide tres cosas:
 - contrastarla con nuestro hardware (ASUS ROG G513QR), Ubuntu 26.04 LTS y el expediente;
 - diseñar cuatro perfiles de funcionamiento para un uso de estación de trabajo y servidor 24/7.
 
-El expediente ([archivado](../archive/2026-12-14-dev-mode/RESUMEN-EJECUTIVO.md), D-037) tenía tres
+El expediente ([archivado](../2026-12-14-dev-mode/RESUMEN-EJECUTIVO.md), D-037) tenía tres
 perfiles (I10) y un protocolo (I13), pero no trataba la persistencia frente al reposo de la GPU, la
 transición segura entre perfiles, la recuperación ni el consumo.
 
